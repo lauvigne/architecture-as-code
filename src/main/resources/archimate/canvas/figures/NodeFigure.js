@@ -1,4 +1,4 @@
-// Adapté de archi-online (MIT), voir LICENSE.txt. Généré par docs/migration/generate.js.
+// Adapté de archi-online (MIT), voir LICENSE.txt.
 import { hSvg } from "../../../../archimate/svg-tree";
 import { ELEMENT_TYPE_MAP } from "../../model/metamodel";
 import { parseFont } from "../geometry";

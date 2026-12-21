@@ -25,7 +25,7 @@ Pour un autre dépôt, exécuter `node src/test/compat/c4/extensions/opencode/bu
 
 Le plugin remplace les libellés SVG par des contours vectoriels Inter avant de les transmettre au lecteur natif. La table embarquée couvre le latin, les accents français et quelques symboles. Un caractère absent est représenté par un point d’interrogation. Les SVG du navigateur et de la CLI conservent leurs balises de texte.
 
-La table de glyphes est versionnée avec [la licence Inter](Inter-LICENSE.txt). La procédure locale de régénération se trouve dans `docs/migration`.
+La table de glyphes est versionnée avec [la licence Inter](Inter-LICENSE.txt).
 
 Depuis la racine du dépôt, exécuter `npm run verify`. Les tests OpenCode chargent le paquet assemblé dans une VM JavaScript avec les services de l’hôte simulés. Le scénario ci-dessus complète ces tests dans l’interface native.
 

@@ -1,4 +1,4 @@
-// Adapté de archi-online (MIT), voir LICENSE.txt. Généré par docs/migration/generate.js.
+// Adapté de archi-online (MIT), voir LICENSE.txt.
 import { parseFontStyle, serializeFontStyle } from "../../font-style";
 const ARCHIMATE_NS = "http://www.archimatetool.com/archimate";
 function typeOf(el) {

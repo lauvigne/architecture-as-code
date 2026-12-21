@@ -1,4 +1,4 @@
-// Adapté de archi-online (MIT), voir LICENSE.txt. Généré par docs/migration/generate.js.
+// Adapté de archi-online (MIT), voir LICENSE.txt.
 const LAYER_FILL = {
   strategy: "#f5deaa",
   business: "#ffffb5",

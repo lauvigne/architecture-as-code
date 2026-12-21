@@ -18,7 +18,7 @@ Pour une vue native, le moteur additionne les positions relatives des parents et
 
 Les figures, le catalogue, les règles, les expressions de libellés, les légendes et le lecteur XML proviennent du dépôt local `archi-online`, révision `6205a6a52b42cec4c990c8c992a25c0c0aa243fe`. L’exemple Archisurance provient de son répertoire `public/examples`. Voir la [licence et les mentions](../src/main/resources/archimate/LICENSE.txt). La génération traduit les figures en appels à un constructeur SVG local. Elle conserve les règles du dépôt sans dépendance d’exécution à React.
 
-La construction utilise les ressources ArchiMate versionnées. La procédure locale de régénération se trouve dans `docs/migration`.
+La construction utilise les ressources ArchiMate versionnées.
 
 Le [module d’import](../src/main/importers/index.js) détecte XML et ZIP par leur contenu et attend `model.xml` à la racine d’une archive. Il accepte les images matricielles sous `images/`, convertit la première page TIFF en PNG, refuse les DTD et limite la taille des archives. Le lecteur SAX construit un arbre sans références circulaires. Il ne lit pas le format Open Exchange. Les licences de l’importateur sont regroupées dans `target/dist/NOTICES.txt`.
 
