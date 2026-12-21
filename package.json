@@ -1,0 +1,17 @@
+{
+  "name": "architecture-as-code",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node src/build/build.js",
+    "clean": "node -e \"require('node:fs').rmSync('target',{recursive:true,force:true})\""
+  },
+  "devDependencies": {
+    "@opencode/plugin": "^2.6.4",
+    "@xmldom/xmldom": "^0.9.12",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "pngjs": "^7.0.0",
+    "utif": "^3.1.0"
+  }
+}
