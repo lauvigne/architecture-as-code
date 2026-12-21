@@ -37,3 +37,4 @@ const notices = ['utif', 'pako', 'fflate', '@xmldom/xmldom'].map(
   (name) => name + '\n' + fs.readFileSync('node_modules/' + name + '/LICENSE', 'utf8'),
 )
 fs.writeFileSync(dist + '/NOTICES.txt', [license, ...notices].join('\n\n'))
+bundle("markdown/index.js", "architecture-markdown", "ArchitectureMarkdown")

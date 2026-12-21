@@ -1,0 +1,149 @@
+function merge(a, b) {
+  const out = { ...a }
+  for (const [k, v] of Object.entries(b)) {
+    if (['__proto__', 'constructor', 'prototype'].includes(k)) throw Error('Clé interdite : ' + k)
+    out[k] = v && typeof v === 'object' && !Array.isArray(v) ? merge(out[k], v) : v
+  }
+  return out
+}
+// Sous-ensemble de front matter volontairement limité aux chemins des modèles et spécifications.
+function frontMatter(input) {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(input)
+  const paths = {}
+  let section = ''
+  if (m)
+    for (const line of m[1].split(/\r?\n/)) {
+      if (/^\S/.test(line)) section = /^(c4|architecture|archimate):\s*$/.exec(line)?.[1] || ''
+      const pair = /^\s+(model|specification|c4|archimate):\s*(.+?)\s*$/.exec(line)
+      if (section && pair)
+        paths[pair[1] === 'model' ? section : pair[1]] = pair[2].replace(/^(['"])(.*)\1$/, '$2')
+    }
+  return { paths, length: m?.[0].length || 0 }
+}
+function parse(input, probe = false) {
+  const { paths, length } = frontMatter(input)
+  const parts = []
+  const lines = /^([^\r\n]*)(?:\r?\n|$)/gm
+  lines.lastIndex = length
+  let m
+  while ((m = lines.exec(input)) && m[0]) {
+    const match = /^ {0,3}(\x60{3,}|~{3,})\s*(.*)$/.exec(m[1])
+    const saved = /^<!-- (c4(?:-model|-spec)?)\s*$/.exec(m[1])
+    if (!match && !saved) continue
+    const type = (saved?.[1] || match[2]).trim(),
+      start = m.index,
+      body = lines.lastIndex
+    // En détection seule, ignorer le JSON et les exemples dans une clôture externe.
+    if (probe && ['c4', 'archimate'].includes(type)) return true
+    const close = saved
+      ? /^-->[ \t]*$/
+      : new RegExp('^ {0,3}' + match[1][0] + '{' + match[1].length + ',}\\s*$')
+    let end
+    while ((end = lines.exec(input)) && end[0] && !close.test(end[1])) {}
+    if (probe || !/^(?:c4(?:-model|-spec)?|archimate(?:-model)?)$/.test(type)) {
+      if (!end?.[0]) break
+      continue
+    }
+    const line = input.slice(0, start).split('\n').length
+    if (!end?.[0]) throw Error('Bloc ' + type + ' non fermé, ligne ' + line)
+    const raw = input.slice(body, end.index).trim()
+    let value
+    try {
+      value = JSON.parse(raw)
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Objet attendu')
+    } catch (e) {
+      throw Error('Ligne ' + line + ' : ' + e.message)
+    }
+    let stop = end.index + end[1].length
+    if (saved && type === 'c4') {
+      const image = /^\r?\n!\[[^\n]*\]\([^\n]*\) <!-- c4-svg -->/.exec(input.slice(stop))
+      if (image) {
+        stop += image[0].length
+        lines.lastIndex = stop + (input.slice(stop).match(/^\r?\n/)?.[0].length || 0)
+      }
+    }
+    parts.push({ type, start, stop, line, value })
+  }
+  return probe ? false : { paths, parts, length }
+}
+export async function compile(
+  input,
+  { engines, importer, base, read, resolvePath = (file, parent) => new URL(file, parent).href } = {},
+) {
+  const doc = parse(input),
+    cache = new Map()
+  async function resolve(obj, parent = base, stack = []) {
+    const { $include: file, ...local } = obj
+    if (file === undefined) return merge({}, local)
+    if (typeof file !== 'string' || !file || !parent || !read) throw Error('Inclusion invalide : ' + file)
+    const url = resolvePath(file, parent)
+    if (stack.includes(url)) throw Error('Inclusion circulaire : ' + file)
+    if (!cache.has(url))
+      cache.set(
+        url,
+        Promise.resolve().then(() => read(url)),
+      )
+    let source
+    try {
+      source = JSON.parse(await cache.get(url))
+    } catch (e) {
+      throw Error(file + ' : ' + e.message)
+    }
+    if (!source || typeof source !== 'object' || Array.isArray(source)) throw Error('Objet attendu : ' + file)
+    return merge(await resolve(source, url, [...stack, url]), local)
+  }
+
+  const resources = new Map()
+  async function get(key, block) {
+    if (resources.has(key)) return resources.get(key)
+    const list = doc.parts.filter((p) => p.type === block)
+    if (list.length > 1) throw Error('Plusieurs blocs ' + block)
+    const path = doc.paths[key],
+      local = list[0]?.value || {}
+    let source = {}
+    if (key === 'archimate' && /\.(archimate|xml)$/i.test(path || local.$include || '')) {
+      const url = resolvePath(path || local.$include, base)
+      const api = await importer()
+      source = api.load(await read(url))
+      if (!path) {
+        const { $include, ...rest } = local
+        source = merge(source, rest)
+      } else source = merge(source, await resolve(local))
+    } else {
+      if (path) source = await resolve({ $include: path })
+      source = merge(source, await resolve(local))
+    }
+    resources.set(key, source)
+    return source
+  }
+  const names = new Set()
+  for (const part of doc.parts) {
+    if (!['archimate', 'c4'].includes(part.type)) continue
+    try {
+      const model = await get(part.type, part.type + '-model')
+      const spec = part.type === 'c4' ? await get('specification', 'c4-spec') : undefined
+      const view = await resolve(part.value)
+      const id = view.id || 'view-' + (names.size + 1)
+      if (names.has(id)) throw Error('Vue dupliquée : ' + id)
+      names.add(id)
+      const engine = engines[part.type]
+      const graph = engine.computeView(model, view)
+      const scene = part.type === 'c4' ? engine.layout(graph, spec) : graph
+      Object.assign(part, {
+        id,
+        model,
+        view,
+        spec,
+        scene,
+        title: scene.title || id,
+        svg: engine.toSVG(scene),
+      })
+    } catch (e) {
+      throw Error('Vue ligne ' + part.line + ' : ' + e.message)
+    }
+  }
+  return doc
+}
+export function hasView(input) {
+  return parse(input, true)
+}

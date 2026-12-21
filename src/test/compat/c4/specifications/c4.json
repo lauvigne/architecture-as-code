@@ -1,0 +1,76 @@
+{
+  "types": {
+    "enterprise": {
+      "label": "Entreprise",
+      "color": "#415475",
+      "shape": "box",
+      "opacity": 0.15
+    },
+    "softwaresystem": {
+      "label": "Système",
+      "color": "#2454a5",
+      "shape": "box",
+      "opacity": 0.25
+    },
+    "existingsystem": {
+      "label": "Système existant",
+      "color": "#50647e",
+      "shape": "box",
+      "opacity": 0.15
+    },
+    "container": {
+      "label": "Conteneur",
+      "color": "#1466b8",
+      "shape": "box",
+      "opacity": 0.2
+    },
+    "component": {
+      "label": "Composant",
+      "color": "#6152ac",
+      "shape": "component",
+      "opacity": 0.13
+    },
+    "database": {
+      "label": "Base de données",
+      "color": "#0c7580",
+      "shape": "storage",
+      "opacity": 0.13
+    },
+    "person": {
+      "label": "Personne",
+      "color": "#137555",
+      "shape": "person",
+      "opacity": 0.13
+    },
+    "staff": {
+      "label": "Personnel",
+      "color": "#9b5075",
+      "shape": "person",
+      "opacity": 0.13
+    },
+    "mobileApp": {
+      "label": "Application mobile",
+      "color": "#1867ae",
+      "shape": "mobile",
+      "opacity": 0.13
+    },
+    "spa": {
+      "label": "Application web",
+      "color": "#1867ae",
+      "shape": "browser",
+      "opacity": 0.13
+    },
+    "system": {
+      "label": "Système",
+      "color": "#2454a5",
+      "shape": "box",
+      "opacity": 0.25
+    },
+    "group": {
+      "label": "Entreprise",
+      "color": "#415475",
+      "shape": "box",
+      "opacity": 0.15
+    }
+  }
+}

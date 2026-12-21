@@ -8,6 +8,7 @@ const { zipSync } = require('fflate')
 const A = require('../../target/dist/archimate-renderer')
 const C = require('../../target/dist/c4-renderer')
 const I = require('../../target/dist/archimate-import')
+const M = require('../../target/dist/architecture-markdown')
 const bytes = fs.readFileSync('docs/examples/archimate/Archisurance.archimate')
 const model = I.load(bytes)
 const small = require('../../docs/examples/archimate/services.json')
@@ -162,4 +163,16 @@ test('Synchronisation du point d’entrée historique', () => {
     fs.readFileSync('src/test/compat/c4/c4-renderer.js', 'utf8'),
     fs.readFileSync('target/dist/c4-renderer.js', 'utf8'),
   )
+})
+test('Markdown autonome, inclusions relatives et cycles', async () => {
+  const source =
+    '~~~archimate-model\n' + JSON.stringify(small) + '\n~~~\n~~~archimate\n{"$include":"views/one.json"}\n~~~'
+  const opts = {
+    base: 'https://test.local/index.md',
+    engines: { archimate: A },
+    read: (path) => (path.endsWith('/views/one.json') ? '{"$include":"two.json"}' : '{"view":"services"}'),
+  }
+  const doc = await M.compile(source, opts)
+  assert.equal(doc.parts[1].scene.nodes.length, 6)
+  await assert.rejects(M.compile(source, { ...opts, read: () => '{"$include":"one.json"}' }), /circulaire/)
 })
