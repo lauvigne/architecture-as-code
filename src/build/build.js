@@ -24,6 +24,9 @@ function bundle(entry, name, global, notice = '') {
     '\nreturn module.exports})\n'
   fs.writeFileSync(path.join(dist, name + '.js'), code)
 }
-if (fs.existsSync('src/main/c4/index.js')) {
-  bundle('c4/index.js', 'c4-renderer', 'C4', 'Architecture as Code')
-}
+bundle(
+  'c4/index.js',
+  'c4-renderer',
+  'C4',
+  'Architecture as Code · généré depuis src/main/c4 et src/main/core. npm run sync:c4',
+)
