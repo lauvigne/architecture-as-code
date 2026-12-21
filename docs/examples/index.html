@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," /><title>Architecture as Code · Galerie</title>
+  <link rel="stylesheet" href="../../target/dist/viewer.css" />
+  <style>
+    body {
+      background: #f2f5f8;
+      color: #182d46;
+      margin: 0;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header {
+      background: #112e43;
+      color: #fff;
+      padding: 1.1rem 5%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header strong {
+      margin-right: auto;
+      letter-spacing: -0.4px;
+      font-size: 19px;
+    }
+    header select {
+      font: inherit;
+      background: #f8fbff;
+      color: #153950;
+      border: 0;
+      border-radius: 6px;
+      padding: 8px;
+    }
+    main,
+    output {
+      display: block;
+      width: min(92%, 1450px);
+      margin: 1rem auto;
+    }
+    output {
+      color: #982915;
+    }
+    h1 {
+      font-size: 26px;
+      margin: 1.5rem 0 0;
+    }
+    p {
+      margin: 0.4rem 0;
+    }
+  </style>
+  <header>
+    <strong>Architecture as Code</strong>
+    <select id="view" aria-label="Exemple">
+      <option value="mixed">Document mixte</option>
+      <option value="services">Modèle JSON · Contrats</option>
+      <optgroup label="Archisurance"></optgroup>
+    </select>
+    <select id="layout" hidden aria-label="Placement">
+      <option value="native">Placement enregistré</option>
+      <option value="TB">Recomposer ↓</option>
+      <option value="LR">Recomposer →</option>
+    </select>
+  </header>
+  <output role="alert"></output>
+  <main></main>
+  <script src="../../target/dist/c4-renderer.js"></script>
+  <script src="../../target/dist/archimate-renderer.js"></script>
+  <script src="../../target/dist/architecture-markdown.js"></script>
+  <script>
+    const main = document.querySelector('main'),
+      view = document.querySelector('#view'),
+      layout = document.querySelector('#layout')
+    const report = (e) => (document.querySelector('output').textContent = e?.message || '')
+    let stop,
+      version = 0
+    async function show() {
+      const current = ++version
+      stop?.()
+      const choice = view.value
+      layout.hidden = ['mixed', 'services'].includes(choice)
+      const source =
+        choice === 'mixed'
+          ? 'mixed/architecture.md'
+          : choice === 'services'
+            ? 'archimate/services.md'
+            : 'archimate/archisurance.md'
+      const options = {
+        onError: report,
+        onLoad(doc) {
+          if (choice !== 'mixed' || version !== current) return
+          const views = doc.parts.find((p) => p.type === 'archimate')?.model.views || {}
+          view
+            .querySelector('optgroup')
+            .replaceChildren(...Object.values(views).map((v) => new Option(v.name, v.id)))
+        },
+      }
+      const temp = document.createElement('div')
+      if (!layout.hidden) {
+        const input =
+          '~~~archimate\n' +
+          JSON.stringify({
+            view: choice,
+            layout: layout.value === 'native' ? 'native' : 'auto',
+            direction: layout.value === 'LR' ? 'LR' : 'TB',
+          }) +
+          '\n~~~'
+        await ArchitectureMarkdown.mount(
+          temp,
+          '---\narchimate:\n  model: Archisurance.archimate\n---\n' + input,
+          { base: source },
+        )
+        if (version === current) {
+          main.replaceChildren(temp)
+          report(null)
+        }
+      } else {
+        const cancel = await ArchitectureMarkdown.watch(temp, source, options)
+        if (version !== current) return cancel()
+        stop = cancel
+        main.replaceChildren(temp)
+      }
+    }
+    view.onchange = layout.onchange = () => show().catch(report)
+    show().catch(report)
+  </script>
+</html>
