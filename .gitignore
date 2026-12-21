@@ -1,0 +1,7 @@
+node_modules/
+target/
+docs/migration/
+
+*.iml
+
+.DS_Store
