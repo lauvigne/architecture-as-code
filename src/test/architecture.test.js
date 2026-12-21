@@ -209,3 +209,25 @@ test('Références, sélection, relations hors vue et historique local', () => {
   assert.equal(a.markup(), before)
   assert.equal(b.markup(), part.svg)
 })
+
+test('CLI · diagnostic JSON, Markdown mixte et code de sortie', () => {
+  const run = (file) =>
+    spawnSync(process.execPath, ['target/dist/architecture-cli.js', 'validate', file, '--json'], {
+      encoding: 'utf8',
+    })
+  for (const path of [
+    'mixed/architecture.md',
+    'archimate/services.md',
+    'archimate/Archisurance.archimate',
+    'c4/bigbank.json',
+  ]) {
+    const result = run('docs/examples/' + path)
+    assert.equal(result.status, 0, result.stdout)
+  }
+  const warning = run('src/test/resources/warning.json')
+  assert.equal(warning.status, 0)
+  assert.equal(JSON.parse(warning.stdout)[0].severity, 'warning')
+  const error = run('src/test/resources/error.json')
+  assert.equal(error.status, 1)
+  assert.equal(JSON.parse(error.stdout)[0].severity, 'error')
+})

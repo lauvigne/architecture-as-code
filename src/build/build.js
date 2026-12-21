@@ -39,3 +39,4 @@ const notices = ['utif', 'pako', 'fflate', '@xmldom/xmldom'].map(
 fs.writeFileSync(dist + '/NOTICES.txt', [license, ...notices].join('\n\n'))
 bundle("viewer/web.js", "architecture-markdown", "ArchitectureMarkdown")
 fs.copyFileSync('src/main/viewer/viewer.css', dist + '/viewer.css')
+fs.copyFileSync('src/main/cli/architecture-cli.js', dist + '/architecture-cli.js')

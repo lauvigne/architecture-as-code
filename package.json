@@ -5,7 +5,12 @@
   "scripts": {
     "build": "node src/build/build.js",
     "clean": "node -e \"require('node:fs').rmSync('target',{recursive:true,force:true})\"",
-    "sync:c4": "npm run build && node src/build/sync-c4.js"
+    "sync:c4": "npm run build && node src/build/sync-c4.js",
+    "pretest": "npm run build",
+    "test": "node --test src/test/*.test.js src/test/compat/c4/tests/*.test.js",
+    "verify": "npm test && node src/build/examples.js && node src/build/schema.js",
+    "schema": "npm run build && node src/build/schema.js --write",
+    "examples": "npm run build && node src/build/examples.js --write"
   },
   "devDependencies": {
     "@opencode/plugin": "^2.6.4",
