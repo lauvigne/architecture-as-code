@@ -176,3 +176,36 @@ test('Markdown autonome, inclusions relatives et cycles', async () => {
   assert.equal(doc.parts[1].scene.nodes.length, 6)
   await assert.rejects(M.compile(source, { ...opts, read: () => '{"$include":"one.json"}' }), /circulaire/)
 })
+
+test('UMD sans chargeur ni réseau dans une VM', () => {
+  const ctx = vm.createContext({})
+  for (const name of ['archimate-renderer', 'c4-renderer', 'architecture-markdown', 'archimate-import'])
+    vm.runInContext(fs.readFileSync('target/dist/' + name + '.js', 'utf8'), ctx)
+  assert.equal(typeof ctx.C4.render, 'function')
+  assert.equal(typeof ctx.ArchitectureMarkdown.mount, 'function')
+  svg(ctx.ArchiMate.render(ctx.ArchiMateImport.load(bytes), 'Application Cooperation View'))
+})
+
+test('Références, sélection, relations hors vue et historique local', () => {
+  const scene = A.computeView(model, 'Archimate View')
+  assert.equal(scene.nodes.filter((n) => n.refViewId).length, 12)
+  const part = { type: 'archimate', model, scene, svg: A.toSVG(scene) }
+  const a = M.createSession(part, A),
+    b = M.createSession(part, A)
+  a.activate(scene.nodes.find((n) => n.refViewId === '4056'))
+  a.select('1407')
+  a.magnify(2)
+  a.pan(0.25, 0.1)
+  const before = a.markup()
+  assert.equal(a.info().incoming[0].name, 'CRM System')
+  assert.deepEqual(Object.fromEntries(a.info().outgoing.map((l) => [l.name, l.visible])), {
+    'Policy Data Management': true,
+    'Create Contract': false,
+  })
+  a.open(a.info().views[0].id, '1407')
+  assert.equal(a.scene.title, 'Business Cooperation View')
+  assert.equal(a.info().id, '1407')
+  a.back()
+  assert.equal(a.markup(), before)
+  assert.equal(b.markup(), part.svg)
+})
