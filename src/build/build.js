@@ -32,3 +32,8 @@ bundle(
 )
 const license = fs.readFileSync("src/main/resources/archimate/LICENSE.txt", "utf8")
 bundle("archimate/index.js", "archimate-renderer", "ArchiMate", license)
+bundle('importers/index.js', 'archimate-import', 'ArchiMateImport', license + '\nVoir NOTICES.txt')
+const notices = ['utif', 'pako', 'fflate', '@xmldom/xmldom'].map(
+  (name) => name + '\n' + fs.readFileSync('node_modules/' + name + '/LICENSE', 'utf8'),
+)
+fs.writeFileSync(dist + '/NOTICES.txt', [license, ...notices].join('\n\n'))
