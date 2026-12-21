@@ -40,3 +40,27 @@ fs.writeFileSync(dist + '/NOTICES.txt', [license, ...notices].join('\n\n'))
 bundle("viewer/web.js", "architecture-markdown", "ArchitectureMarkdown")
 fs.copyFileSync('src/main/viewer/viewer.css', dist + '/viewer.css')
 fs.copyFileSync('src/main/cli/architecture-cli.js', dist + '/architecture-cli.js')
+const plugin = 'target/extensions/architecture-preview'
+fs.mkdirSync(plugin, { recursive: true })
+for (const file of fs.readdirSync('extensions/opencode'))
+  if (/\.(js|toml|txt)$/.test(file)) fs.copyFileSync('extensions/opencode/' + file, plugin + '/' + file)
+for (const file of fs.readdirSync(dist))
+  if (file !== 'architecture-cli.js' && !file.endsWith('.css'))
+    fs.copyFileSync(dist + '/' + file, plugin + '/' + file)
+
+// Le moteur GUI refuse les cycles des prototypes d’erreur, les constructeurs
+// ES5 et slice sur arguments. Adapter uniquement le paquet OpenCode.
+// Le lecteur SAX utilise un gestionnaire qui lève des Error ordinaires.
+const xmlFile = plugin + '/archimate-import.js'
+let guiXml = fs.readFileSync(xmlFile, 'utf8')
+for (const [before, after] of [
+  ['var errors = require_errors();', 'var errors = {ParseError:Error, DOMException:Error};'],
+  ['Array.prototype.slice.call(arguments)', 'Array.from(arguments)'],
+  ['Array.prototype.slice.call(arguments, 1)', 'Array.from(arguments).slice(1)'],
+  ['new XMLReader()', '({...XMLReader.prototype})'],
+  ['new ElementAttributes()', '({...ElementAttributes.prototype, attributeNames:Object.create(null)})'],
+]) {
+  if (!guiXml.includes(before)) throw Error('Adaptation XML OpenCode à vérifier : ' + before)
+  guiXml = guiXml.replaceAll(before, after)
+}
+fs.writeFileSync(xmlFile, guiXml)

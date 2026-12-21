@@ -1,0 +1,7 @@
+id = "c4-preview"
+name = "C4 · Diagrammes Markdown"
+version = "0.3.0"
+contract = "1.22"
+entry = "init.js"
+description = "Affiche les vues C4 du Markdown et suit les ressources JSON du projet."
+capabilities = []

@@ -10,7 +10,8 @@
     "test": "node --test src/test/*.test.js src/test/compat/c4/tests/*.test.js",
     "verify": "npm test && node src/build/examples.js && node src/build/schema.js",
     "schema": "npm run build && node src/build/schema.js --write",
-    "examples": "npm run build && node src/build/examples.js --write"
+    "examples": "npm run build && node src/build/examples.js --write",
+    "package": "npm run build"
   },
   "devDependencies": {
     "@opencode/plugin": "^2.6.4",
