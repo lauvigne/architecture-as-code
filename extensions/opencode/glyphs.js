@@ -1,4 +1,4 @@
-// Inter 450 · SIL OFL 1.1 · voir Inter-LICENSE.txt et generate-glyphs.py
+// Inter 450 · SIL OFL 1.1 · voir Inter-LICENSE.txt
 /** @type {Record<string, [number, string]>} */
 module.exports = {
   " ": [

@@ -4,7 +4,7 @@ Décrire les concepts une fois, puis placer des vues C4 et ArchiMate dans le Mar
 
 ## Essayer la galerie
 
-Depuis `docs/wip/tools/architecture-as-code`, avec Node et npm (vérifié sous Node 26), exécuter les commandes suivantes.
+Depuis la racine du dépôt, avec Node et npm (vérifié sous Node 26), exécuter les commandes suivantes.
 
 ```sh
 npm ci

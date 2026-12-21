@@ -1,4 +1,4 @@
-// Adapté de archi-online (MIT), voir LICENSE.txt. Généré par src/build/generate.js.
+// Adapté de archi-online (MIT), voir LICENSE.txt. Généré par docs/migration/generate.js.
 import { hSvg } from "../../../../archimate/svg-tree";
 function arc(x, y, w, h, start, extent) {
   const rx = w / 2;

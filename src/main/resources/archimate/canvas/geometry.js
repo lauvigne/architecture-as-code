@@ -1,4 +1,4 @@
-// Adapté de archi-online (MIT), voir LICENSE.txt. Généré par src/build/generate.js.
+// Adapté de archi-online (MIT), voir LICENSE.txt. Généré par docs/migration/generate.js.
 function bendpointPositions(bendpoints, srcCenter, tgtCenter) {
   const n = bendpoints.length;
   return bendpoints.map((bp, i) => {

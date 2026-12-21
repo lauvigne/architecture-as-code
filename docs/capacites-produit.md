@@ -40,4 +40,4 @@ Le placement et le routage communs servent `rendu-vues`. Les lecteurs web et Ope
 
 ## Références de reprise
 
-Le prototype se trouve dans `../sdlc-agentic/docs/wip/tools/architecture-as-code/` depuis la racine du dépôt. Son `doc/PLAN.md` décrit les comportements attendus, `doc/guides/markdown.md` décrit le contrat Markdown et `src/test/architecture.test.js` ainsi que `src/test/opencode.test.js` fournissent les scénarios de référence. Les spécifications détaillées reprendront les critères vérifiables de ces scénarios.
+Le [guide Markdown](guides/markdown.md) décrit le contrat de lecture. Les scénarios repris du prototype figurent dans les [tests du moteur](../src/test/architecture.test.js) et les [tests OpenCode](../src/test/opencode.test.js). Les spécifications détaillées reprendront les critères vérifiables de ces scénarios.

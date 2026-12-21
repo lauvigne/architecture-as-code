@@ -1,4 +1,4 @@
-// Adapté de archi-online (MIT), voir LICENSE.txt. Généré par src/build/generate.js.
+// Adapté de archi-online (MIT), voir LICENSE.txt. Généré par docs/migration/generate.js.
 import { parseFontStyle } from "../../font-style";
 import { isElementType, isRelationshipType } from "../../metamodel";
 import { parseLegendFeature } from "../../legend";

@@ -1,6 +1,6 @@
 # Provenance de la reprise
 
-La référence est la copie locale du prototype sous `sdlc-agentic/docs/wip/tools/architecture-as-code/` et les ressources historiques du dossier voisin `likeC4/`. Le prototype est non suivi dans le dépôt source. Les empreintes identifient les fichiers locaux examinés, des chemins triés aux contenus d’origine.
+La reprise s’appuie sur une copie locale du prototype, alors non versionné sous `docs/wip/tools/architecture-as-code/` dans le dépôt `sdlc-agentic`, et sur les ressources historiques de `likeC4`. Les empreintes identifient les fichiers examinés lors de la reprise.
 
 | Ensemble | Fichiers | Empreinte SHA-256 |
 | --- | ---: | --- |
