@@ -1,0 +1,18 @@
+<archimate:model xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:archimate="http://www.archimatetool.com/archimate" name="Exemple" id="root">
+ <folder id="f" name="Métier" type="business">
+  <element id="a" xsi:type="archimate:BusinessActor" name="Équipe"/>
+ </folder>
+ <folder id="views" name="Vues" type="diagrams">
+  <element xsi:type="archimate:ArchimateDiagramModel" id="v" name="Acteurs">
+   <child xsi:type="archimate:DiagramObject" id="first" archimateElement="a">
+    <bounds x="20" y="12" width="130" height="70"/>
+    <feature name="gradient" value="0"/>
+    <feature name="labelExpression" value="Acteur ${name}"/>
+    <sourceConnection xsi:type="archimate:Connection" id="line" source="first" target="note" name="Voir note" lineColor="#334455"/>
+   </child>
+   <child xsi:type="archimate:DiagramObject" id="second" archimateElement="a" type="1"><bounds x="240" y="12" width="100" height="70"/></child>
+   <child xsi:type="archimate:Note" id="note"><bounds x="20" y="180" width="130" height="64"/><content>À confirmer</content></child>
+   <child xsi:type="archimate:Note" id="legend"><bounds x="240" y="180" width="175" height="70"/><feature name="legend" value="display=15"/></child>
+  </element>
+ </folder>
+</archimate:model>

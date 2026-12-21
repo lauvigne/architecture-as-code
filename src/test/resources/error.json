@@ -1,0 +1,1 @@
+{"elements":[{"type":"BusinessActor","id":"a"}],"relationships":[{"id":"invalid","from":"a","to":"absent","type":"Access"}]}

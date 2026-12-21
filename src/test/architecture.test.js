@@ -1,0 +1,165 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs'),
+  vm = require('node:vm')
+const { spawnSync } = require('node:child_process')
+const { DOMParser } = require('@xmldom/xmldom')
+const { zipSync } = require('fflate')
+const A = require('../../target/dist/archimate-renderer')
+const C = require('../../target/dist/c4-renderer')
+const I = require('../../target/dist/archimate-import')
+const bytes = fs.readFileSync('docs/examples/archimate/Archisurance.archimate')
+const model = I.load(bytes)
+const small = require('../../docs/examples/archimate/services.json')
+const svg = (s) => {
+  assert.doesNotMatch(s, /NaN|undefined|Infinity|<foreignObject|<script/)
+  assert.equal(
+    new DOMParser({ onError: (_, msg) => assert.fail(msg) }).parseFromString(s, 'image/svg+xml')
+      .documentElement.localName,
+    'svg',
+  )
+}
+
+test('Les douze références C4 restent identiques', () => {
+  const bank = require('../../docs/examples/c4/bigbank.json')
+  for (const v of ['components', 'containers', 'context'])
+    for (const direction of ['TB', 'LR'])
+      for (const routing of ['spline', 'ortho']) {
+        const path = 'src/test/compat/c4/examples/svg/' + [v, direction, routing].join('-') + '.svg'
+        assert.equal(
+          C.render(bank, { ...bank.views[v], direction, routing }) + '\n',
+          fs.readFileSync(path, 'utf8'),
+        )
+      }
+})
+test('Catalogue et figures normales et alternatives', () => {
+  assert.deepEqual(
+    [Object.keys(A.catalog.elements).length, A.catalog.relationships.length, A.catalog.viewpoints.length],
+    [61, 11, 25],
+  )
+  for (const figureType of [0, 1])
+    for (const type of Object.keys(A.catalog.elements)) {
+      svg(
+        A.render({
+          elements: [{ id: 'one', type, name: type, figureType, junctionType: figureType ? 'and' : 'or' }],
+        }),
+      )
+    }
+  for (const type of A.catalog.relationships)
+    svg(A.render({ ...small, relationships: [{ id: 'x', from: 'app', to: 'data', type }] }))
+})
+test('Fidélité des 17 vues et recomposition sans mutation', () => {
+  const original = JSON.stringify(model)
+  assert.equal(Object.keys(model.views).length, 17)
+  assert.deepEqual(A.validate(model), [])
+  for (const v of Object.values(model.views)) {
+    const g = A.computeView(model, v.id),
+      re = A.computeView(model, { view: v.id, layout: 'auto' })
+    svg(A.toSVG(g))
+    svg(A.toSVG(re))
+    for (const key of ['nodes', 'edges'])
+      assert.deepEqual(g[key].map((n) => n.id).sort(), re[key].map((n) => n.id).sort())
+    for (const n of g.nodes) {
+      const b = model.nodes[n.id].bounds
+      const p = model.nodes[n.parent] ? g.nodes.find((x) => x.id === n.parent) : null
+      assert.deepEqual([n.x, n.y, n.w, n.h], [b.x + (p?.x || 0), b.y + (p?.y || 0), b.width, b.height])
+    }
+  }
+  const g = A.computeView(model, 'Layered View')
+  assert.equal(g.nodes.filter((n) => n.nodeType === 'group').length, 7)
+  assert.equal(g.nodes.length, 37)
+  assert.equal(g.edges.length, 28)
+  const f = A.computeView(model, 'Business Function View')
+  assert.equal(f.edges.length, 19)
+  assert.equal(f.edges.flatMap((e) => e.bendpoints).length, 18)
+  assert.deepEqual(f.edges.find((e) => e.bendpoints.length).points[1], { x: 349, y: 217 })
+  assert.equal(JSON.stringify(model), original)
+})
+test('Point de vue, filtres et validation des avertissements', () => {
+  const view = { viewpoint: 'application_structure', include: ['type:ApplicationService'] }
+  assert.equal(A.computeView(small, view).nodes.length, 0)
+  const g = A.computeView(small, { ...view, viewpointMode: 'validate' })
+  assert.equal(g.nodes.length, 1)
+  assert.equal(g.issues.at(-1).severity, 'warning')
+  assert.equal(A.computeView(small, { ...view, viewpoint: 'application_cooperation' }).nodes.length, 1)
+  assert.equal(A.computeView(small, { include: ['layer:application'], exclude: ['api'] }).nodes.length, 2)
+})
+test('Agrégation compatible, dépliage et relation pointée', () => {
+  const r = small.relationships.at(-1)
+  const input = { ...small, relationships: [r, { ...r, id: 'twin' }, { ...r, id: 'write', accessType: 1 }] }
+  assert.deepEqual(A.computeView(input).edges[0].relations, [r.id, 'twin'])
+  assert.equal(A.computeView(input, { aggregate: false }).edges.length, 3)
+  input.relationships.push({ id: 'ref', from: r.id, to: 'client', type: 'Association' })
+  const g = A.computeView(input)
+  assert.equal(g.edges.length, 4)
+  assert.ok(g.edges.find((e) => e.id === 'ref').points.length >= 2)
+  svg(A.toSVG(g))
+  for (const [type, attr] of [
+    ['Association', 'directed'],
+    ['Influence', 'strength'],
+  ]) {
+    const a = { ...r, type }
+    assert.equal(
+      A.computeView({
+        ...small,
+        relationships: [a, { ...a, id: 'b', [attr]: type === 'Association' ? true : '+' }],
+      }).edges.length,
+      2,
+    )
+  }
+})
+test('XML et ZIP avec TIFF incorporé, refus des DTD et archives incomplètes', () => {
+  const tif = new Uint8Array(require('utif').encodeImage(new Uint8Array([0, 255, 0, 255]), 1, 1))
+  const data = I.load(zipSync({ 'model.xml': bytes, 'images/test.tiff': tif }))
+  const url = data.assets['images/test.tiff'].url
+  const png = require('pngjs').PNG.sync.read(Buffer.from(url.split(',')[1], 'base64'))
+  assert.deepEqual([...png.data], [0, 255, 0, 255])
+  data.nodes['4114'].imagePath = 'images/test.tiff'
+  assert.ok(A.render(data, 'Layered View').includes(url))
+  assert.throws(() => I.load('<!DOCTYPE model><model/>'), /DTD/)
+  assert.throws(() => I.load(zipSync({})), /model.xml/)
+})
+test('Lecture tolérante, validation stricte et jonctions', () => {
+  const input = {
+    elements: [
+      ...small.elements,
+      { id: 'j', type: 'Junction' },
+      { id: 'j', type: 'Goal' },
+      { id: 'odd', type: 'Custom', name: '<script>' },
+    ],
+    relationships: [
+      { id: 'a', from: 'app', to: 'j', type: 'Serving' },
+      { id: 'b', from: 'j', to: 'data', type: 'Access' },
+      { id: 'c', from: 'j', to: 'missing', type: 'Association' },
+    ],
+  }
+  const errors = A.validate(input)
+  for (const id of ['j', 'odd', 'a', 'b', 'c'])
+    assert.ok(errors.some((e) => e.id === id && e.severity === 'error'))
+  svg(A.render(input))
+})
+test('Occurrences distinctes, note, légende, expression, dégradé et connexion graphique', () => {
+  const m = I.load(fs.readFileSync('src/test/resources/legend.archimate'))
+  for (const layout of ['native', 'auto']) {
+    const g = A.computeView(m, { view: 'v', layout })
+    assert.equal(g.nodes.filter((n) => n.elementId === 'a').length, 2)
+    assert.equal(g.edges.length, 1)
+    const data = A.toSVG(g)
+    svg(data)
+    for (const s of [
+      'Acteur Équipe',
+      'À confirmer',
+      'data-native-legend',
+      'data-legend-element-glyph',
+      'linearGradient',
+      '#334455',
+    ])
+      assert.ok(data.includes(s), s)
+  }
+})
+test('Synchronisation du point d’entrée historique', () => {
+  assert.equal(
+    fs.readFileSync('src/test/compat/c4/c4-renderer.js', 'utf8'),
+    fs.readFileSync('target/dist/c4-renderer.js', 'utf8'),
+  )
+})
