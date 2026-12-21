@@ -30,3 +30,5 @@ bundle(
   'C4',
   'Architecture as Code · généré depuis src/main/c4 et src/main/core. npm run sync:c4',
 )
+const license = fs.readFileSync("src/main/resources/archimate/LICENSE.txt", "utf8")
+bundle("archimate/model.js", "archimate-renderer", "ArchiMate", license)
