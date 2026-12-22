@@ -81,3 +81,37 @@ es.buildSync({
   target: 'es2022',
   legalComments: 'inline',
 })
+
+const skill = 'target/skills/architecture-archimate'
+fs.rmSync(skill, { recursive: true, force: true })
+function copySkillFile(source, relative) {
+  const destination = path.join(skill, relative)
+  fs.mkdirSync(path.dirname(destination), { recursive: true })
+  fs.copyFileSync(source, destination)
+}
+
+copySkillFile('extensions/skills/architecture-archimate/SKILL.md', 'SKILL.md')
+for (const file of [
+  'architecture-cli.js',
+  'architecture-markdown.js',
+  'archimate-renderer.js',
+  'archimate-import.js',
+  'c4-renderer.js',
+  'open-exchange.js',
+]) copySkillFile(path.join(dist, file), 'scripts/' + file)
+copySkillFile(path.join(dist, 'NOTICES.txt'), 'NOTICES.txt')
+
+// Conserver les chemins relatifs des guides et les notices des exemples repris.
+for (const file of [
+  'docs/guides/markdown.md',
+  'docs/specifications/archimate.md',
+  'docs/examples/archimate/services.json',
+  'docs/examples/archimate/Archisurance.archimate',
+  'docs/examples/c4/bigbank.json',
+  'docs/examples/c4/context.json',
+  'docs/examples/c4/LICENSE-LikeC4.txt',
+  'docs/examples/mixed/architecture.md',
+  'src/main/resources/archimate/model.schema.json',
+  'src/main/resources/archimate/model/data/viewpoints.js',
+  'src/main/resources/archimate/model/data/relations-matrix.js',
+]) copySkillFile(file, 'references/' + file)

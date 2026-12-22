@@ -42,6 +42,35 @@ La commande `validate` renvoie un code non nul si elle trouve une erreur. Avec `
 
 L’export Open Exchange écrit le modèle ArchiMate et ses vues calculées dans un XML importable dans Archi. Après import, enregistrer le modèle en `.archimate` pour retoucher les vues. Le [guide Markdown](docs/guides/markdown.md) montre comment ajouter des vues dynamiques en JSON à partir du même fichier natif.
 
+## Utiliser la skill ArchiMate
+
+`npm run build` assemble `target/skills/architecture-archimate/`. Copiez ce dossier dans l’emplacement des skills de votre agent. Les références et la CLI sont incluses. Une fois la skill copiée, un environnement Node.js suffit pour valider des modèles, rendre des vues ou exporter vers Archi.
+
+```text
+architecture-archimate/
+├── SKILL.md      # Démarche et découverte des sources du projet
+├── scripts/      # CLI Architecture as Code et modules embarqués
+├── references/  # Guides, schéma, données du métamodèle et exemples
+└── NOTICES.txt   # Notices des composants distribués
+```
+
+Déclarez les liens vers l’architecture de votre projet dans son `AGENTS.md` si vous souhaitez indiquer un point d’entrée ou un modèle de référence. Les liens depuis `SKILL.md` sont relatifs au dossier de la skill. Ils indiquent à l’agent quels fichiers ouvrir selon la tâche.
+
+La version de la skill est déclarée dans `metadata.version` du [SKILL.md source](extensions/skills/architecture-archimate/SKILL.md). La CLI, les références et les instructions sont distribuées ensemble.
+
+### Distribuer une version
+
+`npm run package -- v1.0.0` construit les quatre archives ZIP et leurs fichiers de distribution dans `target/releases/v1.0.0/`. Le tag passé à la commande doit correspondre à la version du `SKILL.md`.
+
+Pour publier sur GitHub, incrémentez `metadata.version`, commitez la modification, puis poussez le tag correspondant, par exemple `v1.0.1`. Le [workflow de release](.github/workflows/release-skill.yml) vérifie le dépôt, attache les quatre archives à la release GitHub et met à jour la branche `skill-distribution`. Cette branche fournit une URL stable aux agents et conserve la version la plus récente déjà publiée.
+
+| Agent | Canal |
+|---|---|
+| Codex | Marketplace Git de la branche `skill-distribution`. Ajoutez-la via `codex plugin marketplace add ORG/DEPOT --ref skill-distribution`, puis installez `architecture-archimate@architecture-as-code`. Le ZIP Codex peut aussi servir à une soumission au répertoire OpenAI. |
+| Claude Code | Même branche Git, avec son propre manifeste de marketplace. Ajoutez `ORG/DEPOT#skill-distribution`, puis installez `architecture-archimate@architecture-as-code`. Activez la mise à jour automatique du marketplace si souhaité. |
+| OpenCode | Pour un dépôt public, ajoutez `https://raw.githubusercontent.com/ORG/DEPOT/skill-distribution/opencode/` au tableau `skills` de `opencode.json`. Le catalogue annonce la version mise en cache. Le ZIP contient le même catalogue prêt à héberger sur un serveur HTTP. |
+| IBM Bob | La branche contient `.bob/skills/architecture-archimate/`. Un projet consommateur peut copier cette arborescence depuis Git ou extraire le ZIP Bob à sa racine. Actualisez la copie en reprenant une version plus récente. |
+
 ## Développement
 
 - `npm run verify` construit les distributions, exécute les tests du dépôt et les régressions historiques C4, puis contrôle les références SVG et le schéma.
