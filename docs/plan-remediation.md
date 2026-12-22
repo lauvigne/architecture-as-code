@@ -8,7 +8,7 @@ Au moment de l’analyse, le socle est sain : `npm ci` et `npm run verify` réus
 
 1. **La CLI reconnaît les modèles C4 chargés par inclusion.** La validation et le rendu déterminent la notation après résolution de `$include`.
 2. **La vérification entre deux releases est en place.** La CI s’exécute sur chaque push vers `main` et sur chaque pull request.
-3. **La publication des extensions reste à intégrer à la release.** Le workflow joint les quatre archives de la skill. La release 0.2.1 doit aussi joindre les trois extensions.
+3. **La publication initiale se limitait aux archives de la skill.** Les trois extensions devaient rejoindre la release pour couvrir tous les livrables de la version commune.
 4. **C4 est moins bien traité qu’ArchiMate** dans le lecteur web, les diagnostics et le schéma.
 
 ## Critères de priorisation
@@ -41,7 +41,7 @@ Le statut reflète l’avancement après les décisions D1 à D5. Les constats d
 | ~~[T10](#t10) Aligner le schéma JSON sur le format documenté~~ | Fait | S | R | — |
 | ~~[T11](#t11) Tester l’extension VS Code~~ | Fait | M | L | T02 |
 | ~~[T12](#t12) Tester la distribution de la skill~~ | Fait | M | L | T02 |
-| [T13](#t13) Préparer la release 0.2.1 | Prêt localement | M | L | D2 |
+| ~~[T13](#t13) Préparer la release 0.2.1~~ | Fait | M | R | D2 |
 | ~~[T05](#t05) Ajouter la licence du projet~~ | Fait | S | L | D1 |
 | ~~[T14](#t14) Documenter les pertes de l’export Open Exchange~~ | Fait | S | R | D3 |
 | ~~[T15](#t15) Ajouter VS Code et la skill aux documents de référence~~ | Fait | S | L | — |
@@ -65,7 +65,7 @@ Le statut reflète l’avancement après les décisions D1 à D5. Les constats d
 ## Bilan de vérification — 22 décembre 2026
 
 - `npm ci`, `npm run verify` (73 tests) et `npm run package` réussissent dans des copies propres sous Node.js 22.22.0 et 26.14.0.
-- T05 et T13. La procédure complète assemble sept paquets avec la version `0.2.0` à sa première vérification. La licence MIT et les notices sont présentes dans chacun. La structure du ZIP IntelliJ est validée avec Java 21 et Gradle 9.8.2. La création et la reprise de release sont simulées localement. La publication GitHub reste à exécuter au moment de la livraison, sous la version `0.2.1`.
+- T05 et T13. La procédure complète assemble sept paquets avec la version `0.2.0` à sa première vérification. La licence MIT et les notices sont présentes dans chacun. La structure du ZIP IntelliJ est validée avec Java 21 et Gradle 9.8.2. La publication effective de la `0.2.1` a été vérifiée sur GitHub.
 - T06 et T27. Un clic sur le tracé ouvre l’explorateur de la relation et surligne le lien en C4 et en ArchiMate dans Chrome.
 - T11 et T12. Les tests exercent le paquet VS Code avec un hôte simulé, la CLI extraite de chacune des quatre archives et les relances de publication vers un dépôt Git local.
 - T24. L’audit compte 16 alertes (15 modérées, 1 élevée) dans l’arbre de développement du SDK OpenCode. `npm audit fix` et l’essai du SDK 2.6.7 dans une copie isolée ne réduisent pas le total. La mise à niveau signalée pour `tar` sort des plages majeures attendues par ses dépendants. Les alertes restent suivies avec la mise à jour du SDK.
@@ -172,11 +172,10 @@ Le statut reflète l’avancement après les décisions D1 à D5. Les constats d
 
 ### T13
 
-**Préparer la release 0.2.1**
+**Préparer la release 0.2.1** — fait le 22 décembre 2026
 
-- **Constat.** Le README annonce une version commune à la skill et aux trois extensions. Le workflow joint seulement les quatre archives de la skill.
-- **Action.** Préciser le périmètre dans le README, ajouter au workflow la construction et la publication des trois extensions, dont le ZIP IntelliJ produit par Gradle, et préparer l’entrée de la version `0.2.1` dans le changelog. T29 reste un travail de vérification complémentaire.
-- **Fait quand.** La release joint sept paquets à la version du `package.json` racine, soit les trois extensions et les quatre archives de la skill indiquées en D2. La branche `skill-distribution` fournit les fichiers d’installation de la même version.
+- La [release v0.2.1](https://github.com/lauvigne/architecture-as-code/releases/tag/v0.2.1) contient les sept paquets attendus. Les trois extensions sont `architecture-preview-0.2.1.vsix` pour VS Code, `architecture-preview-opencode-0.2.1.zip` pour OpenCode Desktop et `architecture-intellij-0.2.1.zip` pour IntelliJ. Les quatre archives de la skill ciblent Codex, Claude Code, IBM Bob et OpenCode.
+- Le [workflow a réussi](https://github.com/lauvigne/architecture-as-code/actions/runs/51084016136). La branche [`skill-distribution`](https://github.com/lauvigne/architecture-as-code/tree/skill-distribution) a été mise à jour au commit `ca6311b`. Les quatre canaux distribuent la version `0.2.1`.
 
 ## P2 — Documentation et contrats
 
@@ -315,4 +314,4 @@ Le statut reflète l’avancement après les décisions D1 à D5. Les constats d
 
 ## Vérifications restantes
 
-La publication effective de la 0.2.1 dépend du tag de livraison. Les essais natifs dans OpenCode Desktop et IntelliJ restent suivis par T29.
+Les essais natifs dans OpenCode Desktop et IntelliJ restent suivis par T29.
