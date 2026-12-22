@@ -10,7 +10,7 @@ Depuis la racine du dépôt, construire l’intégration et l’installer dans V
 
 ```sh
 npm ci
-npm run package
+npm run build
 code --extensionDevelopmentPath="$PWD/target/extensions/architecture-preview-vscode" "$PWD"
 ```
 
