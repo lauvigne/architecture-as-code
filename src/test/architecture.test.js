@@ -85,6 +85,55 @@ test('Point de vue, filtres et validation des avertissements', () => {
   assert.equal(A.computeView(small, { ...view, viewpoint: 'application_cooperation' }).nodes.length, 1)
   assert.equal(A.computeView(small, { include: ['layer:application'], exclude: ['api'] }).nodes.length, 2)
 })
+test('Les liens structurels redondants sont masqués dans les vues ArchiMate', () => {
+  const input = {
+    elements: [
+      { id: 'parent', type: 'Capability' },
+      { id: 'agregat', type: 'Capability', parent: 'parent' },
+      { id: 'partie', type: 'Capability', parent: 'parent' },
+      { id: 'autre', type: 'Capability' },
+    ],
+    relationships: [
+      { id: 'agregation', from: 'parent', to: 'agregat', type: 'Aggregation' },
+      { id: 'composition', from: 'parent', to: 'partie', type: 'Composition' },
+      { id: 'association', from: 'parent', to: 'partie', type: 'Association' },
+      { id: 'externe', from: 'parent', to: 'autre', type: 'Aggregation' },
+    ],
+    views: { generee: {}, native: {}, detail: { view: 'native', showNestedRelationships: true } },
+    nodes: [
+      { id: 'p', elementId: 'parent', bounds: { x: 0, y: 0, width: 400, height: 200 } },
+      { id: 'a', elementId: 'agregat', parentId: 'p', bounds: { x: 20, y: 40, width: 120, height: 55 } },
+      { id: 'b', elementId: 'partie', parentId: 'p', bounds: { x: 160, y: 40, width: 120, height: 55 } },
+      { id: 'c', elementId: 'autre', bounds: { x: 450, y: 0, width: 120, height: 55 } },
+      { id: 'd', elementId: 'agregat', bounds: { x: 450, y: 100, width: 120, height: 55 } },
+    ].map((n) => ({ ...n, viewId: 'native' })),
+    connections: [
+      ['a-interne', 'agregation', 'a'],
+      ['a-externe', 'agregation', 'd'],
+      ['b-interne', 'composition', 'b'],
+      ['association-native', 'association', 'b'],
+      ['externe-native', 'externe', 'c'],
+    ].map(([id, relationshipId, targetId]) => ({ id, relationshipId, sourceId: 'p', targetId, viewId: 'native' })),
+  }
+  const ids = (scene) => scene.edges.map((e) => e.id).sort()
+  assert.deepEqual(A.validate(input), [])
+  const generated = A.computeView(input, 'generee')
+  assert.deepEqual(ids(generated), ['association', 'externe'])
+  assert.equal(generated.nodes.find((n) => n.id === 'agregat').parent, 'parent')
+  assert.equal(A.computeView(input, { view: 'generee', showNestedRelationships: true }).edges.length, 4)
+  for (const layout of ['native', 'auto']) {
+    const scene = A.computeView(input, { view: 'native', layout })
+    assert.deepEqual(ids(scene), ['a-externe', 'association-native', 'externe-native'])
+    assert.deepEqual(scene.issues, [])
+    assert.equal(scene.nodes.length, 5)
+    const markup = A.toSVG(scene)
+    assert.doesNotMatch(markup, /data-edge="(?:a|b)-interne"/)
+    assert.match(markup, /data-edge="a-externe"/)
+    assert.equal(A.computeView(input, { view: 'detail', layout }).edges.length, 5)
+  }
+  input.relationships.push({ id: 'reference', from: 'composition', to: 'autre', type: 'Association' })
+  assert.deepEqual(ids(A.computeView(input, 'generee')), ['association', 'composition', 'externe', 'reference'])
+})
 test('Agrégation compatible, dépliage et relation pointée', () => {
   const r = small.relationships.at(-1)
   const input = { ...small, relationships: [r, { ...r, id: 'twin' }, { ...r, id: 'write', accessType: 1 }] }
@@ -157,6 +206,75 @@ test('Occurrences distinctes, note, légende, expression, dégradé et connexion
     ])
       assert.ok(data.includes(s), s)
   }
+})
+test('Les positions des libellés Archi sont conservées dans le SVG', () => {
+  const m = I.load(`
+<archimate:model xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:archimate="http://www.archimatetool.com/archimate" id="modele">
+  <folder id="strategie" type="strategy">
+    <element xsi:type="archimate:Capability" id="capacite" name="Capacité"/>
+  </folder>
+  <folder id="vues" type="diagrams">
+    <element xsi:type="archimate:ArchimateDiagramModel" id="vue">
+      <child xsi:type="archimate:DiagramObject" id="milieu" archimateElement="capacite" textPosition="1">
+        <bounds width="220" height="160"/>
+        <child xsi:type="archimate:DiagramObject" id="defaut" archimateElement="capacite">
+          <bounds x="20" y="35" width="160" height="70"/>
+        </child>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="haut" archimateElement="capacite" textPosition="0" textAlignment="1">
+        <bounds x="240" width="160" height="70"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="bas" archimateElement="capacite" textPosition="2" textAlignment="4">
+        <bounds x="420" width="160" height="70"/>
+      </child>
+    </element>
+  </folder>
+</archimate:model>`.trim())
+  for (const layout of ['native', 'auto']) {
+    const scene = A.computeView(m, { view: 'vue', layout })
+    const document = new DOMParser().parseFromString(A.toSVG(scene), 'image/svg+xml')
+    const groups = Array.from(document.getElementsByTagName('g'))
+    function renderedLabel(id) {
+      return groups.find((g) => g.getAttribute('data-node') === id).getElementsByTagName('text')[0]
+    }
+    const baseline = (id) => Number(renderedLabel(id).getAttribute('y'))
+    const height = (id) => scene.nodes.find((n) => n.id === id).h
+    assert.equal(baseline('defaut'), baseline('haut'))
+    assert.ok(baseline('haut') < height('haut') / 3)
+    assert.ok(Math.abs(baseline('milieu') - height('milieu') / 2) < 10)
+    assert.ok(baseline('bas') > (2 * height('bas')) / 3)
+    assert.equal(renderedLabel('defaut').getAttribute('text-anchor'), 'middle')
+    assert.equal(renderedLabel('haut').getAttribute('text-anchor'), 'start')
+    assert.equal(renderedLabel('bas').getAttribute('text-anchor'), 'end')
+  }
+})
+test('Les libellés utilisent la largeur de la figure et les sauts de ligne des expressions', () => {
+  const model = {
+    elements: [{ id: 'capacite', type: 'Capability', name: 'Orchestrer les exécutions' }],
+    views: { vue: {} },
+    nodes: [
+      { id: 'etroit', width: 162 },
+      { id: 'large', width: 250 },
+      { id: 'expression', width: 162, labelExpression: String.raw`Orchestrer\nles exécutions` },
+      { id: 'court', width: 162, labelExpression: 'Prioriser le travail' },
+    ].map(({ width, ...n }, i) => ({
+      ...n,
+      viewId: 'vue',
+      elementId: 'capacite',
+      textPosition: 0,
+      bounds: { x: 0, y: i * 80, width, height: 68 },
+    })),
+  }
+  const document = new DOMParser().parseFromString(A.render(model, 'vue'), 'image/svg+xml')
+  const groups = Array.from(document.getElementsByTagName('g'))
+  function lines(id) {
+    const node = groups.find((g) => g.getAttribute('data-node') === id)
+    return Array.from(node.getElementsByTagName('text'), (line) => line.textContent)
+  }
+  assert.deepEqual(lines('etroit'), ['Orchestrer les', 'exécutions'])
+  assert.deepEqual(lines('large'), ['Orchestrer les exécutions'])
+  assert.deepEqual(lines('expression'), ['Orchestrer', 'les exécutions'])
+  assert.deepEqual(lines('court'), ['Prioriser le travail'])
 })
 test('Synchronisation du point d’entrée historique', () => {
   assert.equal(

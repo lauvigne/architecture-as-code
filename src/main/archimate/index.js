@@ -27,7 +27,10 @@ function fixedNodes(nodes) {
 function measure(n) {
   const isDot = n.elementType === 'Junction'
   const w = isDot ? 18 : Math.max(n.bounds?.width || 0, 162)
-  const h = isDot ? 18 : Math.max(n.bounds?.height || 0, 68, wrap(n.title, w - 24).length * 17 + 26)
+  const lines = n.title
+    .split(/\r\n?|\n/)
+    .reduce((total, line) => total + Math.max(1, wrap(line, w - 24).length), 0)
+  const h = isDot ? 18 : Math.max(n.bounds?.height || 0, 68, lines * 17 + 26)
   return { ...n, w, h }
 }
 function diagram(model, request = {}) {
@@ -42,6 +45,8 @@ function diagram(model, request = {}) {
     saved = view.view ? findView(model, view.view) : null
   }
   if (view.layout != null && !['native', 'auto'].includes(view.layout)) throw Error('Placement invalide')
+  if (view.showNestedRelationships != null && typeof view.showNestedRelationships !== 'boolean')
+    throw Error('showNestedRelationships attend un booléen')
   const fixed = !!saved && view.layout !== 'auto'
   const direction = view.direction || 'TB',
     routing = fixed ? 'native' : view.routing || 'ortho'
@@ -87,7 +92,19 @@ function diagram(model, request = {}) {
     }
     if (n.parent) byId.get(n.parent).group = true
   }
-  const edges = selection.edges.map((e) => {
+  const targeted = new Set(selection.edges.flatMap((e) => [e.from, e.to]))
+  const visibleEdges = view.showNestedRelationships
+    ? selection.edges
+    : selection.edges.filter((e) => {
+        const type = model.relationships[e.relationshipId]?.type
+        const nested = byId.get(e.to)?.parent === e.from
+        return (
+          !nested ||
+          targeted.has(e.id) ||
+          (type !== 'AggregationRelationship' && type !== 'CompositionRelationship')
+        )
+      })
+  const edges = visibleEdges.map((e) => {
     const r = model.relationships[e.relationshipId]
     const title = resolveTitle(model, e, e.label ?? (r?.name || e.name || ''))
     return { ...e, label: e.nameVisible === false ? '' : [title, r?.strength].filter(Boolean).join(' ') }
@@ -239,7 +256,7 @@ export function toSVG(g) {
   for (const n of g.nodes) {
     const element = m.elements[n.elementId]
     const img = n.imagePath || m.profiles[element?.profileIds?.[0]]?.imagePath
-    const node = { ...n, textPosition: n.group && g.routing !== 'native' ? 0 : n.textPosition }
+    const node = { ...n, textPosition: n.textPosition ?? (n.group && g.routing !== 'native' ? 0 : undefined) }
     if (n.group && g.routing !== 'native') {
       node.borderType = 1
       node.alpha ??= 90

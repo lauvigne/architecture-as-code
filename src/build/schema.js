@@ -22,6 +22,7 @@ const view = {
     routing: { enum: ['ortho', 'spline'] },
     layout: { enum: ['auto', 'native'] },
     aggregate: { type: 'boolean' },
+    showNestedRelationships: { type: 'boolean', default: false },
     expand: { oneOf: [strings, { type: 'boolean' }] },
     viewpoint: { enum: catalog.viewpoints.map((v) => v.id) },
     viewpointMode: { enum: ['filter', 'validate'] },

@@ -448,7 +448,18 @@ function NodeFigure({
   }
   const notationAllowsIcon = figureType !== 1 || !ALT_SHAPES[type];
   const showIcon = notationAllowsIcon && node.iconVisible !== 2 && (node.iconVisible === 1 || !imageUrl);
-  return /* @__PURE__ */ hSvg("g", null, paint.definition, body, imageFigure, showIcon && icon(type), label(displayLabel ?? element?.name ?? ""));
+  const figureIcon = showIcon && icon(type);
+  const iconBounds = ARCHI_ICONS[type];
+  const align = alignOf();
+  const vert = vertOf();
+  // Réserver la place de l’icône dans la zone occupée par un libellé en haut.
+  const iconInset = figureIcon && vert === "top"
+    ? Math.max(0, Math.ceil(iconBounds.right - iconBounds.box[0] - 2))
+    : 0;
+  return /* @__PURE__ */ hSvg("g", null, paint.definition, body, imageFigure, figureIcon, label(displayLabel ?? element?.name ?? "", {
+    horizontalInset: align === "center" ? iconInset : 0,
+    rightInset: iconInset
+  }));
 }
 function darken(color) {
   const match = /^#([0-9a-f]{6})$/i.exec(color);

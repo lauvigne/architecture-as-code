@@ -67,7 +67,11 @@ function exportOpenExchange(input, engine) {
   })
 
   const diagrams = views.map((view) => {
-    const scene = engine.computeView(input, { view: view.id, aggregate: false })
+    const scene = engine.computeView(input, {
+      view: view.id,
+      aggregate: false,
+      showNestedRelationships: true,
+    })
     check(scene.issues)
     const graphicalIds = new Map([...scene.nodes, ...scene.edges].map(({ id }, index) => [
       id, identifier(ids.get(view.id) + '-object-' + (index + 1)),

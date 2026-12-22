@@ -65,7 +65,8 @@ function parseNodeStyle(el, node) {
   node.alpha = intAttr(el, "alpha");
   node.lineAlpha = intFeature(el, "lineAlpha") ?? intAttr(el, "lineAlpha");
   node.textAlignment = intAttr(el, "textAlignment");
-  node.textPosition = intAttr(el, "textPosition");
+  // Archi omet la position haute par défaut des occurrences de concepts.
+  node.textPosition = intAttr(el, "textPosition") ?? (node.nodeType === "element" ? 0 : void 0);
   node.lineWidth = intAttr(el, "lineWidth");
   node.labelExpression = feature(el, "labelExpression");
   node.gradient = intFeature(el, "gradient");

@@ -61,6 +61,8 @@ export function normalize(input) {
   const connections = table('connections', input.connections)
   for (const v of values(views)) {
     if (v.layout != null && !['native', 'auto'].includes(v.layout)) error(state, v.id, 'Placement invalide')
+    if (v.showNestedRelationships != null && typeof v.showNestedRelationships !== 'boolean')
+      error(state, v.id, 'showNestedRelationships attend un booléen')
     if (v.view && !views[v.view] && values(views).filter((w) => w.name === v.view).length !== 1)
       error(state, v.id, 'Vue absente ou ambiguë')
     if (v.childIds && v.viewpoint && !VIEWPOINTS.some((p) => p.id === v.viewpoint))

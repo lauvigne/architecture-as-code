@@ -1,5 +1,5 @@
 // Les figures générées construisent des objets simples. La sortie ne dépend ni de React ni du DOM.
-import { esc, wrap } from '../core/layout'
+import { esc, width as textWidth, wrap } from '../core/layout'
 export const Fragment = 'fragment'
 export const Children = {
   map: (v, f) => [v].flat(Infinity).map(f),
@@ -37,9 +37,12 @@ function nativeText({ x = 0, y = 0, width, height, children }) {
   const align = style.textAlign || 'center'
   const anchor = align === 'left' ? 'start' : align === 'right' ? 'end' : 'middle'
   const step = size * 1.2
+  const available = Math.max(1, ((width - 8) * 17) / size)
   const lines = String(children.props.children ?? '')
-    .split('\n')
-    .flatMap((s) => (s ? wrap(s, Math.max(1, ((width - 8) * 17) / size)) : ['']))
+    .split(/\r\n?|\n/)
+    .flatMap((line) =>
+      textWidth(line) > available ? wrap(line, available).filter(Boolean) : [line],
+    )
   const top =
     style.justifyContent === 'flex-start'
       ? 3

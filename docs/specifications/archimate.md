@@ -22,11 +22,17 @@ Les relations de `relationships` ont un `id`, un `type`, une source `from` et un
 
 Une vue peut aussi être déclarée dans le dictionnaire `views` du modèle et référencée par sa clé. Pour une vue importée, utiliser son identifiant ou son nom unique. Le moteur accepte `TB` et `LR`, avec un routage `ortho` ou `spline`.
 
+Les occurrences de concepts importées d’Archi placent leur libellé en haut lorsque `textPosition` est omis. Les positions explicites (haut, milieu ou bas) sont respectées, y compris si le placement est recalculé.
+
+Une expression de libellé fournit le texte avant la mise en page. Ses sauts de ligne explicites sont conservés. Le rendu ajoute un retour uniquement si la largeur estimée de la ligne dépasse l’espace disponible dans la figure, marges et emplacement de l’icône compris.
+
 Pour une vue générée, `include` vaut par défaut `["*"]`. La liste `exclude` retire des éléments. Les sélecteurs acceptent identifiant, nom unique, `type:ApplicationService`, `layer:business`, `tag:public`, `id.*` pour les enfants, `id.**` pour les descendants, `->id` pour le concept et ses sources et `id->` pour le concept et ses cibles. Le parent sert de groupe quand il figure dans la sélection.
 
 Le point de vue filtre les concepts par défaut. Avec `"viewpointMode":"validate"`, les concepts incompatibles restent visibles et produisent un avertissement. Les [règles du catalogue](../../src/main/resources/archimate/model/data/viewpoints.js) laissent toujours passer les groupes et jonctions.
 
 Le regroupement respecte les extrémités, le sens, le type, les profils et les attributs sémantiques. Une relation ciblée par une autre reste distincte. Utiliser `"aggregate":false` pour tout déplier ou `"expand":["r1"]` pour isoler une relation. Les clés de `labels` et les valeurs de `excludeEdges` sont des identifiants de relations. Les connexions des vues enregistrées restent individuelles.
+
+Dans une vue générée ou importée, l’imbrication d’un enfant direct dans son parent masque par défaut le trait d’agrégation ou de composition entre ces occurrences. Les liens qui servent d’extrémité à une autre connexion restent dessinés. Ajouter `"showNestedRelationships":true` à la vue pour réafficher les traits. Le modèle et l’export Open Exchange conservent les relations.
 
 ## Diagnostic
 

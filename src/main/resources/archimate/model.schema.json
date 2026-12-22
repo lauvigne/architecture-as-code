@@ -278,6 +278,10 @@
           "aggregate": {
             "type": "boolean"
           },
+          "showNestedRelationships": {
+            "type": "boolean",
+            "default": false
+          },
           "expand": {
             "oneOf": [
               {
