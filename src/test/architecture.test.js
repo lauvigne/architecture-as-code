@@ -388,6 +388,36 @@ test('Explorateur C4 · ignore une vue déclarée invalide', async () => {
   assert.deepEqual(session.info().views, [{ id: 'contexte', name: 'contexte' }])
 })
 
+test('Lecteur · surligne le tracé sélectionné dans les deux notations', async () => {
+  const source = `~~~c4-model
+{"nodes":[{"id":"a","type":"person"},{"id":"b","type":"system"}],"edges":[{"id":"r","from":"a","to":"b"}]}
+~~~
+~~~archimate-model
+{"elements":[{"id":"a","type":"BusinessActor"},{"id":"b","type":"BusinessActor"}],"relationships":[{"id":"r","type":"Association","from":"a","to":"b"}]}
+~~~
+~~~c4
+{}
+~~~
+~~~archimate
+{}
+~~~`
+  const engines = { c4: C, archimate: A }
+  const doc = await M.compile(source, { engines })
+  for (const part of doc.parts.filter((part) => part.scene)) {
+    const session = M.createSession(part, engines[part.type])
+    const before = session.markup()
+    session.select('r')
+    const parse = (s) => new DOMParser().parseFromString(s, 'image/svg+xml')
+    const paths = Array.from(parse(session.markup()).getElementsByTagName('path'))
+    const highlight = paths.pop()
+    assert.equal(highlight.getAttribute('pointer-events'), 'none')
+    assert.equal(highlight.getAttribute('stroke'), '#1463dc')
+    assert.equal(highlight.getAttribute('d'), paths.find((path) => path.getAttribute('fill') === 'none').getAttribute('d'))
+    session.select(null)
+    assert.equal(session.markup(), before)
+  }
+})
+
 function validateFile(file) {
   return spawnSync(process.execPath, ['target/dist/architecture-cli.js', 'validate', file, '--json'], {
     encoding: 'utf8',

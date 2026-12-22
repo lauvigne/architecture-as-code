@@ -1,3 +1,5 @@
+import { pathData } from '../core/layout'
+
 // Une session par bloc. Toutes les coordonnées sont en unités du viewBox.
 export function createSession(part, engine) {
   const arch = part.type === 'archimate'
@@ -143,7 +145,12 @@ export function createSession(part, engine) {
   }
   function markup() {
     let s = svg.replace(/viewBox="[^"]+"/, 'viewBox="' + [box.x, box.y, box.w, box.h].join(' ') + '"')
-    if (focus)
+    if (focus) {
+      for (const edge of scene.edges)
+        if (edge.relations.includes(focus)) {
+          const d = pathData(edge.points, scene.routing === 'spline')
+          s = s.replace('</svg>', `<path pointer-events="none" fill="none" stroke="#1463dc" stroke-width="3" d="${d}"/></svg>`)
+        }
       for (const n of scene.nodes)
         if ((n.elementId || n.id) === focus)
           s = s.replace(
@@ -158,6 +165,7 @@ export function createSession(part, engine) {
               (n.h + 6) +
               '"/></svg>',
           )
+    }
     return s
   }
   return {
