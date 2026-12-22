@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.2.2
+
+- Les noms des sept paquets indiquent l’hôte et distinguent les extensions d’aperçu Markdown des paquets pour agents.
+- Les guides renvoient vers les téléchargements de la version commune sur GitHub.
+
 ## 0.2.1
 
 - Publication sous une version commune des extensions VS Code, OpenCode Desktop et IntelliJ, et des archives de la skill pour Codex, Claude Code, IBM Bob et OpenCode.
