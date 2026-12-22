@@ -2,10 +2,23 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Modèle ArchiMate déclaratif",
   "type": "object",
-  "required": [
-    "elements"
+  "anyOf": [
+    {
+      "required": [
+        "elements"
+      ]
+    },
+    {
+      "required": [
+        "$include"
+      ]
+    }
   ],
   "properties": {
+    "$include": {
+      "type": "string",
+      "minLength": 1
+    },
     "name": {
       "type": "string",
       "minLength": 1
@@ -255,6 +268,12 @@
             "items": {
               "type": "string",
               "minLength": 1
+            }
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
             }
           },
           "direction": {

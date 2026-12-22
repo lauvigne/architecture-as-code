@@ -18,6 +18,7 @@ const view = {
     include: strings,
     exclude: strings,
     excludeEdges: strings,
+    labels: { type: 'object', additionalProperties: { type: 'string' } },
     direction: { enum: ['TB', 'LR'] },
     routing: { enum: ['ortho', 'spline'] },
     layout: { enum: ['auto', 'native'] },
@@ -36,8 +37,9 @@ const schema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   title: 'Modèle ArchiMate déclaratif',
   type: 'object',
-  required: ['elements'],
+  anyOf: [{ required: ['elements'] }, { required: ['$include'] }],
   properties: {
+    $include: id,
     name: id,
     elements: list(
       {
