@@ -4,33 +4,43 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag Git déjà publié
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-architecture-archimate-${{ github.ref }}
+  group: release-architecture-archimate-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      AAC_RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.AAC_RELEASE_TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
           cache: npm
       - run: npm ci
       - run: npm run verify
-      - run: npm run package -- "$GITHUB_REF_NAME"
+      - run: npm run package -- "$AAC_RELEASE_TAG"
       - name: Publier les archives de la version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" "target/releases/$GITHUB_REF_NAME/"*.zip \
-              --verify-tag --generate-notes --title "Architecture ArchiMate $GITHUB_REF_NAME"
+          if ! gh release view "$AAC_RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$AAC_RELEASE_TAG" "target/releases/$AAC_RELEASE_TAG/"*.zip \
+              --verify-tag --generate-notes --title "Architecture ArchiMate $AAC_RELEASE_TAG"
           fi
       - name: Actualiser les canaux Git et HTTP
         env:
@@ -38,4 +48,4 @@ jobs:
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-        run: bash src/build/publish-skill.sh "$GITHUB_REF_NAME"
+        run: bash src/build/publish-skill.sh "$AAC_RELEASE_TAG"
