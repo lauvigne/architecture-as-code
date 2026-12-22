@@ -6,7 +6,7 @@
 
 Le socle est sain : `npm ci` et `npm run verify` réussissent dans une copie isolée (58 tests, Node 22.24), et les liens relatifs de la documentation sont valides. Les incohérences se concentrent sur quatre points.
 
-1. **La validation peut donner un faux résultat.** `validate` accepte un document dont le modèle est invalide ou absent, et rejette un modèle C4 valide qui utilise `$include`.
+1. **La validation rejette encore certains modèles C4 valides.** La CLI peut traiter un modèle C4 qui utilise `$include` comme un modèle ArchiMate.
 2. **La vérification entre deux releases est en place.** La CI s’exécute sur chaque push vers `main` et sur chaque pull request.
 3. **La version commune ne correspond pas à ce qui est publié.** Elle couvre quatre livrables, la release n’en publie qu’un.
 4. **C4 est moins bien traité qu’ArchiMate** dans le lecteur web, les diagnostics et le schéma.
@@ -30,7 +30,7 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 | --- | --- | --- | --- | --- |
 | ~~[T01](#t01) Commiter la centralisation de la version~~ | Fait | S | R | — |
 | ~~[T02](#t02) Vérifier chaque push et pull request~~ | Fait | S | R | — |
-| [T03](#t03) Valider les modèles d’un document sans vue | P0 | S | R | — |
+| ~~[T03](#t03) Valider les modèles d’un document sans vue~~ | Fait | S | R | — |
 | [T04](#t04) Reconnaître un modèle C4 avec `$include` | P0 | S | R | — |
 | [T06](#t06) Sélectionner les relations C4 dans le lecteur web | P1 | S | R | — |
 | [T07](#t07) Isoler les vues C4 invalides dans l’explorateur | P1 | S | R | — |
@@ -89,11 +89,10 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 
 ### T03
 
-**Valider les modèles d’un document sans vue**
+**Valider les modèles d’un document sans vue** — fait (`412e88d`)
 
-- **Constat.** `validate` renvoie `[]` et le code 0 pour un Markdown sans bloc de vue, même si son modèle contient un type inconnu ou si le fichier référencé n’existe pas. `compile` ne charge un modèle que lorsqu’une vue le demande (`src/main/markdown/index.js`).
-- **Action.** En validation, résoudre tous les modèles déclarés dans l’en-tête et les blocs `*-model`. Ne pas changer le chargement à la demande pendant la lecture.
-- **Fait quand.** Les deux cas renvoient une erreur et un code non nul, avec un test pour chacun.
+- `validate` contrôle les modèles déclarés dans l’en-tête et les blocs `*-model`, y compris dans un document sans vue. Le lecteur continue de les charger à la demande.
+- Deux tests vérifient le diagnostic et le code de sortie `1` pour un type ArchiMate inconnu et un fichier de modèle C4 absent. [CI réussie sur main](https://github.com/lauvigne/architecture-as-code/actions/runs/51070296510)
 
 ### T04
 
@@ -291,7 +290,7 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 
 ## Lots proposés
 
-1. **Fiabiliser** : T03 et T04, puis prochain tag.
+1. **Fiabiliser** : T04, puis prochain tag.
 2. **Mettre C4 à niveau** : T06 à T09, puis T16 et T27.
 3. **Sécuriser les livraisons** : T11 à T13, T25 et T30.
 4. **Aligner les contrats et la documentation** : T10, T14, T15, T17 à T22.
