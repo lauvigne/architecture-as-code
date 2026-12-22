@@ -1,19 +1,22 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { zipSync } = require('fflate')
+const { version } = require('../../package.json')
 
 const name = 'architecture-archimate'
 const skill = path.join('target', 'skills', name)
 const descriptor = fs.readFileSync(path.join(skill, 'SKILL.md'), 'utf8')
 const frontmatter = descriptor.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1]
-const version = frontmatter?.match(/^metadata:\r?\n(?:[ \t][^\r\n]*\r?\n)*?  version: "((?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2})"$/m)?.[1]
+const skillVersion = frontmatter?.match(/^metadata:\r?\n(?:[ \t][^\r\n]*\r?\n)*?  version: "((?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2})"$/m)?.[1]
 const description = frontmatter?.match(/^description: (.+)$/m)?.[1]
-if (!version || !description) throw Error('SKILL.md doit déclarer une description et metadata.version au format "X.Y.Z".')
+if (!skillVersion || !description) throw Error('Le SKILL.md généré doit déclarer une description et metadata.version au format "X.Y.Z".')
+if (skillVersion !== version)
+  throw Error('La version du SKILL.md généré diffère du package.json racine. Relancer npm run build.')
 
 const tag = `v${version}`
 const requestedTag = process.argv[2]
 if (requestedTag && requestedTag !== tag) {
-  throw Error(`Le tag ${requestedTag} ne correspond pas à la version ${version} de SKILL.md (attendu : ${tag}).`)
+  throw Error(`Le tag ${requestedTag} ne correspond pas à la version ${version} du package.json racine (attendu : ${tag}).`)
 }
 
 const release = path.join('target', 'releases', tag)

@@ -19,7 +19,7 @@ Pour une installation durable, créer un VSIX, puis l’installer avec **Extensi
 ```sh
 cd target/extensions/architecture-preview-vscode
 npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository --skip-license
-code --install-extension architecture-preview-1.0.0.vsix
+code --install-extension "architecture-preview-$(node -p 'require("./package.json").version').vsix"
 ```
 
 Le paquet inclut les moteurs, l’importateur et leurs notices. Il fonctionne en local dans VS Code Desktop. Ouvrir `docs/examples/mixed/architecture.md` pour essayer les deux notations, puis sélectionner **CIS** et ouvrir **Business Cooperation View**.

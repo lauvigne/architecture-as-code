@@ -3,7 +3,6 @@
   "displayName": "Architecture · C4 et ArchiMate",
   "description": "Affiche les diagrammes C4 et ArchiMate dans l’aperçu Markdown intégré.",
   "publisher": "architectureascode",
-  "version": "1.0.0",
   "engines": {
     "vscode": "^1.100.0"
   },

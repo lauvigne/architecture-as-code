@@ -56,13 +56,13 @@ architecture-archimate/
 
 Déclarez les liens vers l’architecture de votre projet dans son `AGENTS.md` si vous souhaitez indiquer un point d’entrée ou un modèle de référence. Les liens depuis `SKILL.md` sont relatifs au dossier de la skill. Ils indiquent à l’agent quels fichiers ouvrir selon la tâche.
 
-La version de la skill est déclarée dans `metadata.version` du [SKILL.md source](extensions/skills/architecture-archimate/SKILL.md). La CLI, les références et les instructions sont distribuées ensemble.
+Le [`package.json` racine](package.json) définit la version commune de la skill et des extensions VS Code, OpenCode Desktop et IntelliJ. `npm run build` injecte cette version dans les manifestes générés et dans `metadata.version` du `SKILL.md` distribué. Gradle lit la même version pour le plugin IntelliJ. La CLI, les références et les instructions de la skill sont distribuées ensemble.
 
 ### Distribuer une version
 
-`npm run package -- v1.0.0` construit les quatre archives ZIP et leurs fichiers de distribution dans `target/releases/v1.0.0/`. Le tag passé à la commande doit correspondre à la version du `SKILL.md`.
+`npm run package -- v1.0.0` construit les quatre archives ZIP et leurs fichiers de distribution dans `target/releases/v1.0.0/`. Le tag passé à la commande doit correspondre à la version du `package.json` racine.
 
-Pour publier sur GitHub, incrémentez `metadata.version`, commitez la modification, puis poussez le tag correspondant, par exemple `v1.0.1`. Le [workflow de release](.github/workflows/release-skill.yml) vérifie le dépôt, attache les quatre archives à la release GitHub et met à jour la branche `skill-distribution`. Cette branche fournit une URL stable aux agents et conserve la version la plus récente déjà publiée.
+Pour publier la skill sur GitHub, lancez par exemple `npm version 1.0.1 --no-git-tag-version` à la racine pour mettre à jour le manifeste et son fichier de verrouillage. Commitez la modification, puis poussez le tag correspondant, ici `v1.0.1`. Le [workflow de release](.github/workflows/release-skill.yml) vérifie le dépôt, attache les quatre archives à la release GitHub et met à jour la branche `skill-distribution`. Cette branche fournit une URL stable aux agents et conserve la version la plus récente déjà publiée.
 
 | Agent | Canal |
 |---|---|

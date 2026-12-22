@@ -1,6 +1,10 @@
 const fs = require('node:fs'),
   path = require('node:path'),
   es = require('esbuild')
+const { version } = require('../../package.json')
+if (typeof version !== 'string' || !/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/.test(version))
+  throw Error('Le package.json racine doit déclarer une version au format X.Y.Z.')
+
 const dist = 'target/dist'
 fs.mkdirSync(dist, { recursive: true })
 function bundle(entry, name, global, notice = '') {
@@ -44,7 +48,10 @@ fs.copyFileSync('src/main/cli/open-exchange.js', dist + '/open-exchange.js')
 const plugin = 'target/extensions/architecture-preview'
 fs.mkdirSync(plugin, { recursive: true })
 for (const file of fs.readdirSync('extensions/opencode'))
-  if (/\.(js|toml|txt)$/.test(file)) fs.copyFileSync('extensions/opencode/' + file, plugin + '/' + file)
+  if (file !== 'plugin.toml' && /\.(js|toml|txt)$/.test(file))
+    fs.copyFileSync('extensions/opencode/' + file, plugin + '/' + file)
+const opencodeManifest = fs.readFileSync('extensions/opencode/plugin.toml', 'utf8')
+fs.writeFileSync(plugin + '/plugin.toml', opencodeManifest.replace('version = "@version@"', `version = "${version}"`))
 for (const file of fs.readdirSync(dist))
   if (!['architecture-cli.js', 'open-exchange.js'].includes(file) && !file.endsWith('.css'))
     fs.copyFileSync(dist + '/' + file, plugin + '/' + file)
@@ -68,7 +75,9 @@ fs.writeFileSync(xmlFile, guiXml)
 
 const vscode = 'target/extensions/architecture-preview-vscode'
 fs.mkdirSync(vscode, { recursive: true })
-for (const file of ['package.json', 'extension.js', 'README.md'])
+const vscodeManifest = require('../../extensions/vscode/package.json')
+fs.writeFileSync(vscode + '/package.json', JSON.stringify({ ...vscodeManifest, version }, null, 2) + '\n')
+for (const file of ['extension.js', 'README.md'])
   fs.copyFileSync('extensions/vscode/' + file, vscode + '/' + file)
 for (const file of ['c4-renderer.js', 'archimate-renderer.js', 'archimate-import.js',
   'architecture-markdown.js', 'viewer.css', 'NOTICES.txt'])
@@ -90,7 +99,9 @@ function copySkillFile(source, relative) {
   fs.copyFileSync(source, destination)
 }
 
-copySkillFile('extensions/skills/architecture-archimate/SKILL.md', 'SKILL.md')
+fs.mkdirSync(skill, { recursive: true })
+const skillDescriptor = fs.readFileSync('extensions/skills/architecture-archimate/SKILL.md', 'utf8')
+fs.writeFileSync(path.join(skill, 'SKILL.md'), skillDescriptor.replace('  version: "@version@"', `  version: "${version}"`))
 for (const file of [
   'architecture-cli.js',
   'architecture-markdown.js',

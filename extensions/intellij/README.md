@@ -10,7 +10,7 @@ L’extension reprise utilise l’identifiant `architectureascode.markdown`. Si 
 
 ## Préparer une livraison manuelle
 
-1. Augmenter la version de l’extension dans [build.gradle.kts](build.gradle.kts), par exemple de `0.1.4` à `0.1.5`. Gradle reprend cette valeur dans le descripteur embarqué et le nom du ZIP. `sinceBuild = "252"` fixe la version minimale d’IntelliJ IDEA (2025.2) et se modifie uniquement si cette compatibilité évolue.
+1. Pour une nouvelle livraison, augmenter la version dans le [`package.json` racine](../../package.json). Gradle reprend cette valeur dans le descripteur embarqué et le nom du ZIP. `sinceBuild = "252"` fixe la version minimale d’IntelliJ IDEA (2025.2) et se modifie uniquement si cette compatibilité évolue.
 2. Depuis la racine d’Architecture as Code, installer les dépendances Node et reconstruire les moteurs. La vérification inclut leur compilation et les tests.
 
    ```sh
