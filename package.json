@@ -13,7 +13,8 @@
     "verify": "npm test && node src/build/examples.js && node src/build/schema.js",
     "schema": "npm run build && node src/build/schema.js --write",
     "examples": "npm run build && node src/build/examples.js --write",
-    "package": "npm run build && node src/build/package-skill.js"
+    "package": "npm run build && node src/build/package-skill.js",
+    "package:release": "bash src/build/package-release.sh"
   },
   "devDependencies": {
     "@opencode/plugin": "^2.6.4",

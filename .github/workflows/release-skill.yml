@@ -1,4 +1,4 @@
-name: Publier la skill ArchiMate
+name: Publier Architecture as Code
 
 on:
   push:
@@ -31,16 +31,36 @@ jobs:
         with:
           node-version: '26'
           cache: npm
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+        with:
+          gradle-version: '9.8.2'
       - run: npm ci
       - run: npm run verify
-      - run: npm run package -- "$AAC_RELEASE_TAG"
+      - run: bash src/build/package-release.sh "$AAC_RELEASE_TAG"
       - name: Publier les archives de la version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view "$AAC_RELEASE_TAG" >/dev/null 2>&1; then
-            gh release create "$AAC_RELEASE_TAG" "target/releases/$AAC_RELEASE_TAG/"*.zip \
-              --verify-tag --generate-notes --title "Architecture ArchiMate $AAC_RELEASE_TAG"
+          shopt -s nullglob
+          release="target/releases/$AAC_RELEASE_TAG"
+          files=("$release/"*.zip "$release/"*.vsix)
+          if (( ${#files[@]} != 7 )); then
+            echo 'La release doit contenir exactement sept paquets.' >&2
+            exit 1
+          fi
+          if uploaded=$(gh release view "$AAC_RELEASE_TAG" --json assets --jq '.assets[].name'); then
+            for file in "${files[@]}"; do
+              if ! grep -Fxq -- "${file##*/}" <<< "$uploaded"; then
+                gh release upload "$AAC_RELEASE_TAG" "$file"
+              fi
+            done
+          else
+            gh release create "$AAC_RELEASE_TAG" "${files[@]}" \
+              --verify-tag --generate-notes --title "Architecture as Code $AAC_RELEASE_TAG"
           fi
       - name: Actualiser les canaux Git et HTTP
         env:

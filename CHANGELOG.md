@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.0.0 — en préparation
+
+- Publication sous une version commune des extensions VS Code, OpenCode Desktop et IntelliJ, et des archives de la skill pour Codex, Claude Code, IBM Bob et OpenCode.
+- Licence MIT pour le code propre à Architecture as Code et notices tierces incluses dans les paquets.
+
 ## 0.2.0
 
 - Version commune aux extensions VS Code, OpenCode et IntelliJ et à la skill ArchiMate.
