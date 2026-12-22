@@ -181,41 +181,12 @@ function validate(model, specification = {}) {
 }
 
 function rect(x, y, w, h, r, fill, attr = '') {
-  return (
-    '<rect x="' +
-    x +
-    '" y="' +
-    y +
-    '" width="' +
-    w +
-    '" height="' +
-    h +
-    '" rx="' +
-    r +
-    '" fill="' +
-    fill +
-    '" ' +
-    attr +
-    '/>'
-  )
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${attr}/>`
 }
 function text(x, y, value, size, color, weight = 400, anchor = 'middle') {
   return (
-    '<text x="' +
-    x +
-    '" y="' +
-    y +
-    '" text-anchor="' +
-    anchor +
-    '" font-size="' +
-    size +
-    '" fill="' +
-    color +
-    '" font-weight="' +
-    weight +
-    '">' +
-    esc(value) +
-    '</text>'
+    `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}"` +
+    ` fill="${color}" font-weight="${weight}">${esc(value)}</text>`
   )
 }
 const glyphs = {
@@ -230,54 +201,26 @@ const glyphs = {
 function draw(n) {
   const { w, h, style } = n
   const color = /^#[0-9a-f]{6}$/i.test(style.color) ? style.color : '#2857a1'
-  let s =
-    '<g data-node="' +
-    esc(n.id) +
-    '" transform="translate(' +
-    xy(n) +
-    ')"><title>' +
-    esc(n.description || n.title) +
-    '</title>'
+  let s = `<g data-node="${esc(n.id)}" transform="translate(${xy(n)})"><title>${esc(n.description || n.title)}</title>`
   if (n.group) {
-    s += rect(
-      0,
-      0,
-      w,
-      h,
-      12,
-      color,
-      'fill-opacity="' +
-        (style.opacity == null ? 0.12 : Math.max(0, Math.min(1, Number(style.opacity) || 0))) +
-        '" stroke="' +
-        color +
-        '" stroke-opacity=".4"',
-    )
+    const opacity = style.opacity == null ? 0.12 : Math.max(0, Math.min(1, Number(style.opacity) || 0))
+    s += rect(0, 0, w, h, 12, color, `fill-opacity="${opacity}" stroke="${color}" stroke-opacity=".4"`)
     s += rect(0, 0, w, header, 10, color) + rect(0, 20, w, 16, 0, color)
     s += text(16, 23, n.title, 15, 'white', 700, 'start')
   } else {
     s += rect(0, 0, w, h, 12, color)
-    s +=
-      '<g transform="translate(' +
-      w / 2 +
-      ' 20)" fill="none" stroke="white" stroke-width="1.7" stroke-linejoin="round">' +
-      (Object.hasOwn(glyphs, style.shape) ? glyphs[style.shape] : glyphs.box) +
-      '</g>'
+    const glyph = Object.hasOwn(glyphs, style.shape) ? glyphs[style.shape] : glyphs.box
+    s += `<g transform="translate(${w / 2} 20)" fill="none" stroke="white" stroke-width="1.7" stroke-linejoin="round">${glyph}</g>`
     n.lines.forEach((v, i) => (s += text(w / 2, 53 + i * 19, v, 15, 'white', 700)))
     n.detail.forEach((v, i) => (s += text(w / 2, 54 + n.lines.length * 19 + i * 15, v, 12, '#eff6ff')))
   }
   return s + '</g>'
 }
 function toSVG(g) {
+  const viewBox = [g.x, g.y, g.w, g.h].join(' ')
   let svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' +
-    esc(g.title || 'Diagramme C4') +
-    '" width="' +
-    g.w +
-    '" height="' +
-    g.h +
-    '" viewBox="' +
-    [g.x, g.y, g.w, g.h].join(' ') +
-    '" font-family="Arial, sans-serif">'
+    `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(g.title || 'Diagramme C4')}"` +
+    ` width="${g.w}" height="${g.h}" viewBox="${viewBox}" font-family="Arial, sans-serif">`
   svg += rect(g.x, g.y, g.w, g.h, 0, '#fff')
   const map = new Map(g.nodes.map((n) => [n.id, n]))
   const depth = (n) => (n.parent == null ? 0 : 1 + depth(map.get(n.parent)))
@@ -286,22 +229,12 @@ function toSVG(g) {
     const p = e.points.at(-1),
       q = e.points.at(-2),
       angle = (Math.atan2(p.y - q.y, p.x - q.x) * 180) / Math.PI
+    const relations = esc(JSON.stringify(e.relations))
+    const path = pathData(e.points, g.routing === 'spline')
     svg +=
-      '<g data-from="' +
-      esc(e.from) +
-      '" data-to="' +
-      esc(e.to) +
-      '" data-relations="' +
-      esc(JSON.stringify(e.relations)) +
-      '">' +
-      '<path fill="none" stroke="#354860" stroke-width="1.8" stroke-linejoin="round" d="' +
-      pathData(e.points, g.routing === 'spline') +
-      '"/>' +
-      '<path fill="#354860" transform="translate(' +
-      xy(p) +
-      ') rotate(' +
-      angle +
-      ')" d="M0 0L-10 -4.5L-8 0L-10 4.5Z"/></g>'
+      `<g data-from="${esc(e.from)}" data-to="${esc(e.to)}" data-relations="${relations}">` +
+      `<path fill="none" stroke="#354860" stroke-width="1.8" stroke-linejoin="round" d="${path}"/>` +
+      `<path fill="#354860" transform="translate(${xy(p)}) rotate(${angle})" d="M0 0L-10 -4.5L-8 0L-10 4.5Z"/></g>`
   }
   for (const { caption: c } of g.edges)
     if (c) {

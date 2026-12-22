@@ -28,11 +28,12 @@ export function createSession(part, engine) {
     const edges = arch
       ? Object.values(model.relationships)
       : (model.edges || []).map((e, i) => ({ ...e, id: e.id ?? 'edge-' + (i + 1) }))
-    const concept = nodes.find((n) => n.id === id) || edges.find((e) => e.id === id)
+    const findConcept = (key) => nodes.find((n) => n.id === key) || edges.find((e) => e.id === key)
+    const concept = findConcept(id)
     if (!concept) return
-    const name = (k) => {
-      const x = nodes.find((n) => n.id === k) || edges.find((e) => e.id === k)
-      return x?.name || x?.label || k
+    const name = (key) => {
+      const target = findConcept(key)
+      return target?.name || target?.label || key
     }
     const incoming = [],
       outgoing = []
@@ -127,19 +128,23 @@ export function createSession(part, engine) {
     const x = box.x + nx * box.w,
       y = box.y + ny * box.h
     const n = [...scene.nodes].reverse().find((n) => x >= n.x && x <= n.x + n.w && y >= n.y && y <= n.y + n.h)
-    if (!n || n.group) {
-      for (const e of scene.edges)
-        if (e.relations.length) {
-          for (let i = 1; i < e.points.length; i++) {
-            const a = e.points[i - 1],
-              b = e.points[i],
-              dx = b.x - a.x,
-              dy = b.y - a.y
-            const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)))
-            if (Math.hypot(x - a.x - t * dx, y - a.y - t * dy) <= Math.max(3, box.w * 0.004))
-              return select(e.relations[0])
-          }
-        }
+    if (n && !n.group) {
+      activate(n)
+      return
+    }
+
+    const tolerance = Math.max(3, box.w * 0.004)
+    for (const e of scene.edges) {
+      if (!e.relations.length) continue
+      for (let i = 1; i < e.points.length; i++) {
+        const a = e.points[i - 1],
+          b = e.points[i],
+          dx = b.x - a.x,
+          dy = b.y - a.y
+        const projection = ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)
+        const t = Math.max(0, Math.min(1, projection))
+        if (Math.hypot(x - a.x - t * dx, y - a.y - t * dy) <= tolerance) return select(e.relations[0])
+      }
     }
     activate(n)
   }

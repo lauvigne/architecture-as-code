@@ -10,17 +10,21 @@ function merge(a, b) {
 function frontMatter(input) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(input)
   const paths = {}
+  if (!m) return { paths, length: 0 }
+
   let section = ''
-  if (m)
-    for (const line of m[1].split(/\r?\n/)) {
-      if (/^\S/.test(line)) section = /^(c4|architecture|archimate):\s*$/.exec(line)?.[1] || ''
-      const pair = /^\s+(model|specification|c4|archimate):\s*(.+?)\s*$/.exec(line)
-      if (section && pair)
-        paths[pair[1] === 'model' ? section : pair[1]] = pair[2].replace(/^(['"])(.*)\1$/, '$2')
-    }
-  return { paths, length: m?.[0].length || 0 }
+  for (const line of m[1].split(/\r?\n/)) {
+    if (/^\S/.test(line)) section = /^(c4|architecture|archimate):\s*$/.exec(line)?.[1] || ''
+    const pair = /^\s+(model|specification|c4|archimate):\s*(.+?)\s*$/.exec(line)
+    if (!section || !pair) continue
+    const [, key, value] = pair
+    paths[key === 'model' ? section : key] = value.replace(/^(['"])(.*)\1$/, '$2')
+  }
+  return { paths, length: m[0].length }
 }
-function parse(input, probe = false, preview = false) {
+function parse(input, mode) {
+  const probe = mode === 'probe'
+  const preview = mode === 'preview'
   const { paths, length } = frontMatter(input)
   const parts = []
   const lines = /^([^\r\n]*)(?:\r?\n|$)/gm
@@ -104,7 +108,7 @@ export function createResolver(
 }
 
 export function scanPreview(input) {
-  return parse(input, false, true)
+  return parse(input, 'preview')
 }
 
 export async function compile(input, { engines, resolveModels = false, preview = false, ...options } = {}) {
@@ -112,7 +116,10 @@ export async function compile(input, { engines, resolveModels = false, preview =
     resolve = createResolver(options)
 
   const resources = new Map()
-  async function get(key, block) {
+  function hasResource(key, block) {
+    return resources.has(key) || doc.paths[key] || doc.parts.some((part) => part.type === block)
+  }
+  async function getResource(key, block) {
     if (resources.has(key)) return resources.get(key)
     const list = doc.parts.filter((p) => p.type === block)
     if (list.length > 1) throw Error('Plusieurs blocs ' + block)
@@ -131,11 +138,10 @@ export async function compile(input, { engines, resolveModels = false, preview =
   const views = []
   const issues = []
   for (const part of doc.parts) {
-    if (!['archimate', 'c4'].includes(part.type)) continue
-    if (part.error) continue
+    if (part.error || !['archimate', 'c4'].includes(part.type)) continue
     try {
-      const model = await get(part.type, part.type + '-model')
-      const spec = part.type === 'c4' ? await get('specification', 'c4-spec') : undefined
+      const model = await getResource(part.type, part.type + '-model')
+      const spec = part.type === 'c4' ? await getResource('specification', 'c4-spec') : undefined
       const view = await resolve(part.value)
       if (view.id) {
         if (names.has(view.id)) throw Error('Vue dupliquée : ' + view.id)
@@ -178,15 +184,13 @@ export async function compile(input, { engines, resolveModels = false, preview =
     doc.issues = issues
     for (const type of ['archimate', 'c4']) {
       const block = type + '-model'
-      if (resources.has(type) || doc.paths[type] || doc.parts.some((part) => part.type === block))
-        doc.models[type] = await get(type, block)
+      if (hasResource(type, block)) doc.models[type] = await getResource(type, block)
     }
-    if (doc.models.c4 && (resources.has('specification') || doc.paths.specification ||
-        doc.parts.some((part) => part.type === 'c4-spec')))
-      doc.specification = await get('specification', 'c4-spec')
+    if (doc.models.c4 && hasResource('specification', 'c4-spec'))
+      doc.specification = await getResource('specification', 'c4-spec')
   }
   return doc
 }
 export function hasView(input) {
-  return parse(input, true)
+  return parse(input, 'probe')
 }

@@ -96,13 +96,9 @@ function diagram(model, request = {}) {
   const visibleEdges = view.showNestedRelationships
     ? selection.edges
     : selection.edges.filter((e) => {
+        if (targeted.has(e.id) || byId.get(e.to)?.parent !== e.from) return true
         const type = model.relationships[e.relationshipId]?.type
-        const nested = byId.get(e.to)?.parent === e.from
-        return (
-          !nested ||
-          targeted.has(e.id) ||
-          (type !== 'AggregationRelationship' && type !== 'CompositionRelationship')
-        )
+        return type !== 'AggregationRelationship' && type !== 'CompositionRelationship'
       })
   const edges = visibleEdges.map((e) => {
     const r = model.relationships[e.relationshipId]
@@ -124,43 +120,43 @@ function diagram(model, request = {}) {
   }
   for (let changed = true; changed;) {
     changed = false
-    for (const e of edges)
-      if (!routes.has(e.id)) {
-        const a = anchor(e.from),
-          b = anchor(e.to)
-        if (!a || !b) continue
-        let points
-        if (!fixed || (saved.connectionRouterType === 2 && !e.bendpoints?.length)) {
-          const endpoint = (id, rect) => map.get(id) || { id, ...rect, w: 0, h: 0 }
-          const boxes = placed.nodes.map((n) => ({
-            id: n.id,
-            x: n.x - 6,
-            y: n.y - 6,
-            w: n.w + 12,
-            h: n.group ? 36 : n.h + 12,
-          }))
-          points = route(
-            endpoint(e.from, a),
-            endpoint(e.to, b),
-            boxes,
-            [...routes.values()].flatMap((r) => segments(r.points)),
-            direction === 'LR',
-            [0, 0],
-          )
-          if (!points) issues.push({ severity: 'warning', id: e.id, message: 'Tracé de secours' })
-        }
-        points ??= connectionPolyline(a, b, fixed ? e.bendpoints || [] : [])
-        if (
-          !fixed &&
-          routing === 'ortho' &&
-          points.length === 2 &&
-          points[0].x !== points[1].x &&
-          points[0].y !== points[1].y
+    for (const e of edges) {
+      if (routes.has(e.id)) continue
+      const a = anchor(e.from),
+        b = anchor(e.to)
+      if (!a || !b) continue
+      let points
+      if (!fixed || (saved.connectionRouterType === 2 && !e.bendpoints?.length)) {
+        const endpoint = (id, rect) => map.get(id) || { id, ...rect, w: 0, h: 0 }
+        const boxes = placed.nodes.map((n) => ({
+          id: n.id,
+          x: n.x - 6,
+          y: n.y - 6,
+          w: n.w + 12,
+          h: n.group ? 36 : n.h + 12,
+        }))
+        points = route(
+          endpoint(e.from, a),
+          endpoint(e.to, b),
+          boxes,
+          [...routes.values()].flatMap((r) => segments(r.points)),
+          direction === 'LR',
+          [0, 0],
         )
-          points.splice(1, 0, { x: points[0].x, y: points[1].y })
-        routes.set(e.id, { ...e, points })
-        changed = true
+        if (!points) issues.push({ severity: 'warning', id: e.id, message: 'Tracé de secours' })
       }
+      points ??= connectionPolyline(a, b, fixed ? e.bendpoints || [] : [])
+      if (
+        !fixed &&
+        routing === 'ortho' &&
+        points.length === 2 &&
+        points[0].x !== points[1].x &&
+        points[0].y !== points[1].y
+      )
+        points.splice(1, 0, { x: points[0].x, y: points[1].y })
+      routes.set(e.id, { ...e, points })
+      changed = true
+    }
   }
   const blocks = placed.nodes.map((n) => (n.group ? { ...n, h: 24 } : n))
   const tracks = [...routes.values()].flatMap((e) => segments(e.points))
@@ -275,75 +271,44 @@ export function toSVG(g) {
       imageUrl: m.assets[img]?.url,
     })
     svg +=
-      '<g data-node="' +
-      esc(n.id) +
-      '" transform="translate(' +
-      Number(n.x) +
-      ' ' +
-      Number(n.y) +
-      ')"><title>' +
-      esc(n.title) +
-      '</title>' +
-      serialize(tree) +
-      '</g>'
+      `<g data-node="${esc(n.id)}" transform="translate(${Number(n.x)} ${Number(n.y)})">` +
+      `<title>${esc(n.title)}</title>${serialize(tree)}</g>`
   }
   for (const e of g.edges) {
     const rel = m.relationships[e.relationshipId],
       style = rel ? styleFor(rel) : plainStyleFor(e.connectionType || 0)
     const dash = appearanceDash(e.lineStyle, style.dash),
       stroke = color(e.lineColor, '#39495a')
+    const dashAttribute = dash ? `stroke-dasharray="${dash}" ` : ''
     svg +=
-      '<g data-edge="' +
-      esc(e.id) +
-      '" data-relations="' +
-      esc(JSON.stringify(e.relations)) +
-      '"><path fill="none" stroke="' +
-      stroke +
-      '" stroke-width="' +
-      (Number(e.lineWidth) || 1.4) +
-      '" ' +
-      (dash ? 'stroke-dasharray="' + dash + '" ' : '') +
-      'd="' +
-      pathData(e.points, g.routing === 'spline') +
-      '"/>' +
-      serialize(style.decorations?.(e.points, stroke)) +
-      '</g>'
+      `<g data-edge="${esc(e.id)}" data-relations="${esc(JSON.stringify(e.relations))}">` +
+      `<path fill="none" stroke="${stroke}" stroke-width="${Number(e.lineWidth) || 1.4}" ` +
+      `${dashAttribute}d="${pathData(e.points, g.routing === 'spline')}"/>` +
+      `${serialize(style.decorations?.(e.points, stroke))}</g>`
   }
-  for (const e of g.edges)
-    if (e.caption) {
-      const c = e.caption,
-        size = c.size || 12
-      svg +=
-        '<g data-edge="' +
-        esc(e.id) +
-        '" font-family="' +
-        esc(e.fontStyle?.family || 'Arial') +
-        '" font-style="' +
-        (e.fontStyle?.italic ? 'italic' : 'normal') +
-        '" opacity="' +
-        (e.fontAlpha ?? 255) / 255 +
-        '"><rect x="' +
-        c.x +
-        '" y="' +
-        c.y +
-        '" width="' +
-        c.w +
-        '" height="' +
-        c.h +
-        '" fill="white" rx="4" opacity=".92"/>'
-      c.lines.forEach(
-        (s, i) =>
-          (svg += label(
-            c.x + c.w / 2,
-            c.y + 3 + size + i * size * 1.25,
-            s,
-            size,
-            color(e.fontColor, '#263649'),
-            e.fontStyle?.bold ? 700 : 400,
-          )),
+  // Dessiner les libellés après les tracés pour les garder au premier plan.
+  for (const e of g.edges) {
+    const c = e.caption
+    if (!c) continue
+    const size = c.size || 12
+    const fontStyle = e.fontStyle?.italic ? 'italic' : 'normal'
+    const opacity = (e.fontAlpha ?? 255) / 255
+    svg +=
+      `<g data-edge="${esc(e.id)}" font-family="${esc(e.fontStyle?.family || 'Arial')}"` +
+      ` font-style="${fontStyle}" opacity="${opacity}">` +
+      `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="white" rx="4" opacity=".92"/>`
+    c.lines.forEach((line, i) => {
+      svg += label(
+        c.x + c.w / 2,
+        c.y + 3 + size + i * size * 1.25,
+        line,
+        size,
+        color(e.fontColor, '#263649'),
+        e.fontStyle?.bold ? 700 : 400,
       )
-      svg += '</g>'
-    }
+    })
+    svg += '</g>'
+  }
   return svg + '</svg>'
 }
 export function render(input, view) {
