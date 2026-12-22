@@ -38,10 +38,11 @@ async function run() {
     return
   }
   const input = typeof data === 'string' ? JSON.parse(data) : importer().load(data)
-  const arch = !!input.elements || !!input.relationships || !input.nodes
+  // Les inclusions natives doivent être chargées avant de choisir la notation.
   const model = input && Object.hasOwn(input, '$include')
-    ? await markdown.createResolver(options)(input, undefined, [], arch)
+    ? await markdown.createResolver(options)(input, undefined, [], true)
     : input
+  const arch = !!model.elements || !!model.relationships || !model.nodes
   if (cmd === 'export-open-exchange') {
     if (!arch || !model.elements) throw Error('Modèle ArchiMate attendu')
     process.stdout.write(require('./open-exchange').exportOpenExchange(model, engines.archimate))

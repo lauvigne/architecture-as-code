@@ -420,6 +420,25 @@ c4:
   assert.match(issue.message, /modele-absent\.json.*ENOENT/)
 })
 
+test('CLI · valide et rend un modèle C4 chargé par inclusion', (t) => {
+  const directory = fs.mkdtempSync(join(tmpdir(), 'architecture-inclusion-'))
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
+  const base = { nodes: [{ id: 'alice', type: 'person', label: 'Alice' }] }
+  const view = { include: ['alice'] }
+  const file = join(directory, 'vues.json')
+  fs.writeFileSync(join(directory, 'modele.json'), JSON.stringify(base))
+  fs.writeFileSync(file, JSON.stringify({ $include: 'modele.json', views: { contexte: view } }))
+
+  const validation = validateFile(file)
+  const render = spawnSync(process.execPath, ['target/dist/architecture-cli.js', 'render', file, 'contexte'], {
+    encoding: 'utf8',
+  })
+  assert.equal(validation.status, 0, validation.stdout)
+  assert.deepEqual(JSON.parse(validation.stdout), [])
+  assert.equal(render.status, 0, render.stderr)
+  assert.equal(render.stdout.trimEnd(), C.render(base, view))
+})
+
 test('CLI · Open Exchange conserve les concepts et crée des occurrences reliées', () => {
   const result = spawnSync(process.execPath, [
     'target/dist/architecture-cli.js', 'export-open-exchange', 'docs/examples/archimate/services.json',
