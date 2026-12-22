@@ -117,30 +117,42 @@ export async function compile(input, { engines, resolveModels = false, ...option
     return source
   }
   const names = new Set()
+  const views = []
   for (const part of doc.parts) {
     if (!['archimate', 'c4'].includes(part.type)) continue
     try {
       const model = await get(part.type, part.type + '-model')
       const spec = part.type === 'c4' ? await get('specification', 'c4-spec') : undefined
       const view = await resolve(part.value)
-      const id = view.id || 'view-' + (names.size + 1)
-      if (names.has(id)) throw Error('Vue dupliquée : ' + id)
-      names.add(id)
+      if (view.id) {
+        if (names.has(view.id)) throw Error('Vue dupliquée : ' + view.id)
+        names.add(view.id)
+      }
       const engine = engines[part.type]
       const graph = engine.computeView(model, view)
       const scene = part.type === 'c4' ? engine.layout(graph, spec) : graph
       Object.assign(part, {
-        id,
         model,
         view,
         spec,
         scene,
-        title: scene.title || id,
         svg: engine.toSVG(scene),
       })
+      views.push(part)
     } catch (e) {
       throw Error('Vue ligne ' + part.line + ' : ' + e.message)
     }
+  }
+  for (const [index, part] of views.entries()) {
+    let id = part.view.id
+    if (!id) {
+      let suffix = index + 1
+      while (names.has('view-' + suffix)) suffix++
+      id = 'view-' + suffix
+      names.add(id)
+    }
+    part.id = id
+    part.title = part.scene.title || id
   }
   if (resolveModels) {
     doc.models = {}

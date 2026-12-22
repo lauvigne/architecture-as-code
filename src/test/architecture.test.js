@@ -364,6 +364,18 @@ test('Références, sélection, relations hors vue et historique local', () => {
   assert.equal(b.markup(), part.svg)
 })
 
+test('Markdown · réserve les identifiants de vue déclarés avant de numéroter les autres', async () => {
+  const modelBlock = '~~~c4-model\n{"nodes":[{"id":"alice","type":"person"}]}\n~~~\n'
+  const block = (id) => '~~~c4\n' + JSON.stringify({ id }) + '\n~~~\n'
+  const options = { engines: { c4: C } }
+  const doc = await M.compile(modelBlock + block() + block('view-1') + block('view-3') + block(), options)
+  assert.deepEqual(doc.parts.filter((part) => part.scene).map((part) => part.id), [
+    'view-2', 'view-1', 'view-3', 'view-4',
+  ])
+  await assert.rejects(M.compile(modelBlock + block('view-2') + block('view-2'), options),
+    /Vue dupliquée : view-2/)
+})
+
 test('Explorateur C4 · ignore une vue déclarée invalide', async () => {
   const doc = await M.compile(`~~~c4-model
 {"nodes":[{"id":"alice","type":"person"}],"views":{"invalide":{"include":["absent"]},"contexte":{"include":["alice"]}}}
