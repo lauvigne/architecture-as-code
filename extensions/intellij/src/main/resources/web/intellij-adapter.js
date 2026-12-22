@@ -15,7 +15,7 @@
     return new Promise((resolve, reject) => {
       pending.set(id, {resolve, reject})
       pipe.post('architecture/request', JSON.stringify({id, kind, url}))
-      setTimeout(() => { if (pending.delete(id)) reject(Error('Délai de lecture dépassé')) }, 10000)
+      setTimeout(() => { if (pending.delete(id)) reject(Error('Read timed out')) }, 10000)
     })
   }
   const bytes = value => Uint8Array.from(atob(value), c => c.charCodeAt(0))
@@ -41,7 +41,7 @@
       const blocks = [...document.querySelectorAll('pre > code.language-c4, pre > code.language-archimate')]
       const parts = doc.parts.filter(p => p.scene)
       if (blocks.length !== parts.length)
-        throw Error(`Nombre de blocs différent entre l’aperçu (${blocks.length}) et le Markdown (${parts.length}).`)
+        throw Error(`Block count differs between the preview (${blocks.length}) and Markdown (${parts.length}).`)
       document.querySelector('.architecture-intellij-error')?.remove()
       if (key === previous && blocks.every(b => b.parentElement.nextElementSibling?.classList.contains('architecture-intellij'))) return
       document.querySelectorAll('.architecture-intellij').forEach(e => e.remove())
@@ -53,7 +53,7 @@
       })
       previous = key
     } catch (error) {
-      console.error('Architecture :', error)
+      console.error('Architecture:', error)
       const pre = document.querySelector('pre > code.language-c4, pre > code.language-archimate')?.parentElement
       const host = pre?.parentElement || document.body
       if (host) {
@@ -64,7 +64,7 @@
           if (pre) pre.after(notice)
           else host.append(notice)
         }
-        notice.textContent = 'Architecture : ' + error.message
+        notice.textContent = 'Architecture: ' + error.message
       }
     }
     finally { busy = false }

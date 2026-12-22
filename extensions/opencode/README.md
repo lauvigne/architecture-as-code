@@ -1,19 +1,19 @@
-# Architecture dans OpenCode Desktop
+# Architecture in OpenCode Desktop
 
-Les [téléchargements du projet](../../README.md#téléchargements) donnent accès au ZIP d’aperçu Markdown. Le nom des nouveaux paquets est `architecture-markdown-preview-opencode-desktop-vX.Y.Z.zip`. L’archive contient le dossier `architecture-preview/` à installer dans OpenCode Desktop.
+The [project downloads](../../README.md#downloads) provide access to the Markdown preview ZIP. The package is named `architecture-markdown-preview-opencode-desktop-vX.Y.Z.zip`. The archive contains the `architecture-preview/` folder to install in OpenCode Desktop.
 
-Pour construire l’extension localement, lancer `npm run build` depuis la [racine de l’outil](../../README.md). Le dossier autonome `target/extensions/architecture-preview/` contient le manifeste, les moteurs, l’importateur, les polices et leurs notices. Il cible le contrat GUI 1.22 d’OpenCode Desktop 2.6.4.
+To build the extension locally, launch `npm run build` from the [repository root](../../README.md). The standalone `target/extensions/architecture-preview/` folder contains the manifest, engines, importer, fonts, and license notices. It targets the OpenCode Desktop 2.6.4 GUI 1.22 contract.
 
-Copier le dossier complet dans `.opencode/plugins/` à la racine du projet de lecture. Si `c4-preview` y est déjà installé, le déplacer hors de ce répertoire en conservant une copie. Les deux plugins enregistrent un lecteur pour la même extension. Recharger le projet dans OpenCode Desktop avec son serveur local.
+Copy the entire folder to `.opencode/plugins/` at the root of the project you want to browse. If `c4-preview` is already installed there, move it out of this directory keeping a copy. Both plugins register a viewer for the same file extension. Reload the project in OpenCode Desktop with its local server.
 
-## Vérification dans l’hôte
+## Checking in the host
 
-1. Ouvrir le [document mixte](../../docs/examples/mixed/architecture.md) dans un seul onglet Markdown visible. Vérifier la présence des deux diagrammes.
-2. Redimensionner la fenêtre, agrandir le premier dessin et sélectionner CIS. L’explorateur doit afficher CRM System en entrée et deux sorties, dont Create Contract hors vue.
-3. Ouvrir Business Cooperation View, passer en plein écran puis quitter. Revenir avec Layered View. Comparer le zoom, le décalage et la sélection. Le diagramme bancaire doit être inchangé.
-4. Activer Live Preview, modifier un bloc puis abandonner le brouillon. Vérifier que le fichier sur disque reste intact.
-5. Ouvrir une note sans diagramme. Elle doit conserver le lecteur natif. Ce lecteur reste également prioritaire lorsque plusieurs onglets Markdown sont visibles simultanément.
+1. Open the [mixed document](../../docs/examples/mixed/architecture.md) in a single visible Markdown tab. Check for the presence of both diagrams.
+2. Resize the window, zoom in on the first diagram, and select CIS. The explorer must display CRM System as an incoming connection and two outgoing connections, including Create Contract out of view.
+3. Open Business Cooperation View, go to full screen, then exit. Return with Layered View. Compare zoom, offset, and selection. The bank chart should be unchanged.
+4. Enable Live Preview, edit a block and then select **Discard draft**. Check that the file on disk remains intact.
+5. Open a note without a diagram. It should open in the built-in viewer. The built-in viewer also takes precedence when multiple Markdown tabs are visible.
 
-Les inclusions doivent rester dans le projet. Un changement de fichier surveillé provoque une nouvelle compilation. Les brouillons restent en mémoire et sont abandonnés en changeant d’onglet. La commande **Architecture · Activer ou désactiver le rendu dans les fichiers Markdown** suspend la contribution.
+Inclusions must remain in the project. A change to a watched file triggers a new render. Drafts remain in memory and are dropped by changing tabs. The **Architecture · Toggle rendering in Markdown files** command suspends the contribution.
 
-Les [tests en VM](../../src/test/opencode.test.js) simulent les services du lecteur, les surfaces et le dialogue plein écran. Le contrôle visuel dans l’hôte reste distinct.
+The [VM tests](../../src/test/opencode.test.js) simulate viewer services, surfaces, and the full-screen dialog. The steps above check behavior in the host application.

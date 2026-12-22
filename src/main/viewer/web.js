@@ -19,7 +19,7 @@ function loadImporter() {
       s.onload = () => resolve(globalThis.ArchiMateImport)
       s.onerror = () => {
         importer = null
-        reject(Error('Importateur Archi indisponible'))
+        reject(Error('Archi importer unavailable'))
       }
       document.head.append(s)
     })
@@ -54,7 +54,7 @@ export function attach(container, part, engine) {
   }
   function paint() {
     const svg = new DOMParser().parseFromString(session.markup(), 'image/svg+xml').documentElement
-    if (svg.localName !== 'svg') throw Error('SVG illisible')
+    if (svg.localName !== 'svg') throw Error('Could not read the SVG')
     for (const node of svg.querySelectorAll('linearGradient[id]')) node.id = prefix + node.id
     for (const node of svg.querySelectorAll('[fill^="url(#"]'))
       node.setAttribute('fill', node.getAttribute('fill').replace('#', '#' + prefix))
@@ -88,10 +88,10 @@ export function attach(container, part, engine) {
     )
     nav.replaceChildren(
       crumbs,
-      button('−', () => session.magnify(0.8), 'Réduire'),
-      button('+', () => session.magnify(1.25), 'Agrandir'),
-      button('Ajuster', session.reset),
-      button(document.fullscreenElement === card ? 'Quitter' : 'Plein écran', () => {
+      button('−', () => session.magnify(0.8), 'Zoom out'),
+      button('+', () => session.magnify(1.25), 'Zoom in'),
+      button('Fit', session.reset),
+      button(document.fullscreenElement === card ? 'Exit full screen' : 'Full screen', () => {
         const p = document.fullscreenElement === card ? document.exitFullscreen() : card.requestFullscreen()
         p.catch((e) => (alert.textContent = e.message))
       }),
@@ -103,7 +103,7 @@ export function attach(container, part, engine) {
     aside.hidden = !info
     if (!info) return
     aside.append(
-      button('Fermer', () => session.select(null)),
+      button('Close', () => session.select(null)),
       elem('h3', info.name),
       elem('small', info.type + ' · ' + info.id),
       elem('p', info.documentation),
@@ -112,8 +112,8 @@ export function attach(container, part, engine) {
       for (const id of info.sources) aside.append(button(id, () => session.select(id)))
     for (const p of info.properties) aside.append(elem('p', p.key + ' · ' + p.value))
     for (const [title, items] of [
-      ['Entrantes', info.incoming],
-      ['Sortantes', info.outgoing],
+      ['Incoming', info.incoming],
+      ['Outgoing', info.outgoing],
     ]) {
       if (items.length) aside.append(elem('h4', title))
       for (const x of items)
@@ -125,7 +125,7 @@ export function attach(container, part, engine) {
           ),
         )
     }
-    if (info.views.length) aside.append(elem('h4', 'Autres vues'))
+    if (info.views.length) aside.append(elem('h4', 'Other views'))
     for (const v of info.views) aside.append(button(v.name, () => session.open(v.id, info.id)))
   }
   function locationOf(e) {
@@ -191,9 +191,9 @@ export async function mount(container, input, options = {}) {
   const base = new URL(options.base || document.baseURI, document.baseURI)
   const engines = options.engines || { c4: globalThis.C4, archimate: globalThis.ArchiMate }
   async function read(url) {
-    if (new URL(url).origin !== location.origin) throw Error('Origine externe refusée')
+    if (new URL(url).origin !== location.origin) throw Error('External origin is not allowed')
     const response = await fetch(url, { redirect: 'error', cache: 'no-store' })
-    if (!response.ok) throw Error('Lecture impossible : ' + url)
+    if (!response.ok) throw Error('Could not read: ' + url)
     return /\.(archimate|xml)$/i.test(url) ? new Uint8Array(await response.arrayBuffer()) : response.text()
   }
   const doc = await compile(input, {
@@ -214,7 +214,7 @@ export async function mount(container, input, options = {}) {
   container.replaceChildren(fragment)
   return doc
 }
-// Surveiller les octets des dépendances locales sans réinitialiser une vue inchangée.
+// Watch local dependency bytes without resetting unchanged views.
 export async function watch(container, url, options = {}) {
   const base = new URL(url, document.baseURI)
   const cache = new Map()
@@ -225,7 +225,7 @@ export async function watch(container, url, options = {}) {
       let changed = false
       const next = new Map()
       async function fetchFile(path) {
-        if (new URL(path).origin !== location.origin) throw Error('Origine externe refusée')
+        if (new URL(path).origin !== location.origin) throw Error('External origin is not allowed')
         const r = await fetch(path, { cache: 'no-store', redirect: 'error' })
         if (!r.ok) throw Error(path + ' · ' + r.status)
         const bytes = new Uint8Array(await r.arrayBuffer()),

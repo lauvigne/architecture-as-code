@@ -4,7 +4,7 @@ const ignore = require('ignore')
 
 const markdown = /\.(?:md|markdown)$/i
 const order = new Intl.Collator('fr', { sensitivity: 'base' })
-const outside = 'La ressource est hors du projet.'
+const outside = 'The resource is outside the project.'
 
 class ProjectError extends Error {
   constructor(status, message) {
@@ -19,7 +19,7 @@ function projectPath(root, file) {
     throw new ProjectError(403, outside)
   const portable = relative.split(path.sep).join('/')
   if (portable.split('/').some((part) => part.toLowerCase() === '.git'))
-    throw new ProjectError(403, 'Ressource indisponible.')
+    throw new ProjectError(403, 'Resource unavailable.')
   return portable
 }
 
@@ -106,12 +106,12 @@ async function openProject(directory) {
   async function read(file, kind) {
     const location = await resolve(file)
     if (kind === 'document') {
-      if (!markdown.test(location.relative)) throw new ProjectError(415, 'Document Markdown attendu.')
+      if (!markdown.test(location.relative)) throw new ProjectError(415, 'Expected a Markdown document.')
       if (documentIgnored(location.relative) || documentIgnored(location.canonical))
-        throw new ProjectError(403, 'Ce Markdown est ignoré par le .gitignore.')
+        throw new ProjectError(403, 'This Markdown document is ignored by .gitignore.')
     }
     const stats = await fs.stat(location.real, { bigint: true })
-    if (!stats.isFile()) throw new ProjectError(404, 'Ressource introuvable.')
+    if (!stats.isFile()) throw new ProjectError(404, 'Resource not found.')
     return { bytes: await fs.readFile(location.real), canonical: location.canonical, version: version(stats) }
   }
 

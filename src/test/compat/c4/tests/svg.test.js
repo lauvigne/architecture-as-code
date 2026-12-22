@@ -5,7 +5,7 @@ const bank = require('../examples/bigbank.json')
 
 const fs = require('node:fs'),
   vm = require('node:vm')
-test('UMD sans DOM, global et AMD', () => {
+test('UMD without a DOM, global and AMD', () => {
   const js = fs.readFileSync(require.resolve('../../../../../target/dist/c4-renderer'), 'utf8')
   const ctx = {}
   vm.runInNewContext(js, ctx)
@@ -13,12 +13,12 @@ test('UMD sans DOM, global et AMD', () => {
   vm.runInNewContext(js, { define: Object.assign((deps, f) => (amd = f()), { amd: true }) })
   for (const api of [ctx.C4, amd]) assert.equal(api.render(bank, 'context'), C.render(bank, 'context'))
 })
-test('Échappement et libellé long', () => {
+test('Escaping and long labels', () => {
   const svg = C.render({ nodes: [{ id: 'x"', label: '<a>&' + 'M'.repeat(65) }] })
   assert.ok(svg.includes('&lt;a&gt;&amp;') && svg.includes('x&quot;'))
   assert.ok(!svg.includes('<a>'))
 })
-test('Les douze exemples correspondent au moteur', () => {
+test('All twelve examples match renderer output', () => {
   for (const [name, v] of Object.entries(bank.views))
     for (const direction of ['TB', 'LR'])
       for (const routing of ['ortho', 'spline']) {
@@ -35,7 +35,7 @@ test('Les douze exemples correspondent au moteur', () => {
       }
 })
 
-test('Les nœuds, les légendes et les tracés restent dans le viewBox', () => {
+test('Nodes, labels, and routes stay inside the viewBox', () => {
   for (const view of Object.values(bank.views)) {
     for (const direction of ['TB', 'LR']) {
       const g = C.layout(C.computeView(bank, { ...view, direction }))

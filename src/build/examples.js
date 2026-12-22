@@ -11,5 +11,5 @@ const views = [
 for (const [file, input, view] of views) {
   const svg = A.render(input, view) + '\n'
   if (process.argv.includes('--write')) fs.writeFileSync(dir + file + '.svg', svg)
-  else if (fs.readFileSync(dir + file + '.svg', 'utf8') !== svg) throw Error('Exemple à régénérer : ' + file)
+  else if (fs.readFileSync(dir + file + '.svg', 'utf8') !== svg) throw Error('Regenerate example: ' + file)
 }

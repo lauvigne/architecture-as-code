@@ -1,27 +1,27 @@
-# Journal des versions
+# Versions Log
 
 ## 0.2.3
 
-- La commande `preview` ouvre un navigateur pour consulter les documents Markdown d’un projet et leurs diagrammes C4 et ArchiMate. L’aperçu se met à jour lorsque les fichiers changent et permet d’imprimer les vues en PDF.
-- Les paquets de la skill ArchiMate embarquent la commande d’aperçu.
-- Le code de rendu et de lecture des diagrammes a été simplifié. Les SVG de référence sont identiques.
+- The `preview` command opens a browser to view a project’s Markdown documents and their C4 and ArchiMate diagrams. The preview updates when the files change and allows you to print the views in PDF.
+- The ArchiMate skill packages embed the preview command.
+- The rendering and reading code of the diagrams has been simplified. The reference SVGs are identical.
 
 ## 0.2.2
 
-- Les noms des sept paquets indiquent l’hôte et distinguent les extensions d’aperçu Markdown des paquets pour agents.
-- Les guides renvoient vers les téléchargements de la version commune sur GitHub.
+- The names of the seven packages indicate the host and distinguish Markdown preview extensions from agent packages.
+- Guides refer to the downloads of the common version on GitHub.
 
 ## 0.2.1
 
-- Publication sous une version commune des extensions VS Code, OpenCode Desktop et IntelliJ, et des archives de la skill pour Codex, Claude Code, IBM Bob et OpenCode.
-- Licence MIT pour le code propre à Architecture as Code et notices tierces incluses dans les paquets.
+- Common release of VS Code, OpenCode Desktop, and IntelliJ extensions, and skill archives for Codex, Claude Code, IBM Bob, and OpenCode.
+- MIT license for architecture-specific code as code and third-party notices included in packages.
 
-- Diagnostics C4 regroupés, sélection des relations dans le lecteur web et surlignage du tracé sélectionné.
-- Schéma ArchiMate aligné sur les modèles avec inclusion et sur les libellés de relations.
+- C4 diagnostics grouped, selected relationships in the web player and highlighted the selected path.
+- ArchiMate schema aligned to models with inclusion and relationship labels.
 
 ## 0.2.0
 
-- Version commune aux extensions VS Code, OpenCode et IntelliJ et à la skill ArchiMate.
-- Skill ArchiMate réutilisable qui découvre les modèles et les vues à partir du contexte du projet.
-- Guides et CLI embarqués pour valider un modèle, rendre une vue en SVG ou exporter vers Archi.
-- Distribution versionnée pour Codex, Claude Code, OpenCode et IBM Bob.
+- Common version for VS Code, OpenCode and IntelliJ extensions and the ArchiMate skill.
+- Reusable ArchiMate skill that discovers patterns and views from the project context.
+- Embedded guides and CLIs to validate a model, render a view in SVG, or export to Archi.
+- Versioned distribution for Codex, Claude Code, OpenCode and IBM Bob.

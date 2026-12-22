@@ -1,5 +1,5 @@
 {
-  "title": "Contexte",
+  "title": "Context",
   "include": [
     "customer",
     "banking",
@@ -7,9 +7,9 @@
     "email"
   ],
   "labels": {
-    "customer->banking": "Utilise",
-    "banking->mainframe": "Consulte",
-    "banking->email": "Envoie"
+    "customer->banking": "Uses",
+    "banking->mainframe": "Queries",
+    "banking->email": "Sends"
   },
   "direction": "LR"
 }

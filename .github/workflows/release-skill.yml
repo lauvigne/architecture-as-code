@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag Git déjà publié
+        description: Previously published Git tag
         required: true
         type: string
 
@@ -41,7 +41,7 @@ jobs:
       - run: npm ci
       - run: npm run verify
       - run: bash src/build/package-release.sh "$AAC_RELEASE_TAG"
-      - name: Publier les archives de la version
+      - name: Publish release archives
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -62,7 +62,7 @@ jobs:
             gh release create "$AAC_RELEASE_TAG" "${files[@]}" \
               --verify-tag --generate-notes --title "Architecture as Code $AAC_RELEASE_TAG"
           fi
-      - name: Actualiser les canaux Git et HTTP
+      - name: Update the Git and HTTP distribution channels
         env:
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com

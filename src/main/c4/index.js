@@ -35,14 +35,14 @@ function assert(ok, message) {
 }
 function index(model, issue = (_id, message) => { throw Error(message) }) {
   if (!Array.isArray(model?.nodes) || !Array.isArray(model.edges ?? [])) {
-    issue('model', 'Modèle nodes/edges invalide')
+    issue('model', 'Invalid nodes/edges model')
     return
   }
   const nodes = new Map(),
     ids = new Set()
   for (const n of model.nodes) {
     if (typeof n?.id !== 'string' || !n.id.trim() || nodes.has(n.id)) {
-      issue(n?.id || 'model', 'Concept invalide ou dupliqué : ' + n?.id)
+      issue(n?.id || 'model', 'Invalid or duplicate concept: ' + n?.id)
       continue
     }
     nodes.set(n.id, n)
@@ -52,11 +52,11 @@ function index(model, issue = (_id, message) => { throw Error(message) }) {
     const path = []
     for (let p = n.parent; p != null; p = nodes.get(p).parent) {
       if (!nodes.has(p)) {
-        issue(n.id, 'Parent absent : ' + p + ' (' + n.id + ')')
+        issue(n.id, 'Missing parent: ' + p + ' (' + n.id + ')')
         break
       }
       if (path.includes(p)) {
-        issue(n.id, 'Cycle de parenté : ' + p)
+        issue(n.id, 'Parent cycle: ' + p)
         break
       }
       path.push(p)
@@ -65,10 +65,10 @@ function index(model, issue = (_id, message) => { throw Error(message) }) {
   }
   const edges = (model.edges || []).map((e, i) => {
     const id = e?.id ?? 'edge-' + (i + 1)
-    if (!id || ids.has(id)) issue(id || 'model', 'Relation dupliquée : ' + id)
+    if (!id || ids.has(id)) issue(id || 'model', 'Duplicate relationship: ' + id)
     ids.add(id)
     for (const k of [e?.from, e?.to])
-      if (!nodes.has(k)) issue(id, 'Référence absente : ' + k + ' (' + id + ')')
+      if (!nodes.has(k)) issue(id, 'Missing reference: ' + k + ' (' + id + ')')
     return { ...e, id }
   })
   return { nodes, edges, ancestors }
@@ -76,22 +76,22 @@ function index(model, issue = (_id, message) => { throw Error(message) }) {
 
 function computeView(model, view = {}) {
   if (typeof view === 'string') {
-    assert(Object.hasOwn(model.views || {}, view), 'Vue absente : ' + view)
+    assert(Object.hasOwn(model.views || {}, view), 'Missing view: ' + view)
     view = model.views[view]
   }
   return selectView(index(model), view)
 }
 function selectView({ nodes, edges, ancestors }, view) {
-  assert(view && typeof view === 'object' && !Array.isArray(view), 'Vue invalide')
+  assert(view && typeof view === 'object' && !Array.isArray(view), 'Invalid view')
   const { include = ['*'], exclude = [], hierarchy = 'full', direction = 'TB', routing = 'spline' } = view
-  assert(['full', 'parent', 'flat'].includes(hierarchy), 'Hiérarchie inconnue : ' + hierarchy)
+  assert(['full', 'parent', 'flat'].includes(hierarchy), 'Unknown hierarchy: ' + hierarchy)
   assert(
     ['TB', 'LR'].includes(direction) && ['ortho', 'spline'].includes(routing),
-    'Direction ou routage invalide',
+    'Invalid direction or routing',
   )
   const all = [...nodes.keys()]
   function select(s) {
-    assert(typeof s === 'string', 'Sélecteur invalide')
+    assert(typeof s === 'string', 'Invalid selector')
     if (s === '*') return all.filter((id) => !ancestors.get(id).length)
     if (s.startsWith('type:')) return all.filter((id) => nodes.get(id).type === s.slice(5))
     if (s.startsWith('tag:')) return all.filter((id) => nodes.get(id).tags?.includes(s.slice(4)))
@@ -99,7 +99,7 @@ function selectView({ nodes, edges, ancestors }, view) {
       outgoing = s.endsWith('->')
     const base = s.replace(/^->|->$/g, '').trim()
     const id = base.replace(/\.\*\*?$/, '')
-    assert(nodes.has(id), 'Sélecteur inconnu : ' + s)
+    assert(nodes.has(id), 'Unknown selector: ' + s)
     if (incoming || outgoing)
       return [
         id,
@@ -111,7 +111,7 @@ function selectView({ nodes, edges, ancestors }, view) {
     if (base.endsWith('.*')) return all.filter((x) => nodes.get(x).parent === id)
     return [id]
   }
-  assert(Array.isArray(include) && Array.isArray(exclude), 'include et exclude doivent être des listes')
+  assert(Array.isArray(include) && Array.isArray(exclude), 'include and exclude must be arrays')
   const denied = new Set(exclude.flatMap(select))
   const chosen = new Set(include.flatMap(select).filter((id) => !denied.has(id)))
   const visible = new Set(chosen),
@@ -122,7 +122,7 @@ function selectView({ nodes, edges, ancestors }, view) {
     for (const p of path.slice(0, hierarchy === 'full' ? Infinity : hierarchy === 'parent' ? 1 : 0))
       if (!denied.has(p)) visible.add(p)
   }
-  // Un cadre ajouté automatiquement ne représente jamais ses descendants cachés.
+  // An automatically added boundary never represents its hidden descendants.
   function endpoint(id) {
     if (chosen.has(id)) return id
     if (denied.has(id)) return
@@ -168,7 +168,7 @@ function validate(model, specification = {}) {
   const valid = issues.length === 0
   for (const { id, type } of graph.nodes.values())
     if (type && !Object.hasOwn(defaults.types, type) && !Object.hasOwn(specification.types ?? {}, type))
-      issues.push({ id, severity: 'warning', message: 'Type inconnu : ' + type })
+      issues.push({ id, severity: 'warning', message: 'Unknown type: ' + type })
   if (valid)
     for (const [id, view] of Object.entries(model.views || {})) {
       try {
@@ -219,7 +219,7 @@ function draw(n) {
 function toSVG(g) {
   const viewBox = [g.x, g.y, g.w, g.h].join(' ')
   let svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(g.title || 'Diagramme C4')}"` +
+    `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(g.title || 'C4 diagram')}"` +
     ` width="${g.w}" height="${g.h}" viewBox="${viewBox}" font-family="Arial, sans-serif">`
   svg += rect(g.x, g.y, g.w, g.h, 0, '#fff')
   const map = new Map(g.nodes.map((n) => [n.id, n]))

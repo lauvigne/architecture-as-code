@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const C = require('../../../../../target/dist/c4-renderer')
 const bank = require('../examples/bigbank.json')
 
-test('Régression isotonique pondérée', () => {
+test('Weighted isotonic regression', () => {
   assert.deepEqual(C.isotonic([8, 0, 9, 1], [1, 3, 1, 1]), [2, 2, 5, 5])
   assert.deepEqual(C.isotonic([5, 4, 0], [1, 1, 1]), [3, 3, 3])
 })
@@ -12,7 +12,7 @@ function graph(pairs) {
   const edges = pairs.map(([from, to]) => ({ from, to }))
   return C.layout(C.computeView({ nodes, edges }))
 }
-test('Rangs du losange, cycle et croisements', () => {
+test('Diamond graph ranks, cycles, and crossings', () => {
   const diamond = graph([
     ['a', 'b'],
     ['a', 'c'],
@@ -42,7 +42,7 @@ test('Rangs du losange, cycle et croisements', () => {
   assert.ok((x('a') - x('c')) * (x('b') - x('d')) > 0)
 })
 for (const direction of ['TB', 'LR'])
-  test('Géométrie ' + direction, () => {
+  test('Geometry ' + direction, () => {
     for (const view of Object.values(bank.views)) {
       const { nodes } = C.layout(C.computeView(bank, { ...view, direction }))
       for (const n of nodes) {
@@ -55,7 +55,7 @@ for (const direction of ['TB', 'LR'])
     }
   })
 
-test('Deux arêtes croisées au départ retrouvent le même ordre aux deux rangs', () => {
+test('Initially crossing edges align in the same order at both ranks', () => {
   const nodes = ['a', 'b', 'c', 'd'].map((id) => ({ id }))
   const edges = [
     { from: 'a', to: 'd' },
@@ -65,7 +65,7 @@ test('Deux arêtes croisées au départ retrouvent le même ordre aux deux rangs
   assert.ok((a.x - b.x) * (d.x - c.x) > 0)
 })
 
-test('Vue vide, chaîne et concept isolé', () => {
+test('Empty view, chain, and isolated concept', () => {
   assert.doesNotMatch(C.render({ nodes: [] }), /Infinity|NaN/)
   const nodes = ['a', 'b', 'c', 'd'].map((id) => ({ id }))
   const edges = [

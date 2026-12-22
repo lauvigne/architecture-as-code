@@ -1,4 +1,4 @@
-// Ce module reste indépendant du DOM et des API Node.
+// This module runs without the DOM or Node APIs.
 const outlineText = require('./outlines.js')
 /** @typedef {{source:string, image?:never} | {image:ImageId, title:string, ratio:number}} Item */
 /** @param {string} file @param {string} parent */
@@ -9,14 +9,14 @@ function resolvePath(file, parent) {
   const segments = parent.split('/').slice(0, -1)
   for (const item of file.split('/')) {
     if (item === '..') {
-      if (!segments.length) throw Error('Chemin hors projet : ' + file)
+      if (!segments.length) throw Error('Path is outside the project: ' + file)
       segments.pop()
     } else if (item && item !== '.') segments.push(item)
   }
   return segments.join('/')
 }
 
-// Une session possède ses images, ses abonnements et un brouillon non persistant.
+// Each session owns its images, subscriptions, and in-memory draft.
 /**
  * @param {WorkspaceService} workspace
  * @param {ImagesService} images
@@ -74,7 +74,7 @@ function createPreview(workspace, images, editor, notify, markdown) {
   /** @param {string} path */
   async function read(path) {
     const result = await workspace.ReadFileAsync(path)
-    if (result.text == null) throw Error(path + ' · ' + (result.error || 'Lecture impossible'))
+    if (result.text == null) throw Error(path + ' · ' + (result.error || 'Could not read the file'))
     return result.text
   }
   /** @param {string} source */
@@ -125,7 +125,7 @@ function createPreview(workspace, images, editor, notify, markdown) {
         base: state.path,
         resolvePath,
         read: /** @param {string} path */ (path) => {
-          if (!valid()) throw Error('Lecture remplacée')
+          if (!valid()) throw Error('Read superseded')
           deps.add(path)
           watch(path)
           return read(path)
@@ -141,7 +141,7 @@ function createPreview(workspace, images, editor, notify, markdown) {
         prose(input.slice(pos, part.start))
         if (part.svg) {
           const image = images.FromSvg(outlineText(part.svg))
-          if (image == null) throw Error('SVG refusé : ' + part.title)
+          if (image == null) throw Error('SVG rejected: ' + part.title)
           const size = /width="([\d.]+)" height="([\d.]+)"/.exec(part.svg)
           items.push({ image, title: part.title, ratio: size ? Number(size[2]) / Number(size[1]) : 0.6 })
         }
@@ -179,7 +179,7 @@ function createPreview(workspace, images, editor, notify, markdown) {
   /** @param {string} path */
   function open(path) {
     if (closed || !path || !/\.md$/i.test(path) || /(^\/|\\|(^|\/)\.\.(\/|$)|:)/.test(path))
-      throw Error('Choisir un fichier Markdown du projet')
+      throw Error('Choose a Markdown file in the project')
     prune(new Set())
     release(state.items)
     Object.assign(state, { path, items: [], source: '', dirty: false, external: false, error: '' })

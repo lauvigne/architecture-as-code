@@ -30,8 +30,8 @@ module.exports = plugin.defineWindow((ctx) => {
     )
   }
 
-  // OpenCode 2.6.4 choisit le lecteur par extension avant d'appeler render.
-  // Seul le retrait de la contribution rend la main au lecteur intégré.
+  // OpenCode 2.6.4 selects the viewer by extension before calling render.
+  // Removing the contribution restores the built-in viewer.
   /** @type {Contribution | undefined} */
   let viewer
   /** @type {ReturnType<typeof createPreview> | undefined} */
@@ -68,7 +68,7 @@ module.exports = plugin.defineWindow((ctx) => {
         (tab) =>
           tab.startsWith('file://') && /\.md$/i.test(tab) && layout.PanelState(tab, session.id) === 'visible',
       )
-    // Un lecteur par fenêtre. En vue partagée, ne jamais détourner une note ordinaire.
+    // There is one viewer per window. Leave ordinary notes with the built-in viewer in split mode.
     if (tabs.length !== 1) return
     const path = relative(tabs[0].slice(7), session.directory)
     if (!path || /(^\/|(^|\/)\.\.(\/|$)|:)/.test(path)) return
@@ -90,7 +90,7 @@ module.exports = plugin.defineWindow((ctx) => {
         render(view, props) {
           const revision = changed.Version()
           const entry = current
-          if (!entry || relative(props.path, props.directory) !== entry.state.path) return ui.text('Lecture…')
+          if (!entry || relative(props.path, props.directory) !== entry.state.path) return ui.text('Loading…')
           const state = entry.state
           const width = layout.SideWidth() || 720
           return view.Memo('markdown-' + key, revision + ':' + width, () => {
@@ -98,7 +98,7 @@ module.exports = plugin.defineWindow((ctx) => {
             return ui.col({ w: 'full', h: 'full', gap: 10, pad: 12 }, [
               ui.row({ gap: 6, wrap: true }, [
                 ui.button({
-                  text: source ? 'Lecture' : 'Source',
+                  text: source ? 'Reading mode' : 'Source',
                   onPress: () => {
                     source = !source
                     state.live = false
@@ -106,7 +106,7 @@ module.exports = plugin.defineWindow((ctx) => {
                   },
                 }),
                 ui.button({
-                  text: state.live ? 'Lecture' : 'Live Preview',
+                  text: state.live ? 'Reading mode' : 'Live Preview',
                   onPress: () => {
                     state.live = !state.live
                     source = false
@@ -114,16 +114,16 @@ module.exports = plugin.defineWindow((ctx) => {
                   },
                 }),
                 ui.button({
-                  text: state.dirty ? 'Abandonner le brouillon' : 'Relire',
+                  text: state.dirty ? 'Discard draft' : 'Reload',
                   onPress: () => entry.reload(),
                 }),
               ]),
-              state.external && ui.text('Le fichier a changé sur disque. Le brouillon reste en mémoire.'),
-              (state.live || state.dirty) && ui.text('Simulation temporaire · perdue en changeant d’onglet.'),
+              state.external && ui.text('The file changed on disk. The draft is still in memory.'),
+              (state.live || state.dirty) && ui.text('Temporary preview · discarded when you switch tabs.'),
               state.live &&
                 ui.field({ editor, multiline: true, mono: true, lineNumbers: true, w: 'full', h: 230 }),
-              state.loading && ui.text('Lecture…'),
-              !!state.error && ui.text(state.error + (raw ? '' : ' · Dernier rendu valide affiché.')),
+              state.loading && ui.text('Loading…'),
+              !!state.error && ui.text(state.error + (raw ? '' : ' · Showing the last valid render.')),
               raw && !state.live
                 ? ui.col({ scrollY: true, grow: 1, minH: 0 }, [
                     ui.code({ content: state.source, language: 'markdown', wrap: true }),
@@ -137,8 +137,8 @@ module.exports = plugin.defineWindow((ctx) => {
     changed.Fire()
   }
 
-  // StoredPanels ne fournit pas de signal pour la sélection latérale. Seules
-  // les clés des onglets sont sondées. WatchPath prend le relais pour le contenu.
+  // StoredPanels provides no signal for sidebar selection. Poll only
+  // the tab keys. WatchPath handles content changes.
   function sync() {
     if (!enabled || disposed) return
     const next = selection()
@@ -152,7 +152,7 @@ module.exports = plugin.defineWindow((ctx) => {
   const timer = setInterval(sync, 300)
   ctx.AddCommand({
     id: 'toggle-files',
-    title: 'C4 · Activer ou désactiver le rendu dans les fichiers Markdown',
+    title: 'C4 · Toggle rendering in Markdown files',
     run: () => {
       enabled = !enabled
       if (!enabled) reset()

@@ -1,6 +1,6 @@
 import { pathData } from '../core/layout'
 
-// Une session par bloc. Toutes les coordonnées sont en unités du viewBox.
+// One session per block. All coordinates use viewBox units.
 export function createSession(part, engine) {
   const arch = part.type === 'archimate'
   const history = []
@@ -46,7 +46,7 @@ export function createSession(part, engine) {
         id: k,
         name: name(k),
         visible: visible.has(e.id),
-        type: e.type?.replace(/Relationship$/, '') || e.label || 'Lien',
+        type: e.type?.replace(/Relationship$/, '') || e.label || 'Link',
       })
       if (b === id) incoming.push(item(a))
       if (a === id) outgoing.push(item(b))
@@ -61,7 +61,7 @@ export function createSession(part, engine) {
                 ? [{ id: viewId, name: view.title || viewId }]
                 : []
             } catch {
-              // Une vue invalide ne doit pas bloquer les autres.
+              // Keep other views available if one is invalid.
               return []
             }
           })
@@ -70,16 +70,16 @@ export function createSession(part, engine) {
     if (edges.includes(concept)) {
       const source = concept.sourceId ?? concept.from,
         target = concept.targetId ?? concept.to
-      properties.unshift({ key: 'Source', value: name(source) }, { key: 'Cible', value: name(target) })
+      properties.unshift({ key: 'Source', value: name(source) }, { key: 'Target', value: name(target) })
       if (concept.type === 'AccessRelationship')
         properties.push({
-          key: 'Accès',
-          value: ['Écriture', 'Lecture', 'Non spécifié', 'Lecture et écriture'][concept.accessType ?? 0],
+          key: 'Access',
+          value: ['Write', 'Read', 'Unspecified', 'Read and write'][concept.accessType ?? 0],
         })
       if (concept.type === 'InfluenceRelationship' && concept.strength)
-        properties.push({ key: 'Force', value: concept.strength })
+        properties.push({ key: 'Strength', value: concept.strength })
       if (concept.type === 'AssociationRelationship')
-        properties.push({ key: 'Orientée', value: concept.directed ? 'Oui' : 'Non' })
+        properties.push({ key: 'Directed', value: concept.directed ? 'Yes' : 'No' })
     }
     const rel = scene.edges.find((e) => e.relations.includes(id))
     return {

@@ -69,7 +69,7 @@ async function startPreview(root) {
         }
       }
     } catch {
-      for (const client of clients) client.write('event: watch-error\ndata: Surveillance des fichiers indisponible.\n\n')
+      for (const client of clients) client.write('event: watch-error\ndata: File watching is unavailable.\n\n')
     } finally {
       polling = false
     }
@@ -95,7 +95,7 @@ async function startPreview(root) {
   const server = createServer(async (request, response) => {
     if (request.headers.host !== `${host}:${server.address().port}` || request.method !== 'GET' ||
         request.headers['sec-fetch-site'] === 'cross-site') {
-      send(response, 403, plain, 'Accès refusé.')
+      send(response, 403, plain, 'Access denied.')
       return
     }
     try {
@@ -106,7 +106,7 @@ async function startPreview(root) {
         return
       }
       if (pathname === '/api/events') {
-        if (closing) throw new ProjectError(503, 'Aperçu en cours d’arrêt.')
+        if (closing) throw new ProjectError(503, 'Preview is shutting down.')
         response.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' })
         response.write(`event: ready\ndata: ${revision}\n\n`)
         clients.add(response)
@@ -127,17 +127,17 @@ async function startPreview(root) {
         return
       }
       const kind = { '/api/document': 'document', '/api/image': 'image', '/api/model': 'model' }[pathname]
-      if (!kind) throw new ProjectError(404, 'Ressource introuvable.')
+      if (!kind) throw new ProjectError(404, 'Resource not found.')
       const file = searchParams.get('file') || ''
       const type = kind === 'image' ? imageTypes.get(extname(file).toLowerCase()) : plain
-      if (!type) throw new ProjectError(415, 'Type de ressource indisponible.')
+      if (!type) throw new ProjectError(415, 'Unsupported resource type.')
       if (kind === 'model' && !dependencies.has(file)) dependencies.set(file, null)
       const { bytes, canonical, version } = await project.read(file, kind)
       if (kind === 'model') dependencies.set(file, version)
       send(response, 200, type, bytes, { 'X-Preview-Path': encodeURIComponent(canonical) })
     } catch (error) {
       const missing = ['ENOENT', 'ENOTDIR'].includes(error.code)
-      const message = error.status ? error.message : missing ? 'Ressource introuvable.' : 'Impossible de lire la ressource.'
+      const message = error.status ? error.message : missing ? 'Resource not found.' : 'Could not read the resource.'
       send(response, error.status || (missing ? 404 : 500), plain, message)
     }
   })
@@ -166,7 +166,7 @@ async function launchPreview(root) {
   if (process.env.BROWSER === 'none') return
   const opener = { darwin: 'open', win32: 'explorer.exe' }[process.platform] || 'xdg-open'
   const browser = spawn(opener, [url], { stdio: 'ignore', windowsHide: true })
-  const failed = () => console.error('Ouverture automatique impossible. Ouvrez l’URL dans votre navigateur.')
+  const failed = () => console.error('Could not open the preview automatically. Open the URL in your browser.')
   browser.on('error', failed)
   browser.on('exit', (code) => {
     if (code && process.platform !== 'win32') failed()

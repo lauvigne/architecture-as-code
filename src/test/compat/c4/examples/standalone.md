@@ -1,10 +1,10 @@
 ---
-type: Exemple
-title: Accès aux comptes
-description: Modèle et spécification intégrés à un document autonome.
+type: Example
+title: Access to accounts
+description: Model and specification built into a stand-alone document.
 ---
 
-# Accès aux comptes
+# Access to accounts
 
 ```c4-spec
 {"types":{"service":{"label":"Service","color":"#6541a2","shape":"component"}}}
@@ -15,7 +15,7 @@ description: Modèle et spécification intégrés à un document autonome.
  "edges":[{"from":"user","to":"api","label":"HTTPS"},{"from":"api","to":"db","label":"SQL"}]}
 ```
 
-Le client consulte ses comptes par l’intermédiaire de l’API bancaire.
+The customer consults his accounts through the banking API.
 
 ```c4
 {"id":"accounts","direction":"LR","include":["*"]}

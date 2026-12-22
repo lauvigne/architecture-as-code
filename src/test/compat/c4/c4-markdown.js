@@ -1,4 +1,4 @@
-/* Adaptateur de documents : les entrées/sorties restent chez l'appelant. */
+/* Document adapter. The caller handles I/O. */
 ;(function (factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./c4-renderer.js'))
   else globalThis.C4Markdown = factory(globalThis.C4)
@@ -7,12 +7,12 @@
   function merge(a, b) {
     const out = { ...a }
     for (const [k, v] of Object.entries(b)) {
-      if (['__proto__', 'constructor', 'prototype'].includes(k)) throw Error('Clé interdite : ' + k)
+      if (['__proto__', 'constructor', 'prototype'].includes(k)) throw Error('Disallowed key: ' + k)
       out[k] = v && typeof v === 'object' && !Array.isArray(v) ? merge(out[k], v) : v
     }
     return out
   }
-  // Sous-ensemble de front matter volontairement limité aux chemins C4.
+  // The supported front matter subset is limited to C4 paths.
   function frontMatter(input) {
     const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(input)
     const paths = {}
@@ -38,7 +38,7 @@
       const type = (saved?.[1] || match[2]).trim(),
         start = m.index,
         body = lines.lastIndex
-      // En détection seule, ignorer le JSON et les exemples dans une clôture externe.
+      // During detection, skip JSON and examples inside an outer code fence.
       if (probe && type === 'c4') return true
       const close = saved
         ? /^-->[ \t]*$/
@@ -50,14 +50,14 @@
         continue
       }
       const line = input.slice(0, start).split('\n').length
-      if (!end?.[0]) throw Error('Bloc ' + type + ' non fermé, ligne ' + line)
+      if (!end?.[0]) throw Error('Unclosed ' + type + ' block on line ' + line)
       const raw = input.slice(body, end.index).trim()
       let value
       try {
         value = JSON.parse(raw)
-        if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Objet attendu')
+        if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Expected an object')
       } catch (e) {
-        throw Error('Ligne ' + line + ' : ' + e.message)
+        throw Error('Line ' + line + ': ' + e.message)
       }
       let stop = end.index + end[1].length
       if (saved && type === 'c4') {
@@ -77,9 +77,9 @@
     async function resolve(obj, parent = base, stack = []) {
       const { $include: file, ...local } = obj
       if (file === undefined) return merge({}, local)
-      if (typeof file !== 'string' || !file || !parent || !read) throw Error('Inclusion invalide : ' + file)
+      if (typeof file !== 'string' || !file || !parent || !read) throw Error('Invalid inclusion: ' + file)
       const url = resolvePath(file, parent)
-      if (stack.includes(url)) throw Error('Inclusion circulaire : ' + file)
+      if (stack.includes(url)) throw Error('Circular inclusion: ' + file)
       if (!cache.has(url))
         cache.set(
           url,
@@ -89,16 +89,16 @@
       try {
         source = JSON.parse(await cache.get(url))
       } catch (e) {
-        throw Error(file + ' : ' + e.message)
+        throw Error(file + ': ' + e.message)
       }
       if (!source || typeof source !== 'object' || Array.isArray(source))
-        throw Error('Objet attendu : ' + file)
+        throw Error('Expected an object: ' + file)
       return merge(await resolve(source, url, [...stack, url]), local)
     }
     if (!doc.parts.length) return doc
     async function resource(key, type) {
       const list = doc.parts.filter((p) => p.type === type)
-      if (list.length > 1) throw Error('Déclaration multiple : ' + type)
+      if (list.length > 1) throw Error('Multiple declarations: ' + type)
       const path = doc.paths[key]
       const root = path ? await resolve({ $include: path }) : {}
       return list.length ? merge(root, await resolve(list[0].value)) : root
@@ -114,12 +114,12 @@
           index++
           part.id = String(view.id ?? 'view-' + index)
           if (!/^[\w.-]+$/.test(part.id) || names.has(part.id))
-            throw Error('Identifiant de vue invalide ou dupliqué : ' + part.id)
+            throw Error('Invalid or duplicate view identifier: ' + part.id)
           names.add(part.id)
           part.title = String(view.title || part.id)
           part.svg = C4.render(model, view, spec)
         } catch (e) {
-          throw Error('Vue ligne ' + part.line + ' : ' + e.message)
+          throw Error('View on line ' + part.line + ': ' + e.message)
         }
       }
     return doc

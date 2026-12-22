@@ -1,4 +1,4 @@
-// Produire l’aide à la saisie à partir du catalogue utilisé par le moteur.
+// Generate editor assistance from the catalog used by the renderer.
 const fs = require('node:fs')
 const { catalog } = require('../../target/dist/archimate-renderer')
 const id = { type: 'string', minLength: 1 },
@@ -35,7 +35,7 @@ const list = (properties, required) => ({
 })
 const schema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
-  title: 'Modèle ArchiMate déclaratif',
+  title: 'Declarative ArchiMate Model',
   type: 'object',
   anyOf: [{ required: ['elements'] }, { required: ['$include'] }],
   properties: {
@@ -69,4 +69,4 @@ const schema = {
 const file = 'src/main/resources/archimate/model.schema.json'
 const text = JSON.stringify(schema, null, 2) + '\n'
 if (process.argv.includes('--write')) fs.writeFileSync(file, text)
-else if (fs.readFileSync(file, 'utf8') !== text) throw Error('Schéma à régénérer')
+else if (fs.readFileSync(file, 'utf8') !== text) throw Error('Regenerate the schema')

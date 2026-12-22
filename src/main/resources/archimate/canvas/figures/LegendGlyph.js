@@ -1,4 +1,4 @@
-// Adapté de archi-online (MIT), voir LICENSE.txt.
+// Adapted from archi-online (MIT). See LICENSE.txt.
 import { hSvg, Fragment, Children, cloneElement, isValidElement } from "../../../../archimate/svg-tree";
 import { ARCHI_ICONS } from "./icons";
 const LEGEND_FILL_STRATEGY = {

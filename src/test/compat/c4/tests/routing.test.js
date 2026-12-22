@@ -15,7 +15,7 @@ const simple = {
   ].map(([from, to]) => ({ from, to })),
 }
 for (const direction of ['TB', 'LR'])
-  test('Obstacles, bandes, cycles et ports ' + direction, () => {
+  test('Obstacles, lanes, cycles, and ports ' + direction, () => {
     for (const [model, view] of [
       [simple, { expand: true }],
       ...Object.values(bank.views).map((v) => [bank, v]),
@@ -25,7 +25,7 @@ for (const direction of ['TB', 'LR'])
       for (const e of g.edges) {
         for (const p of [e.points[0], e.points.at(-1)]) {
           const key = p.x + ',' + p.y
-          assert.ok(!ports.has(key), 'Ancrage partagé ' + key)
+          assert.ok(!ports.has(key), 'Shared anchor ' + key)
           ports.add(key)
         }
         for (let i = 1; i < e.points.length; i++) {

@@ -1,18 +1,18 @@
-# Spécifications
+# Specifications
 
-- [ArchiMate](archimate.md) — syntaxe déclarative et lecture native.
-- [C4](c4.md) — sélecteurs, hiérarchie et styles.
-- [Aperçu Markdown en CLI](preview.md) — navigation locale et rendu interactif.
+- [ArchiMate](archimate.md) — declarative syntax and native reading.
+- [C4](c4.md) — selectors, hierarchy, and styles.
+- [Markdown Preview in CLI](preview.md) – Local navigation and interactive rendering.
 
-## Sélecteurs et valeurs par défaut
+## Selectors and defaults
 
-| Expression ou option | C4 | ArchiMate |
+| Expression or Option | C4 | ArchiMate |
 | --- | --- | --- |
-| `include` omis ou `*` | Toutes les racines. | Tous les éléments dans une vue générée. |
-| Identifiant ou nom unique | Identifiant du concept. | Identifiant ou nom unique. |
-| `id.*` / `id.**` | Enfants directs / tous les descendants. | Enfants directs / tous les descendants. |
-| `->id` / `id->` | Concept et voisins entrants / sortants. La forme `->id->` sélectionne les deux. | Concept et voisins entrants / sortants. |
-| `type:…` / `tag:…` | Type / étiquette. | Type / étiquette. |
-| `layer:…` | Indisponible. | Couche ArchiMate. |
-| Direction par défaut | `TB`. | `TB` pour les vues calculées. |
-| Routage par défaut | `spline`. | `ortho` pour les vues calculées. Une vue native restitue les tracés enregistrés. |
+| `include` omitted or `*` | All the roots. | All elements in a generated view. |
+| Identifier or unique name | Identifier of the concept. | Unique ID or name. |
+| `id.*` / `id.**` | Direct children / all descendants. | Direct children / all descendants. |
+| `->id` / `id->` | Concept and incoming/outgoing neighbors. The `->id->` form selects both. | Concept and incoming/outgoing neighbors. |
+| `type:…` / `tag:…` | Type / label. | Type / label. |
+| `layer:…` | Indisponible. | Layer ArchiMate. |
+| Default Direction | `TB`. | `TB` for computed views. |
+| Default Routing | `spline`. | `ortho` for computed views. A native view renders saved paths. |

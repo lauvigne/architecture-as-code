@@ -23,7 +23,7 @@ const svg = (s) => {
   )
 }
 
-test('Les douze références C4 restent identiques', () => {
+test('All twelve C4 reference diagrams match', () => {
   const bank = require('../../docs/examples/c4/bigbank.json')
   for (const v of ['components', 'containers', 'context'])
     for (const direction of ['TB', 'LR'])
@@ -35,7 +35,7 @@ test('Les douze références C4 restent identiques', () => {
         )
       }
 })
-test('Catalogue et figures normales et alternatives', () => {
+test('Catalog and standard and alternative figures', () => {
   assert.deepEqual(
     [Object.keys(A.catalog.elements).length, A.catalog.relationships.length, A.catalog.viewpoints.length],
     [61, 11, 25],
@@ -51,7 +51,7 @@ test('Catalogue et figures normales et alternatives', () => {
   for (const type of A.catalog.relationships)
     svg(A.render({ ...small, relationships: [{ id: 'x', from: 'app', to: 'data', type }] }))
 })
-test('Fidélité des 17 vues et recomposition sans mutation', () => {
+test('Fidelity of all 17 views and immutable layout recomputation', () => {
   const original = JSON.stringify(model)
   assert.equal(Object.keys(model.views).length, 17)
   assert.deepEqual(A.validate(model), [])
@@ -78,7 +78,7 @@ test('Fidélité des 17 vues et recomposition sans mutation', () => {
   assert.deepEqual(f.edges.find((e) => e.bendpoints.length).points[1], { x: 349, y: 217 })
   assert.equal(JSON.stringify(model), original)
 })
-test('Point de vue, filtres et validation des avertissements', () => {
+test('Viewpoint filtering and validation warnings', () => {
   const view = { viewpoint: 'application_structure', include: ['type:ApplicationService'] }
   assert.equal(A.computeView(small, view).nodes.length, 0)
   const g = A.computeView(small, { ...view, viewpointMode: 'validate' })
@@ -87,7 +87,7 @@ test('Point de vue, filtres et validation des avertissements', () => {
   assert.equal(A.computeView(small, { ...view, viewpoint: 'application_cooperation' }).nodes.length, 1)
   assert.equal(A.computeView(small, { include: ['layer:application'], exclude: ['api'] }).nodes.length, 2)
 })
-test('Les liens structurels redondants sont masqués dans les vues ArchiMate', () => {
+test('ArchiMate views hide redundant structural relationships', () => {
   const input = {
     elements: [
       { id: 'parent', type: 'Capability' },
@@ -136,7 +136,7 @@ test('Les liens structurels redondants sont masqués dans les vues ArchiMate', (
   input.relationships.push({ id: 'reference', from: 'composition', to: 'autre', type: 'Association' })
   assert.deepEqual(ids(A.computeView(input, 'generee')), ['association', 'composition', 'externe', 'reference'])
 })
-test('Agrégation compatible, dépliage et relation pointée', () => {
+test('Compatible aggregation, expansion, and relationships used as endpoints', () => {
   const r = small.relationships.at(-1)
   const input = { ...small, relationships: [r, { ...r, id: 'twin' }, { ...r, id: 'write', accessType: 1 }] }
   assert.deepEqual(A.computeView(input).edges[0].relations, [r.id, 'twin'])
@@ -160,7 +160,7 @@ test('Agrégation compatible, dépliage et relation pointée', () => {
     )
   }
 })
-test('XML et ZIP avec TIFF incorporé, refus des DTD et archives incomplètes', () => {
+test('XML and ZIP with embedded TIFF, rejected DTDs and incomplete archives', () => {
   const tif = new Uint8Array(require('utif').encodeImage(new Uint8Array([0, 255, 0, 255]), 1, 1))
   const data = I.load(zipSync({ 'model.xml': bytes, 'images/test.tiff': tif }))
   const url = data.assets['images/test.tiff'].url
@@ -171,7 +171,7 @@ test('XML et ZIP avec TIFF incorporé, refus des DTD et archives incomplètes', 
   assert.throws(() => I.load('<!DOCTYPE model><model/>'), /DTD/)
   assert.throws(() => I.load(zipSync({})), /model.xml/)
 })
-test('Lecture tolérante, validation stricte et jonctions', () => {
+test('Tolerant rendering, strict validation, and junctions', () => {
   const input = {
     elements: [
       ...small.elements,
@@ -190,7 +190,7 @@ test('Lecture tolérante, validation stricte et jonctions', () => {
     assert.ok(errors.some((e) => e.id === id && e.severity === 'error'))
   svg(A.render(input))
 })
-test('Occurrences distinctes, note, légende, expression, dégradé et connexion graphique', () => {
+test('Distinct occurrences, note, legend, expression, gradient, and diagram connection', () => {
   const m = I.load(fs.readFileSync('src/test/resources/legend.archimate'))
   for (const layout of ['native', 'auto']) {
     const g = A.computeView(m, { view: 'v', layout })
@@ -209,7 +209,7 @@ test('Occurrences distinctes, note, légende, expression, dégradé et connexion
       assert.ok(data.includes(s), s)
   }
 })
-test('Les positions des libellés Archi sont conservées dans le SVG', () => {
+test('SVG preserves Archi label positions', () => {
   const m = I.load(`
 <archimate:model xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:archimate="http://www.archimatetool.com/archimate" id="modele">
   <folder id="strategie" type="strategy">
@@ -250,7 +250,7 @@ test('Les positions des libellés Archi sont conservées dans le SVG', () => {
     assert.equal(renderedLabel('bas').getAttribute('text-anchor'), 'end')
   }
 })
-test('Les libellés utilisent la largeur de la figure et les sauts de ligne des expressions', () => {
+test('Labels use the figure width and expression line breaks', () => {
   const model = {
     elements: [{ id: 'capacite', type: 'Capability', name: 'Orchestrer les exécutions' }],
     views: { vue: {} },
@@ -278,13 +278,13 @@ test('Les libellés utilisent la largeur de la figure et les sauts de ligne des 
   assert.deepEqual(lines('expression'), ['Orchestrer', 'les exécutions'])
   assert.deepEqual(lines('court'), ['Prioriser le travail'])
 })
-test('Synchronisation du point d’entrée historique', () => {
+test('Legacy entry point stays synchronized', () => {
   assert.equal(
     fs.readFileSync('src/test/compat/c4/c4-renderer.js', 'utf8'),
     fs.readFileSync('target/dist/c4-renderer.js', 'utf8'),
   )
 })
-test('Markdown autonome, inclusions relatives et cycles', async () => {
+test('Standalone Markdown, relative inclusions, and cycles', async () => {
   const source =
     '~~~archimate-model\n' + JSON.stringify(small) + '\n~~~\n~~~archimate\n{"$include":"views/one.json"}\n~~~'
   const opts = {
@@ -294,10 +294,10 @@ test('Markdown autonome, inclusions relatives et cycles', async () => {
   }
   const doc = await M.compile(source, opts)
   assert.equal(doc.parts[1].scene.nodes.length, 6)
-  await assert.rejects(M.compile(source, { ...opts, read: () => '{"$include":"one.json"}' }), /circulaire/)
+  await assert.rejects(M.compile(source, { ...opts, read: () => '{"$include":"one.json"}' }), /Circular inclusion/)
 })
 
-test('Un modèle JSON peut ajouter des vues dynamiques à un fichier Archi natif', async () => {
+test('A JSON model can add computed views to a native Archi file', async () => {
   const source = `---
 archimate:
   model: definitions/vues.json
@@ -331,7 +331,7 @@ archimate:
   assert.ok(dynamic.nodes.every((node) => node.elementType === 'ApplicationService'))
 })
 
-test('UMD sans chargeur ni réseau dans une VM', () => {
+test('UMD runs without a loader or network in a VM', () => {
   const ctx = vm.createContext({})
   for (const name of ['archimate-renderer', 'c4-renderer', 'architecture-markdown', 'archimate-import'])
     vm.runInContext(fs.readFileSync('target/dist/' + name + '.js', 'utf8'), ctx)
@@ -340,7 +340,7 @@ test('UMD sans chargeur ni réseau dans une VM', () => {
   svg(ctx.ArchiMate.render(ctx.ArchiMateImport.load(bytes), 'Application Cooperation View'))
 })
 
-test('Références, sélection, relations hors vue et historique local', () => {
+test('References, selection, off-view relationships, and local history', () => {
   const scene = A.computeView(model, 'Archimate View')
   assert.equal(scene.nodes.filter((n) => n.refViewId).length, 12)
   const part = { type: 'archimate', model, scene, svg: A.toSVG(scene) }
@@ -364,7 +364,7 @@ test('Références, sélection, relations hors vue et historique local', () => {
   assert.equal(b.markup(), part.svg)
 })
 
-test('Markdown · réserve les identifiants de vue déclarés avant de numéroter les autres', async () => {
+test('Markdown reserves declared view IDs before numbering other views', async () => {
   const modelBlock = '~~~c4-model\n{"nodes":[{"id":"alice","type":"person"}]}\n~~~\n'
   const block = (id) => '~~~c4\n' + JSON.stringify({ id }) + '\n~~~\n'
   const options = { engines: { c4: C } }
@@ -373,10 +373,10 @@ test('Markdown · réserve les identifiants de vue déclarés avant de numérote
     'view-2', 'view-1', 'view-3', 'view-4',
   ])
   await assert.rejects(M.compile(modelBlock + block('view-2') + block('view-2'), options),
-    /Vue dupliquée : view-2/)
+    /Duplicate view: view-2/)
 })
 
-test('Explorateur C4 · ignore une vue déclarée invalide', async () => {
+test('C4 explorer skips an invalid declared view', async () => {
   const doc = await M.compile(`~~~c4-model
 {"nodes":[{"id":"alice","type":"person"}],"views":{"invalide":{"include":["absent"]},"contexte":{"include":["alice"]}}}
 ~~~
@@ -388,7 +388,7 @@ test('Explorateur C4 · ignore une vue déclarée invalide', async () => {
   assert.deepEqual(session.info().views, [{ id: 'contexte', name: 'contexte' }])
 })
 
-test('Lecteur · surligne le tracé sélectionné dans les deux notations', async () => {
+test('Viewer highlights the selected route in both notations', async () => {
   const source = `~~~c4-model
 {"nodes":[{"id":"a","type":"person"},{"id":"b","type":"system"}],"edges":[{"id":"r","from":"a","to":"b"}]}
 ~~~
@@ -424,17 +424,17 @@ function validateFile(file) {
   })
 }
 
-test('CLI · affiche l’aide et distingue une erreur d’usage', () => {
+test('CLI displays help and distinguishes usage errors', () => {
   const run = (...args) => spawnSync(process.execPath, ['target/dist/architecture-cli.js', ...args], { encoding: 'utf8' })
   for (const flag of ['--help', '-h']) {
     const help = run(flag)
     assert.equal(help.status, 0)
-    assert.match(help.stdout, /^Usage : /)
+    assert.match(help.stdout, /^Usage: /)
     assert.equal(help.stderr, '')
   }
   const error = run()
   assert.equal(error.status, 1)
-  assert.match(error.stderr, /^error Usage : /)
+  assert.match(error.stderr, /^error Usage: /)
 })
 
 function validateMarkdown(t, source) {
@@ -445,7 +445,7 @@ function validateMarkdown(t, source) {
   return validateFile(file)
 }
 
-test('CLI · diagnostic JSON, Markdown mixte et code de sortie', () => {
+test('CLI JSON diagnostics, mixed Markdown, and exit status', () => {
   for (const path of [
     'mixed/architecture.md',
     'archimate/services.md',
@@ -463,7 +463,7 @@ test('CLI · diagnostic JSON, Markdown mixte et code de sortie', () => {
   assert.equal(JSON.parse(error.stdout)[0].severity, 'error')
 })
 
-test('CLI · refuse un type ArchiMate inconnu dans un Markdown sans vue', (t) => {
+test('CLI rejects an unknown ArchiMate type in Markdown without views', (t) => {
   const result = validateMarkdown(t, `~~~archimate-model
 {"elements":[{"id":"acteur","type":"TypeInconnu"}]}
 ~~~`)
@@ -471,10 +471,10 @@ test('CLI · refuse un type ArchiMate inconnu dans un Markdown sans vue', (t) =>
   const [issue] = JSON.parse(result.stdout)
   assert.equal(issue.severity, 'error')
   assert.equal(issue.id, 'acteur')
-  assert.match(issue.message, /Type inconnu : TypeInconnu/)
+  assert.match(issue.message, /Unknown type: TypeInconnu/)
 })
 
-test('CLI · signale un fichier de modèle C4 absent dans un Markdown sans vue', (t) => {
+test('CLI reports a missing C4 model file in Markdown without views', (t) => {
   const result = validateMarkdown(t, `---
 c4:
   model: modele-absent.json
@@ -487,7 +487,7 @@ c4:
   assert.match(issue.message, /modele-absent\.json.*ENOENT/)
 })
 
-test('CLI · valide les vues C4 déclarées dans le JSON et depuis Markdown', (t) => {
+test('CLI validates C4 views declared in JSON and from Markdown', (t) => {
   const directory = fs.mkdtempSync(join(tmpdir(), 'architecture-vues-'))
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
   const file = join(directory, 'modele.json')
@@ -500,19 +500,19 @@ test('CLI · valide les vues C4 déclarées dans le JSON et depuis Markdown', (t
   for (const result of [validateFile(file), validateMarkdown(t, block),
     validateMarkdown(t, block + '~~~c4\n{"include":["alice"]}\n~~~')]) {
     assert.equal(result.status, 1, result.stdout)
-    assert.match(JSON.parse(result.stdout)[0].message, /Sélecteur inconnu : absent/)
+    assert.match(JSON.parse(result.stdout)[0].message, /Unknown selector: absent/)
   }
 })
 
-test('CLI · réunit les défauts C4 et identifie chaque objet', (t) => {
+test('CLI collects C4 diagnostics and identifies the affected objects', (t) => {
   const result = validateMarkdown(t, `~~~c4-model
 {"nodes":[{"id":"a","type":"inconnu","parent":"absent"},{"id":"b","type":"person"}],"edges":[{"id":"lien","from":"a","to":"introuvable"}]}
 ~~~`)
   assert.equal(result.status, 1, result.stdout)
   assert.deepEqual(JSON.parse(result.stdout), [
-    { id: 'a', severity: 'error', message: 'Parent absent : absent (a)' },
-    { id: 'lien', severity: 'error', message: 'Référence absente : introuvable (lien)' },
-    { id: 'a', severity: 'warning', message: 'Type inconnu : inconnu' },
+    { id: 'a', severity: 'error', message: 'Missing parent: absent (a)' },
+    { id: 'lien', severity: 'error', message: 'Missing reference: introuvable (lien)' },
+    { id: 'a', severity: 'warning', message: 'Unknown type: inconnu' },
   ])
   const custom = validateMarkdown(t, `~~~c4-model
 {"nodes":[{"id":"a","type":"personnalise"},{"id":"b","type":"inconnu"}]}
@@ -521,7 +521,7 @@ test('CLI · réunit les défauts C4 et identifie chaque objet', (t) => {
 {"types":{"personnalise":{"label":"Personnalisé"}}}
 ~~~`)
   assert.equal(custom.status, 0, custom.stdout)
-  assert.deepEqual(JSON.parse(custom.stdout), [{ id: 'b', severity: 'warning', message: 'Type inconnu : inconnu' }])
+  assert.deepEqual(JSON.parse(custom.stdout), [{ id: 'b', severity: 'warning', message: 'Unknown type: inconnu' }])
   const views = validateMarkdown(t, `~~~c4-model
 {"nodes":[{"id":"a","type":"person"}],"views":{"troisieme":{"include":["absent"]}}}
 ~~~
@@ -535,7 +535,7 @@ test('CLI · réunit les défauts C4 et identifie chaque objet', (t) => {
   assert.deepEqual(JSON.parse(views.stdout).map(({ id }) => id), ['premiere', 'deuxieme', 'troisieme'])
 })
 
-test('CLI · valide et rend un modèle C4 chargé par inclusion', (t) => {
+test('CLI validates and renders an included C4 model', (t) => {
   const directory = fs.mkdtempSync(join(tmpdir(), 'architecture-inclusion-'))
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
   const base = { nodes: [{ id: 'alice', type: 'person', label: 'Alice' }] }
@@ -554,7 +554,7 @@ test('CLI · valide et rend un modèle C4 chargé par inclusion', (t) => {
   assert.equal(render.stdout.trimEnd(), C.render(base, view))
 })
 
-test('CLI · Open Exchange conserve les concepts et crée des occurrences reliées', () => {
+test('CLI Open Exchange preserves concepts and creates connected occurrences', () => {
   const result = spawnSync(process.execPath, [
     'target/dist/architecture-cli.js', 'export-open-exchange', 'docs/examples/archimate/services.json',
   ], { encoding: 'utf8' })

@@ -1,7 +1,7 @@
 {
   "name": "architecture-preview",
-  "displayName": "Architecture · C4 et ArchiMate",
-  "description": "Affiche les diagrammes C4 et ArchiMate dans l’aperçu Markdown intégré.",
+  "displayName": "Architecture · C4 and ArchiMate",
+  "description": "Displays C4 and ArchiMate diagrams in the built-in Markdown preview.",
   "publisher": "architectureascode",
   "license": "MIT",
   "engines": {

@@ -1,7 +1,7 @@
-# Compatibilité historique C4
+# Historical compatibility C4
 
-Ce dossier reprend les points d’entrée de l’ancien prototype C4 qui servent aux tests de non-régression. Les tests exécutent les moteurs, la publication Markdown et le plugin historiques en s’appuyant sur leurs propres ressources de référence.
+This folder contains the entry points of the old C4 prototype that are used for non-regression tests. The tests run the engines, the Markdown publication and the historical plugin based on their own reference resources.
 
-Depuis la racine du dépôt, `npm run sync:c4` reconstruit le moteur et actualise ici la distribution historique. `npm run verify` vérifie la correspondance entre les deux fichiers et exécute les suites de compatibilité.
+From the repository root, `npm run sync:c4` rebuilds the engine and here refreshes the historical distribution. `npm run verify` checks the correspondence between the two files and runs the compatibility suites.
 
-La publication historique s’utilise avec `node src/test/compat/c4/c4-cli.js build` et la vérification avec `node src/test/compat/c4/c4-cli.js check`. Le moteur et les commandes Architecture as Code sont décrits dans le [guide de démarrage](../../../../README.md).
+The historical publication is used with `node src/test/compat/c4/c4-cli.js build` and the verification with `node src/test/compat/c4/c4-cli.js check`. The engine and the Architecture as Code commands are described in the [Starter Guide](../../../../README.md).

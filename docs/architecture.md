@@ -1,33 +1,33 @@
 ---
 type: Architecture
 title: Architecture as Code
-description: Circulation des modèles entre les moteurs SVG et les lecteurs Markdown.
+description: How models flow between the SVG renderers and Markdown viewers.
 ---
 
-# Du modèle au diagramme
+# From model to diagram
 
-Le [lecteur Markdown](../src/main/markdown/index.js) résout les chemins par rapport au fichier qui les déclare. Pendant une compilation, les blocs partagent un cache de lectures et un modèle par notation. L’accès aux fichiers dépend du lecteur.
+The [Markdown compiler](../src/main/markdown/index.js) resolves the paths relative to the file that declares them. During compilation, blocks share a read cache and one model per notation. File access depends on the host.
 
-| Lecteur | Accès |
+| Reader | Access |
 | --- | --- |
-| Navigateur | Requêtes à la même origine. |
-| OpenCode Desktop | Fichiers du projet ouvert. |
-| VS Code | Fichiers locaux d’un espace de travail approuvé. Les chemins résolus doivent rester dans le dossier du document, au sens du dossier d’espace de travail auquel il appartient. |
-| IntelliJ | Documents ouverts en mémoire et fichiers appartenant aux racines de contenu des modules du projet. |
-| CLI | Fichiers accessibles au processus local. La skill ArchiMate distribue la CLI avec les moteurs et les guides. |
+| Browser | Requests from the same origin. |
+| OpenCode Desktop | Open project files. |
+| VS Code | Local files in a trusted workspace. Resolved paths must stay within the workspace folder that contains the document. |
+| IntelliJ | Open documents in memory and files belonging to the content roots of the project modules. |
+| CLI | Files accessible to the local process. The ArchiMate skill distributes the CLI with engines and guides. |
 
-Le [moteur C4](../src/main/c4/index.js) projette les relations sur les niveaux d’abstraction visibles. Le [moteur ArchiMate](../src/main/archimate/index.js) distingue le concept sémantique, son occurrence et sa connexion graphique. Un concept peut apparaître plusieurs fois. Les relations peuvent désigner une autre relation. Les connexions secondaires se rattachent au milieu du tracé de la connexion visée.
+The [C4 Engine](../src/main/c4/index.js) projects relationships onto the visible abstraction levels. The [ArchiMate Engine](../src/main/archimate/index.js) distinguishes between the semantic concept, its occurrence, and its graphical connection. A concept can appear multiple times. Relationships can designate another relationship. Secondary connections are attached to the middle of the path of the intended connection.
 
-Pour une vue calculée, le [socle](../src/main/core/layout.js) traite les groupes de l’intérieur vers l’extérieur. Il inverse temporairement les arcs qui ferment des cycles, classe les sommets par plus long chemin, applique seize balayages barycentriques alternés et affecte les coordonnées par régression isotonique pondérée. Le routage pénalise les coudes et les croisements et évite les nœuds et les en-têtes. Chaque notation fournit les dimensions de ses figures.
+For a computed view, the [shared layout engine](../src/main/core/layout.js) processes groups from the inside out. It temporarily reverses arcs that close cycles, ranks vertices by longest path, applies sixteen alternating barycentric sweeps, and assigns coordinates by weighted isotonic regression. Routing penalizes bends and crossings and avoids nodes and headers. Each notation provides the dimensions of its figures.
 
-Pour une vue native, le moteur additionne les positions relatives des parents et reconstruit les tracés depuis les points de passage. La typographie SVG, le retour à la ligne et le recalcul des tracés automatiques peuvent différer d’Archi. Le moteur conserve la géométrie des occurrences enregistrées. Les effets de sélection sont ajoutés par la [session de lecture](../src/main/viewer/session.js).
+For a native view, the engine adds the relative positions of the parents and reconstructs the paths from the waypoints. SVG typography, line wrapping and automatic path recalculation may differ from Archi. The engine retains the geometry of the saved occurrences. Selection effects are added by the [viewer session](../src/main/viewer/session.js).
 
-## Origine et maintenance
+## Origin and maintenance
 
-Les figures, le catalogue, les règles, les expressions de libellés, les légendes et le lecteur XML proviennent du dépôt local `archi-online`, révision `6205a6a52b42cec4c990c8c992a25c0c0aa243fe`. L’exemple Archisurance provient de son répertoire `public/examples`. Voir la [licence et les mentions](../src/main/resources/archimate/LICENSE.txt). La génération traduit les figures en appels à un constructeur SVG local. Elle conserve les règles du dépôt sans dépendance d’exécution à React.
+The figures, catalog, rules, label expressions, captions, and XML reader are from the `archi-online` local repository, `6205a6a52b42cec4c990c8c992a25c0c0aa243fe` revision. The Archisurance example is from its `public/examples` directory. See [license and notices](../src/main/resources/archimate/LICENSE.txt). The generation translates the figures into calls to a local SVG constructor. It retains the rules of the repository without a runtime dependency on React.
 
-La construction utilise les ressources ArchiMate versionnées.
+The build uses versioned ArchiMate resources.
 
-Le [module d’import](../src/main/importers/index.js) détecte XML et ZIP par leur contenu et attend `model.xml` à la racine d’une archive. Il accepte les images matricielles sous `images/`, convertit la première page TIFF en PNG, refuse les DTD et limite la taille des archives. Le lecteur SAX construit un arbre sans références circulaires. Il ne lit pas le format Open Exchange. Les licences de l’importateur sont regroupées dans `target/dist/NOTICES.txt`.
+The [Import Module](../src/main/importers/index.js) detects XML and ZIP by their content and expects `model.xml` at the root of an archive. It accepts raster images under `images/`, converts the first TIFF page to PNG, rejects DTDs, and limits the size of archives. The SAX reader builds a tree without circular references. It does not read the Open Exchange format. Importer licenses are grouped in `target/dist/NOTICES.txt`.
 
-Le lecteur web insère le SVG dans le document. OpenCode transforme les libellés en contours Inter et convertit les coordonnées du pointeur en tenant compte des marges autour du SVG. La couverture des caractères dépend des glyphes embarqués. La version native du lecteur emploie une surface par diagramme.
+The web reader inserts the SVG into the document. OpenCode transforms the labels into Inter outlines and converts the coordinates of the pointer by taking into account the margins around the SVG. Character coverage depends on the bundled glyphs. The native version of the reader uses a surface per diagram.

@@ -1,6 +1,6 @@
 <idea-plugin>
   <id>architectureascode.markdown</id><name>Architecture Markdown Prototype</name><vendor>Architecture as Code</vendor>
-  <description>Architecture as Code affiche les diagrammes C4 et ArchiMate des modèles du projet dans l’aperçu Markdown.</description>
+  <description>Architecture as Code displays C4 and ArchiMate diagrams from project models in the Markdown preview.</description>
   <depends>com.intellij.modules.platform</depends><depends>org.intellij.plugins.markdown</depends>
   <extensions defaultExtensionNs="org.intellij.markdown"><browserPreviewExtensionProvider implementation="ArchitectureExtension$Provider"/></extensions>
 </idea-plugin>

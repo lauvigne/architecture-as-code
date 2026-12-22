@@ -11,8 +11,8 @@ const groupBy = (list, key) => {
   return groups
 }
 
-// PAVA pondéré. Après soustraction des décalages minimaux, la seule
-// contrainte restante est x[i] <= x[i+1].
+// Weighted PAVA. After subtracting the minimum offsets, the only
+// remaining constraint is x[i] <= x[i+1].
 function isotonic(values, weights) {
   const blocks = []
   values.forEach((v, i) => {
@@ -58,8 +58,8 @@ function layered(items, pairs, horizontal, gap) {
   for (const n of order) for (const [, t] of out.get(n) || []) t.rank = Math.max(t.rank, n.rank + 1)
   const ranks = Array.from({ length: Math.max(...items.map((n) => n.rank)) + 1 }, () => [])
   for (const n of items) ranks[n.rank].push(n)
-  // Garder les voisinages hors des nœuds. Les liens réciproques entre
-  // objets créeraient un cycle même pour une simple arête A → B.
+  // Keep adjacency lists outside the nodes. Reciprocal references between
+  // objects would create a cycle even for a single edge A → B.
   const prev = new Map(),
     next = new Map()
   function connect(a, b) {
@@ -80,7 +80,7 @@ function layered(items, pairs, horizontal, gap) {
   const number = (row) => row.forEach((n, i) => (n.pos = i))
   ranks.forEach(number)
   const reverse = [...ranks].reverse()
-  // L'ordre de référence est conservé en cas d'égalité des barycentres.
+  // Preserve the original order when barycenters tie.
   for (let pass = 0; pass < 16; pass++) {
     const neighbors = pass % 2 ? next : prev
     for (const row of pass % 2 ? reverse : ranks) {
@@ -167,8 +167,8 @@ function wrap(text, max) {
   if (line) lines.push(line)
   return lines
 }
-// Disposer chaque niveau après ses enfants. Une relation transversale
-// devient une contrainte entre les deux branches de leur ancêtre commun.
+// Lay out each level after its children. A cross-branch relationship
+// becomes a constraint between the two branches of the common ancestor.
 function place(graph, spec, extra) {
   const nodes = graph.nodes.map((n) => spec.measure(n, spec))
   const byId = new Map(nodes.map((n) => [n.id, n])),
@@ -209,8 +209,8 @@ function place(graph, spec, extra) {
   return { nodes, byId }
 }
 
-// Recherche sur une grille de visibilité. L'état conserve l'axe d'arrivée
-// pour pondérer les virages et privilégier les segments encore libres.
+// Search a visibility grid. The state retains the incoming axis
+// to penalize turns and favor unoccupied segments.
 function heapPush(h, item) {
   let i = h.length
   while (i && h[(i - 1) >> 1].cost > item.cost) {
@@ -248,7 +248,7 @@ function route(a, b, boxes, used, horizontal, offsets) {
     ]
     return sides.flatMap(([x, y, dx, dy], i) => {
       if (n.group && i === 3) return []
-      // Décaler les ancrages déjà occupés, y compris pour les retours de cycle.
+      // Offset occupied anchors, including those used by back edges.
       const busy = used.filter((t) =>
         dx ? t.w && (t.x === x || right(t) === x) : t.h && (t.y === y || bottom(t) === y),
       )
@@ -389,8 +389,8 @@ function layout(graph, spec = {}) {
     const boxes = blocks.map((n) => ({ ...pad(n, 10), id: n.id }))
     const used = [],
       edges = []
-    // Ordonner les ports selon la position des voisins pour éviter les
-    // croisements artificiels juste avant l’entrée dans une forme.
+    // Order ports by neighbor position to avoid
+    // artificial crossings immediately before an edge enters a shape.
     const offset = new Map(graph.edges.map((e) => [e, [0, 0]]))
     for (const [side, other, k] of [
       ['from', 'to', 0],
@@ -415,7 +415,7 @@ function layout(graph, spec = {}) {
       used.push(...segments(points))
     }
     if (failure) {
-      if (extra === 160) throw new Error('Routage impossible : ' + failure.from + ' → ' + failure.to)
+      if (extra === 160) throw new Error('Could not route: ' + failure.from + ' → ' + failure.to)
       continue
     }
     for (const e of edges) e.caption = caption(e, blocks, used)

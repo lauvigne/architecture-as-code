@@ -1,6 +1,6 @@
-# Exemples
+# Examples
 
-- [Galerie interactive](index.html) — lancer le [serveur local](../../README.md).
-- [ArchiMate](archimate/index.md) — placement enregistré, recomposition et génération.
-- [Document mixte](mixed/index.md) — C4 et ArchiMate dans le même fichier.
-- [Big Bank](c4/bigbank.json) — modèle adapté d’un exemple LikeC4 et distribué avec sa [licence MIT](c4/LICENSE-LikeC4.txt).
+- [Interactive Gallery](index.html) — launch the [Local Server](../../README.md).
+- [ArchiMate](archimate/index.md) — saved layout, layout recomputation and generation.
+- [Mixed document](mixed/index.md) — C4 and ArchiMate in the same file.
+- [Big Bank](c4/bigbank.json) — model adapted from a LikeC4 example and distributed with its [MIT License](c4/LICENSE-LikeC4.txt).

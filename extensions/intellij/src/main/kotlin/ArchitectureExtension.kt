@@ -29,18 +29,18 @@ class ArchitectureExtension(private val panel: MarkdownHtmlPanel) : MarkdownBrow
         try {
             val request = JsonParser.parseString(data).asJsonObject
             id = request.get("id").asString
-            val project = panel.project ?: error("Projet indisponible")
-            val current = panel.virtualFile ?: error("Document indisponible")
+            val project = panel.project ?: error("Project unavailable")
+            val current = panel.virtualFile ?: error("Document unavailable")
             val target = if (request.get("kind").asString == "document") Paths.get(current.path)
                 else Paths.get(URI(request.get("url").asString))
             val real = target.toRealPath()
-            val vf = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(real) ?: error("Fichier introuvable")
-            require(ProjectFileIndex.getInstance(project).isInContent(vf)) { "Fichier hors des racines de contenu du projet" }
+            val vf = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(real) ?: error("File not found")
+            require(ProjectFileIndex.getInstance(project).isInContent(vf)) { "File is outside the project content roots" }
             val document = FileDocumentManager.getInstance().getDocument(vf)
             val bytes = document?.text?.toByteArray(Charsets.UTF_8) ?: vf.contentsToByteArray()
             pipe?.send("architecture/response", Gson().toJson(mapOf("id" to id, "url" to real.toUri().toString(), "bytes" to Base64.getEncoder().encodeToString(bytes))))
         } catch (e: Exception) {
-            pipe?.send("architecture/response", Gson().toJson(mapOf("id" to id, "error" to (e.message ?: "Erreur de lecture"))))
+            pipe?.send("architecture/response", Gson().toJson(mapOf("id" to id, "error" to (e.message ?: "Read error"))))
         }
     }
     override val priority = MarkdownBrowserPreviewExtension.Priority.AFTER_ALL

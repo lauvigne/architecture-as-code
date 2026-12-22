@@ -1,73 +1,73 @@
 {
   "types": {
     "enterprise": {
-      "label": "Entreprise",
+      "label": "Enterprise",
       "color": "#415475",
       "shape": "box",
       "opacity": 0.15
     },
     "softwaresystem": {
-      "label": "Système",
+      "label": "System",
       "color": "#2454a5",
       "shape": "box",
       "opacity": 0.25
     },
     "existingsystem": {
-      "label": "Système existant",
+      "label": "Existing system",
       "color": "#50647e",
       "shape": "box",
       "opacity": 0.15
     },
     "container": {
-      "label": "Conteneur",
+      "label": "Container",
       "color": "#1466b8",
       "shape": "box",
       "opacity": 0.2
     },
     "component": {
-      "label": "Composant",
+      "label": "Component",
       "color": "#6152ac",
       "shape": "component",
       "opacity": 0.13
     },
     "database": {
-      "label": "Base de données",
+      "label": "Database",
       "color": "#0c7580",
       "shape": "storage",
       "opacity": 0.13
     },
     "person": {
-      "label": "Personne",
+      "label": "Person",
       "color": "#137555",
       "shape": "person",
       "opacity": 0.13
     },
     "staff": {
-      "label": "Personnel",
+      "label": "Staff",
       "color": "#9b5075",
       "shape": "person",
       "opacity": 0.13
     },
     "mobileApp": {
-      "label": "Application mobile",
+      "label": "Mobile app",
       "color": "#1867ae",
       "shape": "mobile",
       "opacity": 0.13
     },
     "spa": {
-      "label": "Application web",
+      "label": "Web app",
       "color": "#1867ae",
       "shape": "browser",
       "opacity": 0.13
     },
     "system": {
-      "label": "Système",
+      "label": "System",
       "color": "#2454a5",
       "shape": "box",
       "opacity": 0.25
     },
     "group": {
-      "label": "Entreprise",
+      "label": "Enterprise",
       "color": "#415475",
       "shape": "box",
       "opacity": 0.15

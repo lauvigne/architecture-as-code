@@ -1,18 +1,18 @@
 ---
-type: Exemple
-title: Contrats
-description: Vues générées sur un modèle déclaratif.
+type: Example
+title: Contracts
+description: Views generated from a declarative model.
 archimate:
   model: services.json
 ---
 
-# Souscription
-Les deux vues interrogent les mêmes concepts. La seconde limite le périmètre au point de vue applicatif.
+# Policy enrollment
+Both views use the same model. The second limits the selection to the Application Cooperation viewpoint.
 
 ```archimate
-{"view":"services","title":"Du contrat à l’assuré"}
+{"view":"services","title":"From contract to policyholder"}
 ```
 
 ```archimate
-{"include":["*"],"viewpoint":"application_cooperation","title":"Coopération applicative","routing":"spline"}
+{"include":["*"],"viewpoint":"application_cooperation","title":"Application cooperation","routing":"spline"}
 ```

@@ -9,7 +9,7 @@ const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&
 function escape(value) {
   const text = String(value)
   if (/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/u.test(text))
-    throw Error('Caractère interdit en XML 1.0')
+    throw Error('Character not allowed in XML 1.0')
   return text.replace(/[&<>"']/g, (char) => escapes[char])
 }
 
@@ -23,7 +23,7 @@ function xml(tag, attrs, body = '') {
 
 function check(issues) {
   const errors = issues.filter((issue) => issue.severity === 'error')
-  if (errors.length) throw Error(errors.map(({ id, message }) => id + ' : ' + message).join('\n'))
+  if (errors.length) throw Error(errors.map(({ id, message }) => id + ': ' + message).join('\n'))
 }
 
 function exportOpenExchange(input, engine) {

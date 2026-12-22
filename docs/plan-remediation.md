@@ -1,317 +1,317 @@
-# Plan de remédiation
+# Remediation plan
 
-*Plan du 22 décembre 2026, complété par les décisions validées. Analyse menée sur `f8edfd1` et les modifications locales, commitées depuis dans `7e2e97a`.*
+*Plan of December 22, 2026, completed by validated decisions. Analysis conducted on `f8edfd1` and local changes, committed since in `7e2e97a`.*
 
-## Constats initiaux
+## Initial findings
 
-Au moment de l’analyse, le socle est sain : `npm ci` et `npm run verify` réussissent dans une copie isolée (58 tests, Node 22.24), et les liens relatifs de la documentation sont valides. Le suivi porte sur quatre points.
+At the time of the analysis, the foundation is healthy: `npm ci` and `npm run verify` pass in an isolated copy (58 tests, Node 22.24), and the relative links of the documentation are valid.
 
-1. **La CLI reconnaît les modèles C4 chargés par inclusion.** La validation et le rendu déterminent la notation après résolution de `$include`.
-2. **La vérification entre deux releases est en place.** La CI s’exécute sur chaque push vers `main` et sur chaque pull request.
-3. **La publication initiale se limitait aux archives de la skill.** Les trois extensions devaient rejoindre la release pour couvrir tous les livrables de la version commune.
-4. **C4 est moins bien traité qu’ArchiMate** dans le lecteur web, les diagnostics et le schéma.
+1. **The CLI recognizes C4 models loaded by inclusion.** Validation and rendering determine `$include` resolution scoring.
+2. **Verification between two releases is in place.** The CI runs on each push to `main` and on each pull request.
+3. **The initial release was limited to the skill archives.** The three extensions had to join the release to cover all the deliverables of the common version.
+4. **C4 is treated worse than ArchiMate** in web reader, diagnostics, and schema.
 
-## Critères de priorisation
+## Criteria for prioritization
 
-| Priorité | Sens |
+| Priority | Meaning |
 | --- | --- |
-| **P0** | Résultat faux, ou risque sur la prochaine publication. À traiter avant le prochain tag. |
-| **P1** | Comportement annoncé mais absent ou fragile, ou code livré sans test. |
-| **P2** | Documentation ou contrat en décalage avec le code. |
-| **P3** | Durcissement et confort. |
+| **P0** | False result, or risk on the next post. To be dealt with before the next tag. |
+| **P1** | Advertised but absent or fragile behavior, or code delivered without testing. |
+| **P2** | Documentation or contract out of step with the code. |
+| **P3** | Hardening and comfort. |
 
-Taille : **S** = un fichier ou presque, **M** = plusieurs fichiers avec tests, **L** = lot à découper. À priorité égale, l’ordre des lignes est l’ordre d’exécution proposé.
+Size: **S** = one file or almost one, **M** = several files with tests, **L** = lot to cut. Equal priority, the order of the lines is the order of execution proposed.
 
-Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
+Proof: **R** = reproduced by execution, **L** = recorded by reading.
 
-## Vue d’ensemble
+## Overview
 
-Le statut reflète l’avancement après les décisions D1 à D5. Les constats détaillés sous chaque tâche décrivent la situation avant sa mise en œuvre.
+The status reflects progress after decisions D1 to D5. The detailed findings under each task describe the situation prior to its implementation.
 
-| Tâche | Priorité | Taille | Preuve | Dépend de |
+| Task | Priority | Size | Evidence | Depends on |
 | --- | --- | --- | --- | --- |
-| ~~[T01](#t01) Commiter la centralisation de la version~~ | Fait | S | R | — |
-| ~~[T02](#t02) Vérifier chaque push et pull request~~ | Fait | S | R | — |
-| ~~[T03](#t03) Valider les modèles d’un document sans vue~~ | Fait | S | R | — |
-| ~~[T04](#t04) Reconnaître un modèle C4 avec `$include`~~ | Fait | S | R | — |
-| ~~[T06](#t06) Sélectionner les relations C4 dans le lecteur web~~ | Fait | S | R | — |
-| ~~[T07](#t07) Isoler les vues C4 invalides dans l’explorateur~~ | Fait | S | R | — |
-| ~~[T08](#t08) Contrôler les vues C4 déclarées depuis un Markdown~~ | Fait | S | R | T03 |
-| ~~[T09](#t09) Corriger la collision des identifiants automatiques~~ | Fait | S | R | — |
-| ~~[T10](#t10) Aligner le schéma JSON sur le format documenté~~ | Fait | S | R | — |
-| ~~[T11](#t11) Tester l’extension VS Code~~ | Fait | M | L | T02 |
-| ~~[T12](#t12) Tester la distribution de la skill~~ | Fait | M | L | T02 |
-| ~~[T13](#t13) Préparer la release 0.2.1~~ | Fait | M | R | D2 |
-| ~~[T05](#t05) Ajouter la licence du projet~~ | Fait | S | L | D1 |
-| ~~[T14](#t14) Documenter les pertes de l’export Open Exchange~~ | Fait | S | R | D3 |
-| ~~[T15](#t15) Ajouter VS Code et la skill aux documents de référence~~ | Fait | S | L | — |
-| ~~[T16](#t16) Produire de vrais diagnostics C4~~ | Fait | M | R | T04, T08 |
-| ~~[T17](#t17) Documenter les écarts entre sélecteurs C4 et ArchiMate~~ | Fait | S | L | D4 |
-| ~~[T18](#t18) Corriger l’état décrit dans le README IntelliJ~~ | Fait | S | L | — |
-| ~~[T19](#t19) Dater et actualiser la provenance~~ | Fait | S | R | — |
-| ~~[T20](#t20) Actualiser `AGENTS.md`~~ | Fait | S | L | D5 |
-| ~~[T21](#t21) Adapter le guide Markdown embarqué dans la skill~~ | Fait | S | L | — |
-| ~~[T22](#t22) Corriger la commande de construction des extensions~~ | Fait | S | L | — |
-| ~~[T23](#t23) Déclarer la version de Node prise en charge~~ | Fait | S | R | T02 |
-| [T24](#t24) Réduire les alertes npm | Audit fait | S | R | — |
-| ~~[T25](#t25) Faire échouer une injection de version manquée~~ | Fait | S | L | — |
-| ~~[T26](#t26) Améliorer l’aide de la CLI~~ | Fait | S | R | — |
-| ~~[T27](#t27) Surligner la relation sélectionnée~~ | Fait | S | R | T06 |
-| [T28](#t28) Fiabiliser l’adaptateur IntelliJ | Partiel | M | L | — |
-| [T29](#t29) Mener les essais dans les applications hôtes | P3 | M | L | T28 |
-| ~~[T30](#t30) Épingler les actions GitHub~~ | Fait | S | L | T02 |
-| ~~[T31](#t31) Nettoyer les reliquats~~ | Fait | S | L | — |
+| ~~[T01](#t01) Commit version centralization~~ | Done | S | R | — |
+| ~~[T02](#t02) Check every push and pull request~~ | Done | S | R | — |
+| ~~[T03](#t03) Validate models for a document without a view~~ | Done | S | R | — |
+| ~~[T04](#t04) Recognize a C4 model with `$include`~~ | Done | S | R | — |
+| ~~[T06](#t06) Select C4 relationships in the web reader~~ | Done | S | R | — |
+| ~~[T07](#t07) Isolate invalid C4 views in the explorer~~ | Done | S | R | — |
+| ~~[T08](#t08) Control C4 views declared from a Markdown~~ | Done | S | R | T03 |
+| ~~[T09](#t09) Correct collision of automatic identifiers~~ | Done | S | R | — |
+| ~~[T10](#t10) Align the JSON schema with the documented format~~ | Done | S | R | — |
+| ~~[T11](#t11) Test VS Code Extension~~ | Done | M | L | T02 |
+| ~~[T12](#t12) Test the skill distribution~~ | Done | M | L | T02 |
+| ~~[T13](#t13) Prepare for release 0.2.1~~ | Done | M | R | D2 |
+| ~~[T05](#t05) Add Project License~~ | Done | S | L | D1 |
+| ~~[T14](#t14) Documenting Open Exchange Export Losses~~ | Done | S | R | D3 |
+| ~~[T15](#t15) Add VS Code and Skill to Reference Documents~~ | Done | S | L | — |
+| ~~[T16](#t16) Produce Real C4 Diagnostics~~ | Done | M | R | T04, T08 |
+| ~~[T17](#t17) Document gaps between C4 and ArchiMate selectors~~ | Done | S | L | D4 |
+| ~~[T18](#t18) Correct the state described in the IntelliJ README~~ | Done | S | L | — |
+| ~~[T19](#t19) Date and update the provenance~~ | Done | S | R | — |
+| ~~[T20](#t20) Update `AGENTS.md`~~ | Done | S | L | D5 |
+| ~~[T21](#t21) Adapt the Markdown guide embedded in the skill~~ | Done | S | L | — |
+| ~~[T22](#t22) Correct the command to build extensions~~ | Done | S | L | — |
+| ~~[T23](#t23) Declare Supported Version of Node~~ | Done | S | R | T02 |
+| [T24](#t24) Reduce npm alerts | Audit done | S | R | — |
+| ~~[T25](#t25) Fail a missed version injection~~ | Done | S | L | — |
+| ~~[T26](#t26) Improving the LTB’s Assistance~~ | Done | S | R | — |
+| ~~[T27](#t27) Highlight the selected relationship~~ | Done | S | R | T06 |
+| [T28](#t28) Make the IntelliJ Adapter Reliable | Partial | M | L | — |
+| [T29](#t29) Conduct testing in host applications | P3 | M | L | T28 |
+| ~~[T30](#t30) Pin GitHub shares~~ | Done | S | L | T02 |
+| ~~[T31](#t31) Clean up leftovers~~ | Done | S | L | — |
 
-## Bilan de vérification — 22 décembre 2026
+## Audit report — 22 December 2026
 
-- `npm ci`, `npm run verify` (73 tests) et `npm run package` réussissent dans des copies propres sous Node.js 22.22.0 et 26.14.0.
-- T05 et T13. La procédure complète assemble sept paquets avec la version `0.2.0` à sa première vérification. La licence MIT et les notices sont présentes dans chacun. La structure du ZIP IntelliJ est validée avec Java 21 et Gradle 9.8.2. La publication effective de la `0.2.1` a été vérifiée sur GitHub.
-- T06 et T27. Un clic sur le tracé ouvre l’explorateur de la relation et surligne le lien en C4 et en ArchiMate dans Chrome.
-- T11 et T12. Les tests exercent le paquet VS Code avec un hôte simulé, la CLI extraite de chacune des quatre archives et les relances de publication vers un dépôt Git local.
-- T24. L’audit compte 16 alertes (15 modérées, 1 élevée) dans l’arbre de développement du SDK OpenCode. `npm audit fix` et l’essai du SDK 2.6.7 dans une copie isolée ne réduisent pas le total. La mise à niveau signalée pour `tar` sort des plages majeures attendues par ses dépendants. Les alertes restent suivies avec la mise à jour du SDK.
-- T28. Le diagnostic d’écart entre blocs a été vérifié dans Chrome avec un pont JCEF simulé, y compris le rétablissement de l’aperçu. Le déplacement des lectures hors du fil de l’interface et les essais natifs T29 restent à faire.
+- `npm ci`, `npm run verify` (73 tests) and `npm run package` succeed in clean copies under Node.js 22.22.0 and 26.14.0.
+- T05 and T13. The complete procedure assembles seven packages with the `0.2.0` version at its first verification. The MIT license and the records are present in each. The structure of the IntelliJ ZIP is validated with Java 21 and Gradle 9.8.2. The effective publication of the `0.2.1` has been verified on GitHub.
+- T06 and T27. A click on the path opens the relationship explorer and highlights the link in C4 and ArchiMate in Chrome.
+- T11 and T12. The tests execute the VS Code packet with a simulated host, the CLI extracted from each of the four archives, and the reruns to a local Git repository.
+- T24. The audit has 16 alerts (15 moderate, 1 high) in the OpenCode SDK development tree. `npm audit fix` and the test of SDK 2.6.7 in a single copy do not reduce the total. The upgrade reported for `tar` is out of the major ranges expected by its dependents. The alerts remain tracked with the SDK update.
+- T28. Block gap diagnostics have been verified in Chrome with a simulated JCEF bridge, including preview recovery. Moving readings out of the interface wire and native T29 testing remains to be done.
 
-## Décisions validées
+## Validated decisions
 
-| Décision | Question | Choix validé |
+| Decision | Question | Validated choice |
 | --- | --- | --- |
-| **D1** | Sous quelle licence publier le code propre au projet ? | Publier le code propre à `architecture-as-code` sous licence MIT et conserver les licences et notices tierces. |
-| **D2** | Que publie chaque release sous la version commune ? | Dès la 0.2.1, joindre les extensions VS Code, OpenCode Desktop et IntelliJ ainsi que les quatre archives de la skill pour Codex, Claude Code, IBM Bob et OpenCode. Mettre à jour la branche `skill-distribution`. L’extension IntelliJ est prête à être publiée dès la 0.2.1. |
-| **D3** | Que doit conserver l’export Open Exchange ? | Conserver le comportement actuel et documenter toutes les pertes constatées. Les capacités d’Archi et celles du format Open Exchange diffèrent. |
-| **D4** | Faut-il unifier les sélecteurs C4 et ArchiMate ? | Conserver les comportements actuels et documenter les écarts dans un tableau comparatif. |
-| **D5** | La phase de reprise du prototype est-elle terminée ? | Clore la reprise et remplacer la consigne de reconstruction par des règles de maintenance dans `AGENTS.md`. |
+| **D1** | Under which license publish the code specific to the project? | Publish code specific to `architecture-as-code` under MIT license and retain third party licenses and notices. |
+| **D2** | What does each release publish under the common version? | As of 0.2.1, join the VS Code, OpenCode Desktop and IntelliJ extensions as well as the four skill archives for Codex, Claude Code, IBM Bob and OpenCode. Update the `skill-distribution` branch. The IntelliJ extension is ready to be published as of 0.2.1. |
+| **D3** | What should the Open Exchange export keep? | Maintain current behavior and document all observed losses. The capabilities of Archi and those of the Open Exchange format differ. |
+| **D4** | Should the C4 and ArchiMate selectors be unified? | Keep current behaviors and document gaps in a comparative table. |
+| **D5** | Has the prototype recovery phase been completed? | Close the recovery and replace the rebuild instruction with maintenance rules in `AGENTS.md`. |
 
-## P0 — Avant le prochain tag
+## P0 — Before the next tag
 
 ### T01
 
-**Commiter la centralisation de la version** — fait le 22 décembre 2026 (`7e2e97a`)
+**Commit version centralization** — done on December 22, 2026 (`7e2e97a`)
 
-- **Résultat.** `package.json` est la seule source de version. La version au moment de la centralisation est `0.2.0` pour les extensions et la skill.
-- **Contrôle complémentaire.** `gradle -p extensions/intellij buildPlugin verifyPluginStructure` réussit et produit `architecture-intellij-0.2.0.zip`.
+- **Result.** `package.json` is the only version source. The version at the time of centralization is `0.2.0` for extensions and skill.
+- **Additional control.**`gradle -p extensions/intellij buildPlugin verifyPluginStructure` succeeds and produces `architecture-intellij-0.2.0.zip`.
 
 ### T02
 
-**Vérifier chaque push et pull request** — fait (`df7d50d`)
+**Check each push and pull request** — done (`df7d50d`)
 
-- Le workflow exécute `npm ci`, `npm run verify` et `npm run package` en lecture seule sur chaque push vers `main` et sur chaque pull request. [Workflow CI](../.github/workflows/ci.yml)
-- Les trois commandes ont réussi sur un push vers `main`. [Exécution sur main](https://github.com/lauvigne/architecture-as-code/actions/runs/51066593460)
-- Un test volontairement cassé a fait échouer `npm run verify` sur la PR de test, qui a ensuite été fermée sans fusion. [Exécution sur la PR](https://github.com/lauvigne/architecture-as-code/actions/runs/51067243282) · [PR de test](https://github.com/lauvigne/architecture-as-code/pull/1)
+- The workflow runs `npm ci`, `npm run verify`, and `npm run package` with read-only permissions on every push to `main` and every pull request. [CI workflow](../.github/workflows/ci.yml)
+- All three commands were successful on a push to `main`. [Execution on hand](https://github.com/lauvigne/architecture-as-code/actions/runs/51066593460)
+- A deliberately broken test failed `npm run verify` on the test PR, which was then closed without fusion. [Execution on PR](https://github.com/lauvigne/architecture-as-code/actions/runs/51067243282) · [PR Test](https://github.com/lauvigne/architecture-as-code/pull/1)
 
 ### T03
 
-**Valider les modèles d’un document sans vue** — fait (`412e88d`)
+**Validate models of a document without a view** — done (`412e88d`)
 
-- `validate` contrôle les modèles déclarés dans l’en-tête et les blocs `*-model`, y compris dans un document sans vue. Le lecteur continue de les charger à la demande.
-- Deux tests vérifient le diagnostic et le code de sortie `1` pour un type ArchiMate inconnu et un fichier de modèle C4 absent. [CI réussie sur main](https://github.com/lauvigne/architecture-as-code/actions/runs/51070296510)
+- `validate` controls the models declared in the `*-model` header and blocks, including in a document without a view. The reader continues to load them on demand.
+- Two tests check the diagnostic and exit code `1` for an unknown ArchiMate type and a missing C4 model file. [Passing CI run on main](https://github.com/lauvigne/architecture-as-code/actions/runs/51070296510)
 
 ### T04
 
-**Reconnaître un modèle C4 avec `$include`** — fait (`972a89a`)
+**Recognize a C4 model with `$include`** — made (`972a89a`)
 
-- `validate` et `render` détectent la notation après résolution de l’inclusion. Les inclusions natives `.archimate` et `.xml` ont aussi été vérifiées.
-- Le test de régression couvre la validation et le rendu SVG d’un modèle C4 inclus. Le scénario ArchiMate `vues.json` du guide passe également. [CI réussie sur main](https://github.com/lauvigne/architecture-as-code/actions/runs/51072310472)
+- `validate` and `render` detect the notation after resolution of the inclusion. The native inclusions `.archimate` and `.xml` have also been verified.
+- The regression test covers the validation and SVG rendering of an included C4 model. The ArchiMate `vues.json` scenario in the guide also passes. [Successful CI on Hand](https://github.com/lauvigne/architecture-as-code/actions/runs/51072310472)
 
-## P1 — Comportements et filets de sécurité
+## P1 — Behaviours and safety nets
 
 ### T06
 
-**Sélectionner les relations C4 dans le lecteur web**
+**Select C4 relationships in web reader**
 
-- **Constat.** `web.js` repère une relation par `data-edge`. Le SVG C4 n’émet que `data-from`, `data-to` et `data-relations`. Un clic sur une relation C4 ne la sélectionne donc pas sur le web, dans VS Code et dans IntelliJ, alors que `session.hit()`, utilisé par OpenCode, la trouve.
-- **Action.** Adapter `web.js` pour utiliser `data-relations`. Cette option laisse intacts les douze SVG de référence, contrairement à l’ajout de `data-edge` dans le moteur.
-- **Fait quand.** Un clic sur une relation C4 ouvre son explorateur, avec un test DOM.
+- **View.** `web.js` identifies a relationship by `data-edge`. The SVG C4 only emits `data-from`, `data-to` and `data-relations`. A click on a C4 relationship does not select it on the web, in VS Code and in IntelliJ, while `session.hit()`, used by OpenCode, finds it.
+- **Action.** `web.js` adapter to use `data-relations`. This option leaves the twelve reference SVGs intact, unlike adding `data-edge` to the engine.
+- **Done when.** A click on a C4 relationship opens its explorer, with a DOM test.
 
 ### T07
 
-**Isoler les vues C4 invalides dans l’explorateur**
+**Isolate invalid C4 views in Explorer**
 
-- **Constat.** Si une seule vue déclarée du modèle C4 est invalide, sélectionner n’importe quel concept échoue avec « Sélecteur inconnu ». Côté ArchiMate, `viewsFor` ignore déjà les vues invalides.
-- **Action.** Appliquer la même tolérance dans `session.js`.
-- **Fait quand.** Un test sélectionne un concept dans un modèle contenant une vue invalide.
+- **Finding.** A single invalid declared C4 view causes any concept selection to fail with “Unknown selector”. ArchiMate’s `viewsFor` already skips invalid views.
+- **Action.** Apply the same tolerance in `session.js`.
+- **Does when.** A test selects a concept in a model that contains an invalid view.
 
 ### T08
 
-**Contrôler les vues C4 déclarées depuis un Markdown**
+**Control declared C4 views from a Markdown**
 
-- **Constat.** Pour un Markdown, la CLI contrôle le modèle ArchiMate complet, mais seulement les vues C4 affichées. Une vue cassée dans `views` passe sans diagnostic, alors qu’elle est détectée si l’on valide le JSON directement.
-- **Action.** Partager la même fonction de contrôle C4 entre les deux chemins.
-- **Fait quand.** Le même modèle donne le même verdict par les deux entrées.
+- **View.** For a Markdown, the CLI controls the full ArchiMate model, but only the C4 views displayed. A broken view in `views` passes undiagnosed, while it is detected if one validates the JSON directly.
+- **Action.** Share the same C4 control function between the two paths.
+- **Done when.** The same model gives the same verdict through the two entries.
 
 ### T09
 
-**Corriger la collision des identifiants automatiques**
+**Correct collision of automatic identifiers**
 
-- **Constat.** Une vue nommée `view-2` suivie d’une vue sans `id` provoque « Vue dupliquée : view-2 ».
-- **Action.** Chercher le prochain identifiant libre, en réservant d’abord les identifiants explicites.
-- **Fait quand.** Le cas compile, et un vrai doublon explicite reste refusé.
+- **View.** A view named `view-2` followed by a view without `id` causes “Duplicate view: view-2”.
+- **Action.** Look for the next free ID, first reserving the explicit IDs.
+- **Does when.** The case compiles, and a real explicit duplicate remains denied.
 
 ### T10
 
-**Aligner le schéma JSON sur le format documenté**
+**Align the JSON schema with the documented format**
 
-- **Constat.** Le schéma exige `elements`, ce qui rejette l’exemple `vues.json` du guide Markdown. Il ne décrit ni `$include` ni `labels`, pourtant documentés.
-- **Action.** Dans `src/build/schema.js`, exiger `elements` **ou** `$include`, ajouter les deux champs, puis lancer `npm run schema`.
-- **Fait quand.** Un test valide contre le schéma les exemples JSON ArchiMate du dépôt et du guide.
+- **Find.** The schema requires `elements`, which rejects the `vues.json` example in the Markdown guide. It does not describe any documented `$include` or `labels`.
+- **Action.** In `src/build/schema.js`, require `elements`**or**`$include`, add both fields, and then launch `npm run schema`.
+- **Does when.** A valid test against the schema the JSON ArchiMate examples of the repository and guide.
 
 ### T11
 
-**Tester l’extension VS Code**
+**Test the VS Code extension**
 
-- **Constat.** `extension.js` porte le cache, la surveillance des fichiers et le contrôle d’accès au dossier de travail. Aucun test ne le charge, contrairement à OpenCode.
-- **Action.** Simuler l’API `vscode` et couvrir le rendu d’un bloc, l’erreur de compilation, le document non enregistré et le refus d’un chemin ou d’un lien symbolique hors du dossier.
-- **Fait quand.** Ces scénarios tournent dans `npm test`.
+- **View.** `extension.js` supports cache, file monitoring, and folder access control. No tests load it, unlike OpenCode.
+- **Action.** Simulate the `vscode` API and cover block rendering, compilation error, unsaved document, and denial of a path or symbolic link out of the folder.
+- **Done when.** These scenarios run in `npm test`.
 
 ### T12
 
-**Tester la distribution de la skill**
+**Test the skill distribution**
 
-- **Constat.** `package-skill.js` et `publish-skill.sh` ne sont couverts par aucun test. Le second pousse sur une branche distante.
-- **Action.** Contrôler le contenu et la version des quatre archives, exécuter la CLI depuis la skill assemblée, et rejouer la publication sur un dépôt Git temporaire : première publication, relance identique, version antérieure, contenu différent.
-- **Fait quand.** Les scénarios tournent en CI sans accès au dépôt distant.
+- **Check.** `package-skill.js` and `publish-skill.sh` are not covered by any test. The second grows on a remote branch.
+- **Action.** Control the content and version of the four archives, execute the CLI from the assembled skill, and replay the publication on a temporary Git repository: first publication, identical relaunch, previous version, different content.
+- **Does when.** Scenarios run in CI without access to the remote repository.
 
 ### T13
 
-**Préparer la release 0.2.1** — fait le 22 décembre 2026
+**Prepare release 0.2.1** — done on December 22, 2026
 
-- La [release v0.2.1](https://github.com/lauvigne/architecture-as-code/releases/tag/v0.2.1) contient les sept paquets attendus. Les trois extensions sont `architecture-preview-0.2.1.vsix` pour VS Code, `architecture-preview-opencode-0.2.1.zip` pour OpenCode Desktop et `architecture-intellij-0.2.1.zip` pour IntelliJ. Les quatre archives de la skill ciblent Codex, Claude Code, IBM Bob et OpenCode.
-- Le [workflow a réussi](https://github.com/lauvigne/architecture-as-code/actions/runs/51084016136). La branche [`skill-distribution`](https://github.com/lauvigne/architecture-as-code/tree/skill-distribution) a été mise à jour au commit `ca6311b`. Les quatre canaux distribuent la version `0.2.1`.
+- The [release v0.2.1](https://github.com/lauvigne/architecture-as-code/releases/tag/v0.2.1) contains the seven expected packages. The three extensions are `architecture-preview-0.2.1.vsix` for VS Code, `architecture-preview-opencode-0.2.1.zip` for OpenCode Desktop and `architecture-intellij-0.2.1.zip` for IntelliJ. The four archives of the skill target Codex, Claude Code, IBM Bob and OpenCode.
+- [workflow has been successful](https://github.com/lauvigne/architecture-as-code/actions/runs/51084016136). The [`skill-distribution`](https://github.com/lauvigne/architecture-as-code/tree/skill-distribution) branch has been updated to the `ca6311b` commit. All four channels distribute the `0.2.1` version.
 
-## P2 — Documentation et contrats
+## P2 — Documentation and contracts
 
 ### T05
 
-**Ajouter la licence du projet**
+**Add project license**
 
-- **Constat.** Aucun fichier `LICENSE` à la racine ni champ `license` dans `package.json`. Les notices des composants tiers sont présentes, mais les droits sur le code propre au projet ne sont pas précisés, alors que la skill est prévue pour être distribuée. Le VSIX est construit avec `--skip-license`.
-- **Action.** Avant l’ouverture du dépôt, ajouter la licence MIT dans `LICENSE`, renseigner les manifestes et joindre la licence aux paquets.
-- **Fait quand.** Chaque archive contient la licence du projet et les notices tierces.
+- **View.** No `LICENSE` file at the root or `license` field in `package.json`. Third-party component records are present, but project-specific code rights are not specified, while the skill is intended to be distributed. The VSIX is built with `--skip-license`.
+- **Action.** Before opening the repository, add the MIT license in `LICENSE`, fill in manifests, and attach the license to packages.
+- **Done when.** Each archive contains the project license and third-party records.
 
 ### T14
 
-**Documenter les pertes de l’export Open Exchange**
+**Document loss from the Open Exchange export**
 
-- **Constat.** La documentation du modèle, les points de vue, les étiquettes et l’arborescence des dossiers sont absents de l’export. L’export d’Archisurance illustre la perte des points de vue déclarés dans la source. Un élément sans nom est exporté sans balise `name`.
-- **Action.** Recenser et documenter les pertes de l’export actuel dans la spécification ArchiMate. Expliquer les écarts à prendre en compte lors d’un aller-retour entre Archi et Open Exchange. Conserver le comportement de l’exporteur.
-- **Fait quand.** La spécification indique ce que le XML conserve et répertorie toutes les pertes constatées avec l’export actuel.
+- **Find.** Model documentation, views, labels, and folder tree are missing from the export. The Archisurance export illustrates the loss of views declared in the source. An unnamed item is exported without a `name` tag.
+- **Action.** Identify and document the losses of the current export in the ArchiMate specification. Explain the deviations to be taken into account during a round trip between Archi and Open Exchange. Keep the behavior of the exporter.
+- **Does when.** The specification indicates what the XML keeps and lists all losses found with the current export.
 
 ### T15
 
-**Ajouter VS Code et la skill aux documents de référence**
+**Add VS Code and Skill to reference documents**
 
-- **Constat.** `guides/index.md`, `architecture.md` et `capacites-produit.md` ne mentionnent pas VS Code. La carte des capacités ne cite ni la skill, ni l’export Open Exchange dans `commandes`, et présente IntelliJ comme le troisième hôte.
-- **Action.** Compléter ces trois documents et la règle d’accès aux fichiers de chaque hôte.
-- **Fait quand.** Les quatre hôtes, la CLI et la skill apparaissent partout où la liste est donnée.
+- **View.** `guides/index.md`, `architecture.md`, and `capacites-produit.md` do not mention VS Code. The capability map does not cite either the skill or the Open Exchange export in `commandes`, and presents IntelliJ as the third host.
+- **Action.** Complete these three documents and the file access rule for each host.
+- **Does when.** The four hosts, the CLI and the skill appear wherever the list is given.
 
 ### T16
 
-**Produire de vrais diagnostics C4**
+**Produce real C4 diagnostics**
 
-- **Constat.** La validation C4 s’arrête à la première erreur et l’attribue au fichier. Un type inconnu ne produit aucun avertissement. ArchiMate renvoie la liste complète avec l’identifiant de chaque objet.
-- **Action.** Ajouter `C4.validate(modèle, spécification)` au même format que `ArchiMate.validate`, avec un avertissement pour les types absents de la spécification.
-- **Fait quand.** Un modèle avec trois défauts renvoie trois diagnostics identifiés.
+- **Check.** The C4 validation stops at the first error and assigns it to the file. An unknown type produces no warning. ArchiMate returns the complete list with the identifier of each object.
+- **Action.** Add `C4.validate(model, specification)` to the same format as `ArchiMate.validate`, with a warning for types missing from the specification.
+- **Done when.** A model with three defects returns three identified diagnoses.
 
 ### T17
 
-**Documenter les écarts entre sélecteurs C4 et ArchiMate**
+**Document gaps between C4 and ArchiMate selectors**
 
-- **Constat.** `*` désigne les racines en C4 et tous les éléments en ArchiMate. Le routage par défaut est `spline` en C4 et `ortho` en ArchiMate. Chaque spécification décrit son comportement sans signaler l’autre.
-- **Action.** Conserver la sémantique actuelle des sélecteurs. Ajouter un tableau comparatif dans `specifications/index.md`. Donner à `c4.md` le même en-tête que `archimate.md`.
-- **Fait quand.** Les différences de sélecteurs et de valeurs par défaut se lisent au même endroit.
+- **Find.** `*` refers to the roots in C4 and all elements in ArchiMate. The default routing is `spline` in C4 and `ortho` in ArchiMate. Each specification describes its behavior without reporting the other.
+- **Action.** Keep current selector semantics. Add a comparison table in `specifications/index.md`. Give `c4.md` the same header as `archimate.md`.
+- **Does when.** The differences in selectors and defaults are read in the same place.
 
 ### T18
 
-**Corriger l’état décrit dans le README IntelliJ**
+**Correct the state described in the README IntelliJ**
 
-- **Constat.** Le README indique que les erreurs sont visibles dans la console du navigateur embarqué. `intellij-adapter.js` affiche aussi un message sous le premier bloc.
-- **Action.** Décrire l’affichage actuel des erreurs et actualiser les mentions du statut expérimental ou de prototype dans le README de l’extension et le README racine.
-- **Fait quand.** Les README décrivent l’extension IntelliJ prête à être distribuée et indiquent où ses erreurs s’affichent.
+- **Find.** The README indicates that errors are visible in the embedded browser console. `intellij-adapter.js` also displays a message under the first block.
+- **Action.** Describe the current display of errors and update the experimental or prototype status mentions in the extension README and root README.
+- **Done when.** READMEs describe the ready-to-distribute IntelliJ extension and indicate where its errors are displayed.
 
 ### T19
 
-**Dater et actualiser la provenance**
+**Date and update source**
 
-- **Constat.** `provenance.md` annonce 53 tests, 23 vulnérabilités et un essai sous IntelliJ 2025.3. On compte aujourd’hui 58 tests et 16 vulnérabilités, et la cible est 2025.2. Ces chiffres sont historiques, mais rien ne les date.
-- **Action.** Dater la section et l’indiquer comme un constat figé. Déplacer les essais restants vers T29.
-- **Fait quand.** Aucun chiffre ne peut être pris pour l’état courant.
+- **Find.** `provenance.md` announces 53 tests, 23 vulnerabilities and one IntelliJ 2025.3 test. There are now 58 tests and 16 vulnerabilities, and the target is 2025.2. These figures are historical, but nothing dates them.
+- **Action.** Date the section and indicate it as a fixed observation. Move the remaining tests to T29.
+- **Done when.** No number can be taken for the current state.
 
 ### T20
 
-**Actualiser `AGENTS.md`**
+**Update `AGENTS.md`**
 
-- **Constat.** La première consigne demande encore de reconstruire progressivement le projet depuis le prototype. Les commandes de contrôle n’y figurent pas.
-- **Action.** Remplacer la consigne de reconstruction par les règles de maintenance. Indiquer quand lancer `npm run verify`, `npm run sync:c4`, `npm run schema` et `npm run examples`, et rappeler que la version est définie dans le `package.json` racine. Conserver le lien vers la provenance ainsi que les consignes sur les licences et notices.
-- **Fait quand.** Un agent peut contribuer sans consulter l’historique.
+- **Check.** The first instruction still requires to gradually rebuild the project from the prototype. The control commands are not included.
+- **Action.** Replace the rebuild instruction with the maintenance rules. Specify when to run `npm run verify`, `npm run sync:c4`, `npm run schema`, and `npm run examples`, and remember that the version is set in the root `package.json`. Keep the link to the source as well as the license and record instructions.
+- **Done when.** An agent can contribute without checking the history.
 
 ### T21
 
-**Adapter le guide Markdown embarqué dans la skill**
+**Adapt the Markdown guide embedded in the skill**
 
-- **Constat.** La section « Intégrer le lecteur web » demande de copier `target/dist/` et `viewer.css`. La skill ne contient ni l’un ni l’autre.
-- **Action.** Déplacer cette section dans un guide séparé, non embarqué.
-- **Fait quand.** Le guide embarqué ne cite que des fichiers présents dans la skill.
+- **Find.** The “Integrate web reader” section asks to copy `target/dist/` and `viewer.css`. The skill does not contain either.
+- **Action.** Move this section to a separate, non-onboard guide.
+- **Does when.** The on-board guide only cites files present in the skill.
 
 ### T22
 
-**Corriger la commande de construction des extensions**
+**Correct the command to build extensions**
 
-- **Constat.** Les README VS Code et OpenCode demandent `npm run package`, qui sert désormais à distribuer la skill. `npm run build` suffit à assembler les extensions.
-- **Action.** Remplacer la commande dans les deux guides.
-- **Fait quand.** Les deux procédures fonctionnent depuis un clone neuf avec `npm run build`.
+- **Find.** The README VS Code and OpenCode require `npm run package`, which is now used to distribute the skill. `npm run build` is enough to assemble the extensions.
+- **Action.** Replace the command in both guides.
+- **Done when.** Both procedures work from a new clone with `npm run build`.
 
-## P3 — Durcissement et confort
+## P3 — Hardening and comfort
 
 ### T23
 
-**Déclarer la version de Node prise en charge.** La CI utilise Node 26, le README aussi, et `package.json` ne déclare rien. `verify` passe sous Node 22.24. Ajouter `engines` et tester la version minimale en CI. **Fait quand** la version annoncée est celle qui est testée.
+**Declare Node version supported.** The CI uses Node 26, the README too, and `package.json` does not declare anything. `verify` goes under Node 22.24. Add `engines` and test the minimum version in CI. **Done when** the announced version is the one being tested.
 
 ### T24
 
-**Réduire les alertes npm.** `npm audit` signale 16 vulnérabilités (15 modérées, 1 élevée), toutes dans l’arbre de `@opencode/plugin`, qui sert aux tests. Aucune ne touche les bibliothèques embarquées dans les distributions. Appliquer les correctifs compatibles et consigner le reste. **Fait quand** chaque alerte restante est justifiée.
+**Reduce npm alerts.** `npm audit` reports 16 vulnerabilities (15 moderate, 1 high), all in the `@opencode/plugin` tree, which is used for testing. None affect libraries embedded in distributions. Apply compatible patches and log the rest. **Done when** each remaining alert is justified.
 
 ### T25
 
-**Faire échouer une injection de version manquée.** `build.js` remplace `@version@` par un `replace` qui ne signale rien si le motif change. La skill est contrôlée ensuite, le manifeste OpenCode ne l’est pas. **Fait quand** le build échoue si un `@version@` subsiste.
+**Fail a missed version injection.** `build.js` replaces `@version@` with a `replace` that does not signal if the pattern changes. The skill is then checked, the OpenCode manifest is not. **Does when** the build fails if a `@version@` remains.
 
 ### T26
 
-**Améliorer l’aide de la CLI.** Sans argument ou avec `--help`, la sortie commence par « error undefined Usage ». **Fait quand** `--help` affiche l’aide avec le code 0 et qu’une erreur d’usage n’affiche plus `undefined`.
+**Improve CLI help.** Without argument or with `--help`, the output begins with “error undefined Usage.” **Does when `--help` displays help with code 0 and a usage error no longer displays `undefined`.
 
 ### T27
 
-**Surligner la relation sélectionnée.** `session.markup()` n’entoure que les nœuds. Une relation sélectionnée ouvre l’explorateur sans repère sur le dessin. **Fait quand** son tracé est mis en évidence dans les deux notations.
+**Highlight the selected relationship.**`session.markup()` only surrounds the nodes. A selected relationship opens the unmarked explorer on the drawing. **Does when** its path is highlighted in both notations.
 
 ### T28
 
-**Fiabiliser l’adaptateur IntelliJ.** Si le nombre de blocs affichés diffère du nombre de vues compilées, `refresh` abandonne sans message. Les lectures de fichiers passent par `invokeLater`, donc par le fil de l’interface, toutes les deux secondes. **Fait quand** l’écart est signalé et que les lectures se font hors de ce fil.
+**Reliable to IntelliJ adapter. **If the number of blocks displayed differs from the number of views compiled, `refresh` drops without a message. File readings go through `invokeLater`, so through the interface thread, every two seconds. **Does when** the gap is reported and the readings are done outside of this thread.
 
 ### T29
 
-**Mener les essais dans les applications hôtes.** La provenance laisse ouverts les essais dans OpenCode Desktop et dans l’aperçu IntelliJ. **Fait quand** les résultats sont consignés avec la date et la version de l’application.
+**Lead testing in host applications.** Provenance leaves open testing in OpenCode Desktop and in the IntelliJ preview. **Done when** results are logged with the date and version of the application.
 
 ### T30
 
-**Épingler les actions GitHub.** Le workflow de release dispose de `contents: write` et référence `checkout@v4` et `setup-node@v4` par tag mobile. **Fait quand** les actions sont fixées par empreinte de commit.
+**Pin GitHub actions.** The release workflow has `contents: write` and `checkout@v4` and `setup-node@v4` reference per mobile tag. **Does when** actions are set per commit footprint.
 
 ### T31
 
-**Nettoyer les reliquats.** `.gitignore` exclut encore `docs/migration/`, dossier dont les références ont été retirées. Le groupe Gradle vaut `org.example.architecture`. **Fait quand** ces valeurs sont retirées ou choisies volontairement.
+**Clean up residuals.** `.gitignore` still excludes `docs/migration/`, file whose references have been removed. The Gradle group is `org.example.architecture`. **Does when** these values are removed or chosen voluntarily.
 
-## Lots proposés
+## Proposed Lots
 
-1. **Fiabiliser** — T02 à T04 terminées avant le prochain tag.
-2. **Mettre C4 à niveau** : T06 à T09, puis T16 et T27.
-3. **Sécuriser les livraisons** : T11 à T13, T25 et T30.
-4. **Aligner les contrats et la documentation** : T10, T14, T15, T17 à T22.
-5. **Préparer l’ouverture du dépôt** : T05.
-6. **Terminer** : tâches restantes.
+1. **Relax** — T02 to T04 completed before the next tag.
+2. **C4 upgrade**: T06 to T09, then T16 and T27.
+3. **Secure deliveries**: T11 to T13, T25 and T30.
+4. **Align contracts and documentation**: T10, T14, T15, T17 to T22.
+5. **Prepare the opening of the deposit**: T05.
+6. **Finish**: remaining tasks.
 
-## Points à challenger
+## Points to challenger
 
-- **T05 en P2** doit être terminée avant l’ouverture du dépôt.
-- **T11 et T12 en P1** pourraient passer en P0 si une nouvelle version des extensions est prévue rapidement.
-- **T16** peut être traitée avec T08 pour regrouper les travaux restants sur la validation C4.
+- **T05 in P2** must be completed before the deposit is opened.
+- **T11 and T12 in P1** could switch to P0 if a new version of the extensions is planned quickly.
+- **T16** can be processed with T08 to group the remaining work on C4 validation.
 
-## Vérifications restantes
+## Remaining verifications
 
-Les essais natifs dans OpenCode Desktop et IntelliJ restent suivis par T29.
+Native testing in OpenCode Desktop and IntelliJ remains followed by T29.

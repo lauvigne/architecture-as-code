@@ -88,20 +88,20 @@ function attributes(fragment, file, navigate, status) {
       link.href = external
       link.target = '_blank'
       link.rel = 'noopener noreferrer'
-      link.textContent = 'Ouvrir l’image'
+      link.textContent = 'Open image'
       image.replaceWith(document.createTextNode(label + ' '), link)
       continue
     }
     const showError = (reason) => image.replaceWith(document.createTextNode(label + ' · ' + reason))
     try {
-      if (!raw) throw Error('Image introuvable.')
+      if (!raw) throw Error('Image not found.')
       const url = endpoint('image', localFile(file, raw.split(/[?#]/)[0]))
       image.addEventListener('error', async () => {
         try {
           const response = await fetch(url)
-          showError(response.ok ? 'Image illisible.' : await response.text())
+          showError(response.ok ? 'Could not read the image.' : await response.text())
         } catch {
-          showError('Image introuvable.')
+          showError('Image not found.')
         }
       }, { once: true })
       image.src = url

@@ -1,5 +1,5 @@
-// Traduire uniquement les balises émises par text() dans c4-renderer.js.
-// Le lecteur natif ignore <text>, mais sait dessiner les courbes quadratiques.
+// Convert only the tags emitted by text() in c4-renderer.js.
+// The native viewer skips <text> and supports quadratic curves.
 const glyphs = require('./glyphs.js')
 /** @type {Record<string, string>} */
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }

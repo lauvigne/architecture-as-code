@@ -6,7 +6,7 @@ const bank = require('../examples/bigbank.json')
 function ids(include, hierarchy = 'flat', exclude = []) {
   return C.computeView(bank, { include: [include], hierarchy, exclude }).nodes.map((n) => n.id)
 }
-test('Sélecteurs et hiérarchie', () => {
+test('Selectors and hierarchy', () => {
   assert.deepEqual(ids('*'), ['customer', 'bank'])
   assert.deepEqual(ids('api.*'), ['login', 'reset', 'summary', 'security', 'facade', 'mail'])
   assert.equal(ids('banking.**').length, 11)
@@ -20,12 +20,12 @@ test('Sélecteurs et hiérarchie', () => {
   m.nodes.push({ id: 'extra', parent: 'api' })
   assert.equal(C.computeView(m, { include: ['api.*'], hierarchy: 'flat' }).nodes.length, 7)
 })
-test('Un parent de contexte ne résume pas ses enfants absents', () => {
+test('A contextual parent does not represent hidden children', () => {
   assert.deepEqual(C.computeView(bank, { include: ['db', 'email'] }).edges, [])
   const [e] = C.computeView(bank, { include: ['banking', 'email'] }).edges
   assert.deepEqual(e, { from: 'banking', to: 'email', label: 'SMTP', relations: ['mail-email'] })
 })
-test('Agrégation orientée, dépliage et surcharges locales', () => {
+test('Directed aggregation, expansion, and local overrides', () => {
   const m = {
     nodes: [{ id: 'a' }, { id: 'b' }],
     edges: [1, 2, 3].map((i) => ({ id: 'r' + i, from: 'a', to: 'b', label: String(i) })),

@@ -1,42 +1,42 @@
-# Carte des capacités
+# Capability Map
 
-*Proposition de découpage pour les spécifications. Les cas de référence servent à vérifier les comportements repris du prototype et les capacités à développer.*
+*Proposed scope for the specifications. Use the reference scenarios to verify inherited behavior and planned capabilities.*
 
-Dans la [vision produit](vision-produit.md), le modèle maintenu au plus près du code est la source de vérité pour les concepts et les relations. La première étape permet de reprendre ces modèles, de les faire évoluer et de les relire dans les spécifications. La deuxième étape exploite les modèles des projets à l’échelle du système d’information.
+In the [Product Vision](vision-produit.md), the model maintained alongside the code is the source of truth for concepts and relationships. The first phase brings existing models into the repository so teams can evolve and review them in specifications. The second phase combines project models across the information system.
 
-## Première étape — Maintenir les modèles près du code
+## Step one — Keep models close to code
 
-| Identifiant | Capacité et résultat attendu | Dépendances | Cas de référence |
+| ID | Capability and expected outcome | Dependencies | Reference case |
 | --- | --- | --- | --- |
-| `modeles` | Charger et valider un modèle déclaratif C4 ou ArchiMate versionné avec le code. Donner accès aux identifiants, aux types des concepts et des relations, et aux diagnostics. | — | Deux concepts Archisurance « Unix Server » portant le même libellé gardent des identifiants distincts. |
-| `import-archi` | Ouvrir un modèle natif Archi XML ou ZIP avec ses vues, leur géométrie et les ressources incorporées. | `modeles` | Les versions XML et ZIP du jeu de référence donnent accès au modèle et à ses vues. |
-| `reconciliation-referentiels` | Comparer des versions ou rapprocher une source reprise et un modèle de projet, en ArchiMate comme en C4. Suivre la provenance, établir les correspondances et soumettre les ajouts, modifications, retraits et conflits à la revue du projet. | `modeles`, `import-archi` pour les sources natives | Pour chaque notation, suivre un concept renommé, repérer les références touchées par un retrait et soumettre une correspondance ambiguë à arbitrage. |
-| `rendu-vues` | Produire le SVG d’une vue. Pour ArchiMate, restituer une disposition enregistrée, recomposer une vue existante ou calculer une vue issue d’une sélection de concepts. | `modeles` | Comparer les douze SVG de référence C4 et vérifier la fidélité des 17 vues Archisurance en mode restitution. |
-| `documents-markdown` | Résoudre les modèles et les déclarations de vues d’un document, qu’ils soient intégrés ou référencés. Préparer chaque bloc à sa position dans le texte. | `modeles`, `import-archi` pour les sources natives | Ouvrir un document mixte et résoudre une inclusion relative au fichier qui la déclare. |
-| `lecture-interactive` | Consulter les vues dans leur contexte, inspecter un concept et naviguer avec un historique propre à chaque bloc. | `documents-markdown`, `rendu-vues` | Sélectionner CIS, suivre son occurrence dans une autre vue et revenir en retrouvant l’état précédent. |
-| `commandes` | Valider un document ou un modèle et exporter une vue en SVG ou un modèle ArchiMate en Open Exchange depuis la ligne de commande. | `documents-markdown`, `rendu-vues` | Valider un document mixte, obtenir des diagnostics JSON et vérifier le code de sortie sur une erreur et sur un avertissement seul. |
+| `modeles` | Load and validate a C4 or ArchiMate declarative model versioned with the code. Provide access to identifiers, types of concepts and relationships, and diagnostics. | — | Two Archisurance “Unix Server” concepts with the same label keep separate identifiers. |
+| `import-archi` | Open a native Archi XML or ZIP model with its views, geometry, and embedded resources. | `modeles` | The XML and ZIP versions of the reference set give access to the model and its views. |
+| `reconciliation-referentiels` | Compare versions or reconcile an imported source with a project model in ArchiMate or C4. Track provenance, match items, and submit additions, changes, removals, and conflicts for project review. | `modeles`, `import-archi` for native sources | In each notation, track a renamed concept, find references affected by a removal, and submit an ambiguous match for review. |
+| `rendu-vues` | Render a view as SVG. For ArchiMate, use a saved layout, recompute an existing view's layout, or compute a new view from selected concepts. | `modeles` | Compare the twelve C4 reference SVGs and check the fidelity of the 17 Archisurance views with their saved layouts. |
+| `documents-markdown` | Resolve model and view declarations in a document, whether embedded or referenced. Prepare each block for its position in the text. | `modeles`, `import-archi` for native sources | Open a mixed document and resolve an inclusion relative to the file that declares it. |
+| `lecture-interactive` | Read diagrams in context, inspect a concept, and navigate with a block-specific history. | `documents-markdown`, `rendu-vues` | Select CIS, follow its occurrence in another view, and return to the original view with its state restored. |
+| `commandes` | Validate a document or model and export a view to SVG or an ArchiMate model to Open Exchange from the command line. | `documents-markdown`, `rendu-vues` | Validate a mixed document, inspect JSON diagnostics and check the exit code for an error and for a warning alone. |
 
-Le premier parcours à démontrer consiste à reprendre un modèle existant, à réconcilier une évolution avec le modèle versionné dans le dépôt et à examiner ses effets dans les vues de la spécification.
+The first scenario starts with an existing model, reconciles a change with the version in the repository, and shows its effects in the specification views.
 
-## Deuxième étape — Exploiter les modèles à l’échelle du SI
+## Step two — Use models across the information system
 
-| Identifiant | Capacité et résultat attendu | Dépendances | Cas de référence |
+| ID | Capability and expected outcome | Dependencies | Reference case |
 | --- | --- | --- | --- |
-| `agregation-si` | Constituer une représentation du SI à partir des modèles ArchiMate des dépôts accessibles. Relier les concepts communs selon les correspondances arbitrées et conserver leur provenance jusqu’au projet source. | `modeles`, `reconciliation-referentiels` | À partir de deux dépôts, retrouver les applications de chaque projet qui dépendent d’un même service et retrouver les déclarations à leur source. |
-| `bibliotheques-points-de-vue` | Réutiliser des définitions de points de vue pour produire des vues adaptées à différents besoins, sur les modèles de projet ou sur le modèle agrégé. | `modeles`, `rendu-vues`, `agregation-si` pour les vues à l’échelle du SI | Appliquer une même définition de point de vue à deux modèles de projet puis au modèle agrégé et vérifier les concepts et relations retenus. |
+| `agregation-si` | Build a representation of the information system from the ArchiMate models of accessible repositories. Link common concepts using reviewed matches and preserve links to their source projects. | `modeles`, `reconciliation-referentiels` | From two repositories, find the applications of each project that depend on the same service and find the declarations at their source. |
+| `bibliotheques-points-de-vue` | Reuse viewpoint definitions to produce views tailored to different needs, on project models or on the aggregate model. | `modeles`, `rendu-vues`, `agregation-si` for information system views | Apply the same viewpoint definition to two project models and then to the aggregate model and verify the concepts and relationships selected. |
 
-## Ordre proposé pour les spécifications
+## Proposed order for specifications
 
-Commencer par `modeles` et le contrat d’accès aux concepts, aux relations et aux diagnostics. Détailler ensuite `import-archi` et `reconciliation-referentiels` pour couvrir la reprise et la revue des évolutions. Les contrats de `rendu-vues` et de `documents-markdown` servent ensuite à présenter le modèle dans les spécifications et alimentent `lecture-interactive` et `commandes`.
+Start with `modeles` and the contract for accessing concepts, relationships, and diagnostics. Then detail `import-archi` and `reconciliation-referentiels` to cover model import and review of changes. The `rendu-vues` and `documents-markdown` contracts are then used to present the model in the specifications and feed `lecture-interactive` and `commandes`.
 
-Pour la deuxième étape, `agregation-si` s’appuie sur les règles de réconciliation établies au niveau des projets. Les `bibliotheques-points-de-vue` peuvent être spécifiées sur un modèle de projet et étendues au modèle agrégé lorsque celui-ci est disponible.
+For the second step, `agregation-si` relies on the reconciliation rules established at the project level. Specify `bibliotheques-points-de-vue` against a project model and extend it to the aggregate model when available.
 
-Le placement et le routage communs servent `rendu-vues`. Les lecteurs web, OpenCode Desktop, VS Code et IntelliJ proposent la lecture interactive. La CLI fournit la validation et les exports. La skill ArchiMate distribue la CLI et les guides aux agents.
+Shared layout and routing support `rendu-vues`. Web readers, OpenCode Desktop, VS Code, and IntelliJ provide interactive viewers. The CLI provides validation and exports. The ArchiMate skill distributes the CLI and guides to agents.
 
-## Questions de périmètre
+## Open scope questions
 
-- Quels identifiants et informations de provenance peut-on conserver selon les sources, et qui arbitre les correspondances ambiguës dans un projet puis entre projets ?
+- Which identifiers and source information can be kept according to the sources, and who will resolve ambiguous matches in a project and between projects?
 
-## Références de reprise
+## Prototype references
 
-Le [guide Markdown](guides/markdown.md) décrit le contrat de lecture. Les scénarios repris du prototype figurent dans les [tests du moteur](../src/test/architecture.test.js) et les [tests OpenCode](../src/test/opencode.test.js). Les spécifications détaillées reprendront les critères vérifiables de ces scénarios.
+The [Markdown Guide](guides/markdown.md) describes how the viewer loads documents. The scenarios taken from the prototype are included in the [engine tests](../src/test/architecture.test.js) and [OpenCode](../src/test/opencode.test.js). The detailed specifications will use these scenarios as acceptance criteria.

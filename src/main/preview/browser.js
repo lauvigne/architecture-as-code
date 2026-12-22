@@ -104,7 +104,7 @@ function locateSection() {
   else document.getElementById(section)?.scrollIntoView()
 }
 
-function waiting(message = 'Choisissez un document Markdown.') {
+function waiting(message = 'Choose a Markdown document.') {
   navigation++
   awaitingNavigation = false
   stopRendering()
@@ -174,7 +174,7 @@ function render(input, file, refresh, startedAt) {
       host.append(...old.host.childNodes)
       record.session = old.session
       record.part = old.part
-    } else host.append(placeholder('Génération du diagramme…'))
+    } else host.append(placeholder('Generating diagram…'))
     records.set(part.line, record)
     diagrams.set(key, record)
   }
@@ -190,7 +190,7 @@ function render(input, file, refresh, startedAt) {
     stopRendering()
   }
   computing.onerror = () => {
-    if (worker === computing) fail('Impossible de générer les diagrammes.')
+    if (worker === computing) fail('Could not generate diagrams.')
   }
   computing.onmessage = ({ data }) => {
     if (worker !== computing) return
@@ -281,7 +281,7 @@ async function loadTree(update = false) {
       await select(next, section, { refresh: true })
       return
     }
-    waiting('Le document ouvert a été supprimé ou n’est plus visible. Choisissez un autre document.')
+    waiting('The open document was deleted or is no longer visible. Choose another document.')
     history.replaceState(null, '', '/')
   } catch (error) {
     if (request === treeRequest) status(error.message)
@@ -294,7 +294,7 @@ function address() {
   try {
     anchor = decodeURIComponent(anchor)
   } catch {
-    // Une ancre mal encodée reste une chaîne littérale.
+    // Use malformed anchors as literal strings.
   }
   return { file, anchor }
 }

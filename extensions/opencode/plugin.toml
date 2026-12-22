@@ -1,7 +1,7 @@
 id = "architecture-preview"
-name = "Architecture · C4 et ArchiMate"
+name = "Architecture · C4 and ArchiMate"
 version = "@version@"
 contract = "1.22"
 entry = "init.js"
-description = "Explore les modèles C4 et ArchiMate directement dans les documents Markdown."
+description = "Explore C4 and ArchiMate models directly in Markdown documents."
 capabilities = []

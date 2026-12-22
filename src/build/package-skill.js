@@ -9,14 +9,14 @@ const descriptor = fs.readFileSync(path.join(skill, 'SKILL.md'), 'utf8')
 const frontmatter = descriptor.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1]
 const skillVersion = frontmatter?.match(/^metadata:\r?\n(?:[ \t][^\r\n]*\r?\n)*?  version: "((?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2})"$/m)?.[1]
 const description = frontmatter?.match(/^description: (.+)$/m)?.[1]
-if (!skillVersion || !description) throw Error('Le SKILL.md généré doit déclarer une description et metadata.version au format "X.Y.Z".')
+if (!skillVersion || !description) throw Error('The generated SKILL.md must declare a description and metadata.version in "X.Y.Z" format.')
 if (skillVersion !== version)
-  throw Error('La version du SKILL.md généré diffère du package.json racine. Relancer npm run build.')
+  throw Error('The generated SKILL.md version differs from the root package.json. Run npm run build again.')
 
 const tag = `v${version}`
 const requestedTag = process.argv[2]
 if (requestedTag && requestedTag !== tag) {
-  throw Error(`Le tag ${requestedTag} ne correspond pas à la version ${version} du package.json racine (attendu : ${tag}).`)
+  throw Error(`Tag ${requestedTag} does not match version ${version} in the root package.json (expected: ${tag}).`)
 }
 
 const release = path.join('target', 'releases', tag)

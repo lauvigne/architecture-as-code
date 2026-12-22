@@ -1,9 +1,9 @@
 # Guides
 
-- [Markdown](markdown.md) — inclure des modèles et définir des vues.
-- [Lecteur web](lecteur-web.md) — intégrer les diagrammes interactifs dans une page HTML.
-- [OpenCode](../../extensions/opencode/README.md) — installer et contrôler le lecteur.
-- [IntelliJ](../../extensions/intellij/README.md) — construire et installer le plugin Markdown.
-- [VS Code](../../extensions/vscode/README.md) — construire et installer l’extension Markdown.
-- [CLI](../../README.md#contrôler-et-exporter) — valider et exporter des modèles et des vues.
-- [Skill ArchiMate](../../README.md#utiliser-la-skill-archimate) — utiliser les guides et la CLI depuis un agent.
+- [Markdown](markdown.md) — include models and define views.
+- [Web Viewer](lecteur-web.md) — integrate interactive diagrams into an HTML page.
+- [OpenCode](../../extensions/opencode/README.md) — Install and control the drive.
+- [IntelliJ](../../extensions/intellij/README.md) — build and install the Markdown plugin.
+- [VS Code](../../extensions/vscode/README.md) — build and install the Markdown extension.
+- [CLI](../../README.md#validate-and-export) — Validate and export models and views.
+- [Skill ArchiMate](../../README.md#use-the-archimate-skill) — use guides and CLI from an agent.

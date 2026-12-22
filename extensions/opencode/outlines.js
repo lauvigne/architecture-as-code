@@ -1,5 +1,5 @@
-// Traduire uniquement les balises émises par les deux moteurs SVG.
-// Le lecteur natif ignore <text>, mais sait dessiner les courbes quadratiques.
+// Convert only the tags emitted by the SVG renderers.
+// The native viewer skips <text> and supports quadratic curves.
 const glyphs = require('./glyphs.js')
 /** @type {Record<string, string>} */
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }

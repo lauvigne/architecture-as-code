@@ -18,7 +18,7 @@ function workspace(t) {
   return cwd
 }
 
-test('Distribution · assemble quatre archives utilisables de la version commune', (t) => {
+test('Distribution builds four usable archives at the common version', (t) => {
   const cwd = workspace(t)
   const skill = join('target', 'skills', name)
   fs.cpSync(skill, join(cwd, skill), { recursive: true })
@@ -62,7 +62,7 @@ test('Distribution · assemble quatre archives utilisables de la version commune
     assert.equal(JSON.parse(fs.readFileSync(join(cwd, channel, manifest, 'plugin.json'))).version, version)
 })
 
-test('Distribution · publie vers un dépôt local et protège la version active', (t) => {
+test('Distribution publishes to a local repository and protects the active version', (t) => {
   const cwd = workspace(t)
   const local = join(cwd, 'projet')
   const origin = join(cwd, 'origin.git')
@@ -102,6 +102,6 @@ test('Distribution · publie vers un dépôt local et protège la version active
   prepare('1.1.0', 'contenu modifié')
   result = publish('1.1.0')
   assert.equal(result.status, 1, result.stderr)
-  assert.match(result.stderr, /contenu différent/)
+  assert.match(result.stderr, /different content/)
   assert.equal(head(), first)
 })

@@ -1,99 +1,99 @@
-# Plan de réalisation de `architecture-as-code preview`
+# Implementation plan for `architecture-as-code preview`
 
-La [spécification de l’aperçu Markdown](../specifications/preview.md) définit les comportements à livrer. Ce plan part d’un aperçu accessible depuis la commande installée, puis ajoute la navigation, le rendu interactif et la surveillance des fichiers. Les identifiants de critères indiquent ce que chaque étape doit vérifier.
+The [Markdown Preview Specification](../specifications/preview.md) defines the behaviors to be delivered. This plan starts from a preview launched by the installed command, and then adds navigation, interactive rendering and file monitoring. The criteria identifiers indicate what each step should check.
 
-## Points d’appui dans le dépôt
+## Existing components
 
-- Le [CLI actuel](../../src/main/cli/architecture-cli.js) expose `render`, `validate` et `export-open-exchange`. Ajouter `preview` avant la validation des arguments propres aux commandes qui prennent un fichier.
-- Le [lecteur Web](../../src/main/viewer/web.js) fournit `compile` et `attach`. Le montage actuel attend la compilation avant de remplacer le contenu. L’aperçu utilisera les points d’intégration du lecteur pour insérer les diagrammes dans le Markdown déjà affiché et pilotera le rafraîchissement depuis le CLI.
-- Le [build](../../src/build/build.js) produit déjà le lecteur, sa feuille de style, les moteurs C4 et ArchiMate, l’importateur natif et les notices dans `target/dist`. Partir de ces ressources pour constituer le paquet CLI.
+- [Current CLI](../../src/main/cli/architecture-cli.js) exposes `render`, `validate`, and `export-open-exchange`. Add `preview` before validating arguments specific to commands that take a file.
+- The [Web Viewer](../../src/main/viewer/web.js) provides `compile` and `attach`. The existing viewer waits for compilation before replacing the content. The preview will use the viewer integration points to insert the diagrams into the already displayed Markdown and drive the refresh from the CLI.
+- The [Build](../../src/build/build.js) already produces the reader, its stylesheet, the C4 and ArchiMate renderers, the native importer, and the notices in `target/dist`.
 
-## Étapes et vérifications
+## Steps and verifications
 
-### 1. Établir le parcours de lancement — `CLI-01`, `CLI-02`, `CLI-03`
+### 1. Establish the launch path — `CLI-01`, `CLI-02`, `CLI-03`
 
-- [ ] Relever le résultat de `npm run verify` avant les changements. Ajouter le point d’entrée installable `architecture-as-code` et la sous-commande `preview`. Démarrer un serveur en boucle locale depuis le dossier courant, publier l’URL sur un port disponible et demander l’ouverture du navigateur.
-- [ ] Installer un premier paquet local, puis lancer la commande depuis un dossier sans dépôt Git. Vérifier l’adresse d’écoute, l’URL affichée, l’ouverture automatique et l’accès manuel si l’ouverture échoue. Fermer l’onglet, rouvrir l’URL, puis vérifier que `Ctrl+C` libère le port. Essayer ce parcours tôt sur les trois systèmes cibles.
+- [ ] Record the `npm run verify` result before changes. Add the `architecture-as-code` installable entry point and the `preview` subcommand. Start a loopback server from the current folder, print the URL with an available port, and request that the browser be opened.
+- [ ] Install a first local package, then run the command from a folder outside a Git repository. Check the listening address, displayed URL, auto-open, and manual access if the opening fails. Close the tab, reopen the URL, and then verify that `Ctrl+C` releases the port. Try this workflow early on all three target systems.
 
-### 2. Afficher l’arborescence et le document d’accueil — `NAV-01`, `NAV-02`, `NAV-03`
+### 2. Display tree and home document — `NAV-01`, `NAV-02`, `NAV-03`
 
-- [ ] Indexer les Markdown depuis la racine en appliquant les `.gitignore` au démarrage, sans appeler `git`. Afficher et trier l’arborescence, gérer la sélection et la priorité de l’accueil.
-- [ ] Utiliser un dossier de test avec des `.gitignore` imbriqués, un dossier `.git`, un brouillon non suivi, des fichiers `.MD` et `.markdown` et des sous-dossiers. Vérifier le tri et les trois états de démarrage (`README.md`, `index.md`, aucune sélection). Modifier un `.gitignore`, relancer, puis contrôler le nouvel index.
+- [ ] Index Markdown files from the root by applying `.gitignore`s on startup, without calling `git`. View and sort the tree, manage selection and initial document priority.
+- [ ] Use a test folder with nested `.gitignore`s, a `.git` folder, an untracked draft, `.MD` and `.markdown` files, and subfolders. Check the sorting and the three startup states (`README.md`, `index.md`, no selection). Edit a `.gitignore`, restart, and then check the updated index.
 
-### 3. Rendre un Markdown et résoudre ses ressources — `LIEN-01`, `LIEN-03`, `LIEN-04`, `REN-01`
+### 3. Render Markdown and resolve its resources — `LIEN-01`, `LIEN-03`, `LIEN-04`, `REN-01`
 
-- [ ] Intégrer un moteur Markdown utilisable hors ligne. Appliquer les règles du HTML autorisé. Résoudre les chemins relatifs depuis le document et vérifier leur confinement dans la racine après résolution des liens symboliques. Appliquer les règles de visibilité aux cibles Markdown, autoriser les images locales ignorées et afficher les images distantes sous forme de texte alternatif et de lien.
-- [ ] Ouvrir un document contenant du HTML de mise en forme, un script, une iframe, des images locales et distantes et des liens relatifs valides, manquants ou ignorés. Vérifier le rendu, l’absence de requête automatique vers l’image distante et les messages affichés. Utiliser une image et un lien symbolique pointant vers un fichier de test hors racine pour vérifier le refus. Vérifier que les liens web s’ouvrent dans un autre onglet et que l’aperçu laisse les fichiers du projet intacts.
+- [ ] Integrate a Markdown engine that can be used offline. Apply the rules of the allowed HTML. Resolve relative paths from the document and verify their containment in the root after resolving symbolic links. Apply the visibility rules to Markdown targets, allow ignored local images, and display remote images as alternative text and link.
+- [ ] Open a document that contains formatting HTML, a script, an iframe, local and remote images, and valid, missing, or ignored relative links. Check for rendering, no automatic request for the remote image, and displayed messages. Use an image and a symbolic link pointing to an out-of-root test file to check for rejection. Verify that web links open in another tab and that the preview leaves the files intact.
 
-### 4. Relier la navigation à l’URL — `NAV-02`, `LIEN-01`, `LIEN-02`, `LIEN-03`
+### 4. Link navigation to URL — `NAV-02`, `LIEN-01`, `LIEN-02`, `LIEN-03`
 
-- [ ] Relier la sélection, les liens vers un autre document et les ancres à l’adresse du navigateur. Déplier les parents à chaque sélection restaurée et conserver le document courant si la cible est invalide.
-- [ ] Suivre un lien vers un document imbriqué, puis un lien vers une section de ce document et une ancre interne. Vérifier l’adresse, la sélection, le défilement, le rechargement et **Précédent** et **Suivant**. Vérifier qu’un lien relatif vers un PDF ne quitte pas l’aperçu.
+- [ ] Link the selection, links to another document, and anchors to the browser address. Expand the parent folders to each restored selection and keep the current document if the target is invalid.
+- [ ] Follow a link to a nested document, then a link to a section of that document and an internal anchor. Check for address, selection, scrolling, reloading and **Back** and **Forward**. Check that a relative link to a PDF does not leave the preview.
 
-#### Point de contrôle — parcours Markdown
+#### Checkpoint — Markdown navigation
 
-- [ ] Exécuter `npm run verify`. Dans le navigateur, lancer l’aperçu, ouvrir un document imbriqué depuis l’arborescence, suivre un lien de section et revenir en arrière.
+- [ ] Run `npm run verify`. In the browser, launch the preview, open a nested document from the tree, follow a section link and go back.
 
-### 5. Intégrer le lecteur Architecture as Code — `REN-02`, `REN-04`, `REN-06`, `REN-07`
+### 5. Integrate the Architecture as Code viewer — `REN-02`, `REN-04`, `REN-06`, `REN-07`
 
-- [ ] Identifier dans les adaptateurs existants les réglages partagés et les valeurs par défaut, puis appliquer la configuration du projet et réutiliser le lecteur pour les blocs C4 et ArchiMate. Afficher la prose et les indicateurs avant la fin des calculs. Insérer le diagramme ou son erreur au niveau du bloc correspondant. Garder les SVG en mémoire et créer le répertoire temporaire de session uniquement si un composant écrit un fichier.
-- [ ] Comparer les [exemples du projet](../examples/) à l’extension pour le rendu, le zoom, le déplacement, la sélection et la navigation entre vues. Tester un réglage explicite et un réglage absent. Sur un document contenant un bloc valide et un bloc en erreur, vérifier que les deux résultats s’affichent à leur emplacement et que le texte reste lisible. Si un composant utilise le disque, vérifier que `Ctrl+C` supprime le répertoire de session.
+- [ ] Identify shared settings and defaults in existing adapters, then apply the project configuration and reuse the viewer for C4 and ArchiMate blocks. Display prose and indicators before completion of calculations. Insert the diagram or its error at the corresponding block. Keep SVGs in memory and create the session temporary directory only if a component writes a file.
+- [ ] Compare [project examples](../examples/) to the extension for rendering, zooming, moving, selecting, and browsing between views. Test an explicit setting and an absent setting. On a document containing a valid block and an erroneous block, verify that both results are displayed in their location and that the text remains readable. If a component uses the disk, verify that `Ctrl+C` deletes the session directory.
 
-### 6. Mettre à jour l’arborescence en direct — `NAV-02`, `NAV-04`, `LIEN-02`
+### 6. Update the live tree — `NAV-02`, `NAV-04`, `LIEN-02`
 
-- [ ] Raccorder les événements du système de fichiers à l’index. Suivre un document ouvert qui est renommé ou déplacé, mettre à jour l’URL et la sélection sans ajouter d’entrée à l’historique et afficher l’état de suppression le cas échéant.
-- [ ] Ajouter, renommer, déplacer et supprimer un Markdown pendant que l’aperçu tourne. Vérifier le déplacement du document ouvert entre deux dossiers, sa sélection visible, le comportement de **Précédent** après le déplacement et le panneau d’attente après la suppression. Vérifier ces opérations sur les trois systèmes cibles.
+- [ ] Connect file system events to the index. Track an open document that is renamed or moved, update the URL and selection without adding an entry to the history, and show the deletion status when applicable.
+- [ ] Add, rename, move, and delete a Markdown file while the preview is running. Check the move of the open document between two folders, its visible selection, the behavior of **Back** after the move, and the waiting panel after the delete. Check these operations on the three target systems.
 
-### 7. Rafraîchir le document et ses diagrammes à l’enregistrement — `REN-05`, `REN-06`, `REN-07`
+### 7. Refresh the document and its diagrams on save — `REN-05`, `REN-06`, `REN-07`
 
-- [ ] Suivre le document actif et les dépendances résolues par ses blocs, y compris les inclusions imbriquées. Déclencher le rafraîchissement dès la détection d’un enregistrement. Associer les résultats à la version du document qui les a déclenchés et n’appliquer que ceux de la version courante. Garder le SVG précédent pendant le calcul, puis réinitialiser les interactions au remplacement.
-- [ ] Enregistrer tour à tour le Markdown et une dépendance, y compris par remplacement atomique de fichier. Vérifier la position de lecture, les dossiers dépliés et le retour du diagramme à son état initial. Ralentir volontairement le calcul d’un premier enregistrement pour qu’il se termine après le second et vérifier que son résultat est ignoré. Introduire une erreur, corriger le fichier, puis vérifier la récupération automatique.
+- [ ] Track the active document and the dependencies resolved by its blocks, including nested inclusions. Trigger the refresh as soon as a save is detected. Associate the results with the version of the document that triggered them and apply only those of the current version. Keep the previous SVG during the calculation, and then reset the interactions to the replacement.
+- [ ] Save the Markdown and a dependency in turn, including atomic file replacement. Check the reading position, expanded folders, and the diagram’s return to its initial state. Deliberately delay rendering after the first save so it finishes after the second and verify that its result is ignored. Introduce an error, fix the file, and then check for auto-recovery.
 
-#### Point de contrôle — rendu et surveillance
+#### Checkpoint — rendering and monitoring
 
-- [ ] Exécuter `npm run verify`. Vérifier de bout en bout le rafraîchissement d’un diagramme après modification d’un modèle externe et le maintien de la navigation pendant le recalcul.
+- [ ] Run `npm run verify`. Check from start to finish the refresh of a diagram after modifying an external model and maintaining navigation during recalculation.
 
-### 8. Évaluer Mermaid et PlantUML séparément — `REN-03`, `REN-04`
+### 8. Evaluate Mermaid and PlantUML separately — `REN-03`, `REN-04`
 
-- [ ] Vérifier pour chaque notation si le moteur retenu fournit déjà le rendu avec les seules ressources du paquet, sans connexion ni outil séparé. Activer les intégrations qui satisfont le critère et conserver le code source pour les autres. Si une intégration retenue exige un fichier, réutiliser le répertoire temporaire de session.
-- [ ] Dans une installation sans réseau, ouvrir un document contenant un bloc Mermaid et un bloc PlantUML. Vérifier individuellement la génération locale ou le repli en code source. Consigner le résultat des deux évaluations pour la livraison.
+- [ ] Check for each notation if the selected engine already provides the rendering with the only resources in the package, without a separate connection or tool. Enable integrations that meet the criteria and keep the source code for the others. If a selected integration requires a file, reuse the session temporary directory.
+- [ ] In a networkless installation, open a document containing a Mermaid block and a PlantUML block. Individually check the local generation or the fallback to source code. Record the result of both evaluations for delivery.
 
-### 9. Qualifier le paquet de livraison — `CLI-01` à `CLI-03`, `REN-03`, `REN-04`
+### 9. Verify the release package — `CLI-01` to `CLI-03`, `REN-03`, `REN-04`
 
-- [ ] Constituer un seul paquet installable avec les ressources nécessaires à l’aperçu, en conservant les licences et notices. Vérifier que la commande installée et les sous-commandes CLI existantes utilisent correctement les fichiers livrés.
-- [ ] Installer le même paquet dans un environnement propre sur macOS, Windows et Linux. Après installation, couper le réseau et lancer l’aperçu sur les exemples C4 et ArchiMate, dont un modèle natif. Vérifier le rendu interactif, les images locales, les résultats Mermaid et PlantUML et l’arrêt propre du serveur. Exécuter `npm run verify` et contrôler les 18 critères de l’aperçu hors impression PDF.
+- [ ] Build a single installable package with the resources needed for the preview, keeping the licenses and notices. Verify that the installed command and existing CLI subcommands are using the delivered files correctly.
+- [ ] Install the same package in a clean environment on macOS, Windows, and Linux. After installation, cut the network and run the preview on the C4 and ArchiMate examples, including a native model. Check the interactive rendering, local images, Mermaid and PlantUML results, and clean shutdown of the server. Run `npm run verify` and check the 18 criteria and PDF printing.
 
-## Points techniques à confirmer
+## Technical points to be confirmed
 
-| Point | Vérification prévue |
+| Item | Planned Audit |
 | --- | --- |
-| Compatibilité du paquet et ouverture du navigateur | Essai dès l’étape 1 sur les trois systèmes, puis validation du paquet final en environnement propre. |
-| Parité des réglages de rendu | Relever les sources de configuration et les valeurs par défaut dans les adaptateurs existants à l’étape 5. Confirmer tout écart avant de fixer le comportement du CLI. |
-| Reconnaissance d’un déplacement et des enregistrements atomiques | Vérifier les événements sur les trois systèmes aux étapes 6 et 7, y compris pour un document ouvert. |
-| Prise en charge de Mermaid et PlantUML | Appliquer séparément le test hors ligne de l’étape 8. Le code source reste le comportement prévu en cas d’échec. |
+| Package compatibility and browser opening | Testing from step 1 on all three systems, then validation of the final package in a clean environment. |
+| Parity of rendering settings | Check for configuration sources and defaults in existing adapters in Step 5. Confirm any deviations before setting the CLI behavior. |
+| Detection of atomic moves and saves | Verify events on all three systems in steps 6 and 7, including for an open document. |
+| Support for Mermaid and PlantUML | Separately apply the offline test in step 8. The source code remains the intended behavior in case of failure. |
 
-## Impression PDF
+## PDF Printing
 
-### Préparer la vue d’impression — `PDF-01`
+### Preparing the print view — `PDF-01`
 
-- [ ] Présenter le document dans une vue d’impression dédiée et utiliser le SVG complet de la vue sélectionnée. Masquer l’arborescence et les commandes de l’aperçu.
-- [ ] Sur les exemples C4 et ArchiMate, changer de vue, zoomer et déplacer le diagramme avant d’imprimer. Vérifier dans le PDF que c’est bien la vue sélectionnée qui apparaît, en entier, sans les commandes du lecteur.
+- [ ] Present the document in a dedicated print view and use the full SVG of the selected view. Hide tree and preview commands.
+- [ ] On the C4 and ArchiMate examples, change the view, zoom and move the diagram before printing. Check in the PDF that the selected view appears, in its entirety, without the viewer controls.
 
-### Vérifier les sauts de page — `PDF-02`, `PDF-03`
+### Check page breaks — `PDF-02`, `PDF-03`
 
-- [ ] Traiter le diagramme et sa légende comme un seul bloc. Ajuster le SVG à la largeur imprimable avant la pagination. Réserver une page dédiée et réduire de nouveau le SVG si le bloc reste trop haut pour une page entière.
-- [ ] Imprimer un document avec un diagramme qui tient dans l’espace restant, puis un document où seule la place en bas de page manque. Vérifier le maintien à sa place dans le premier cas et le report du diagramme et de sa légende à la page suivante, à la même échelle, dans le second.
-- [ ] Imprimer un diagramme trop large et un diagramme encore trop haut après ajustement à la largeur. Vérifier que le premier peut partager une page avec le texte et que le second occupe une page dédiée. Dans les deux cas, vérifier que le diagramme conserve ses proportions et reste entier avec sa légende sur la même page.
+- [ ] Treat the diagram and its caption as a single block. Adjust the SVG to the printable width before paging. Reserve a dedicated page and reduce the SVG again if the block remains too high for an entire page.
+- [ ] Print a document with a diagram that fits in the remaining space, then a document where only the bottom of the page is missing. Check that the diagram stays in place in the first case and moves with its caption to the next page at the same scale in the second.
+- [ ] Print a diagram that is too wide and a diagram that is still too high after adjusting the width. Check that the former can share a page with the text and that the latter occupies a dedicated page. In both cases, check that the diagram retains its proportions and remains whole with its caption on the same page.
 
-### Vérifier la lisibilité et les formats — `PDF-04`
+### Check readability and formats — `PDF-04`
 
-- [ ] Définir et vérifier un seuil de lisibilité pour les libellés réduits. Vérifier qu’un diagramme qui passe sous ce seuil déclenche le message prévu dans la vue d’impression.
-- [ ] Relancer l’impression du même document en A4 paysage puis en A3. Vérifier le format et l’orientation du PDF sur toutes les pages et refaire les contrôles de pagination et de lisibilité sur les navigateurs cibles.
+- [ ] Define and verify a readability threshold for reduced labels. Verify that a diagram that falls below this threshold triggers the message in the print view.
+- [ ] Restart printing the same document in A4 landscape and then in A3. Check the format and orientation of the PDF on all pages and redo the pagination and readability controls on the target browsers.
 
-## Vérifications exécutées
+## Verification results
 
-- `npm run verify` réussit avec 77 tests et confirme les SVG de référence et le schéma.
-- `npm run test:preview` réussit avec huit scénarios de bout en bout sur macOS dans Chrome. La [suite Playwright](../../src/test/e2e/preview.spec.js) installe le paquet dans un répertoire temporaire. Elle vérifie l’accueil et les règles `.gitignore`, la navigation, le déplacement et la suppression du document actif, le rendu hors ligne, l’enregistrement des dépendances et la priorité du dernier calcul. Elle extrait aussi le ZIP de la skill Codex, lance la CLI depuis la skill installée et imprime une vue ArchiMate native.
-- La suite lit les PDF A4 portrait, A4 paysage et A3. Elle contrôle le report d’un bloc, les pages dédiées, la conservation des proportions et la présence de tous les libellés et de la légende sur la même page. La vue d’impression signale une réduction sous 8 points. Le seuil retenu reste ajustable après des essais de lisibilité.
-- Le moteur Markdown retenu affiche Mermaid et PlantUML sous forme de code source. Le scénario hors ligne vérifie ce comportement et le chargement des vues C4 et ArchiMate depuis le paquet.
-- Le [workflow CI](../../.github/workflows/ci.yml) exécute la suite de bout en bout sur macOS, Windows et Linux. Les résultats Windows et Linux et l’ouverture automatique du navigateur sur ces systèmes restent à confirmer.
+- `npm run verify` succeeds with 77 tests and confirms the reference SVGs and schema.
+- `npm run test:preview` succeeds with eight end-to-end scenarios on macOS in Chrome. The [Playwright Suite](../../src/test/e2e/preview.spec.js) installs the package in a temporary directory. It checks initial document selection and `.gitignore` rules, navigation, moving and deleting the active document, offline rendering, dependency saves, and the precedence of the latest render. It also extracts the ZIP from the Codex skill, launches the CLI from the installed skill, and prints a view.
+- The suite inspects A4 portrait, A4 landscape, and A3 PDFs. It checks page breaks, dedicated pages, preserved proportions, and labels and captions staying with their diagrams. The print view indicates a reduction under 8 points. The threshold retained remains adjustable after readability tests.
+- The selected Markdown engine displays Mermaid and PlantUML as source code. The offline scenario verifies this behavior and loads the C4 and ArchiMate views from the package.
+- The [CI Workflow](../../.github/workflows/ci.yml) runs the end-to-end suite on macOS, Windows and Linux. The Windows and Linux results and the automatic opening of the browser on these systems remain to be confirmed.

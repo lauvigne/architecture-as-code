@@ -1,4 +1,4 @@
-// Adapté de archi-online (MIT), voir LICENSE.txt.
+// Adapted from archi-online (MIT). See LICENSE.txt.
 import { relationsMatrix } from "./data/relations-matrix";
 import { isAllowedRelationshipInViewpoint } from "./data/viewpoints";
 import {

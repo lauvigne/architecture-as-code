@@ -1,32 +1,32 @@
-# C4 dans OpenCode Desktop
+# C4 in OpenCode Desktop
 
-Ouvrir les fichiers depuis l’arborescence habituelle du projet. Les documents sans vue C4 restent dans le lecteur Markdown d’origine. Un fichier contenant une vue `c4` affiche ses diagrammes dans son propre onglet. Le plugin conserve les SVG en mémoire et ne modifie aucun fichier source.
+Open files from the usual project tree. Documents without a C4 view remain in the built-in Markdown viewer. A file containing a `c4` view displays its diagrams in its own tab. The plugin keeps SVGs in memory and does not modify any source files.
 
-## Installation du plugin historique
+## Install the legacy plugin
 
-Depuis la racine du dépôt, exécuter `node src/test/compat/c4/extensions/opencode/build.js --project`. Cette commande assemble le plugin dans `.opencode/plugins/c4-preview/` à la racine du dépôt. Relancer cette commande après modification du moteur ou de l’extension.
+From the repository root, run `node src/test/compat/c4/extensions/opencode/build.js --project`. This command assembles the plugin in `.opencode/plugins/c4-preview/` at the repository root. Rerun this command after modifying the engine or extension.
 
-1. Ouvrir le dépôt dans OpenCode Desktop avec son serveur local et recharger l’extension. Fermer l’ancien onglet C4 s’il était encore épinglé.
-2. Ouvrir le [README de compatibilité C4](../../README.md). Il doit conserver le lecteur natif.
-3. Ouvrir [shared-model.md](../../examples/shared-model.md). Les sections Services bancaires et Sécurité doivent chacune contenir un diagramme.
-4. Activer **Live Preview** et remplacer `LR` par `TB` dans le premier bloc. Vérifier la rotation de la vue. **Lecture** masque le champ et conserve la simulation. **Abandonner le brouillon** recharge le fichier.
-5. Revenir au README de compatibilité. Les commandes spécifiques aux diagrammes doivent disparaître.
+1. Open the repository in OpenCode Desktop with its local server and reload the extension. Close the old C4 tab if it was still pinned.
+2. Open the [README for C4 compatibility](../../README.md). It should open in the built-in viewer.
+3. Open [shared-model.md](../../examples/shared-model.md). The Banking services and Security sections must each contain a diagram.
+4. Enable **Live Preview** and replace `LR` with `TB` in the first block. Verify that the view rotates. **Reading mode** hides the editor while keeping the draft preview. **Discard draft** reloads the file from disk.
+5. Return to the compatibility README. Diagram-specific commands must disappear.
 
-Pour un autre dépôt, exécuter `node src/test/compat/c4/extensions/opencode/build.js` sans option depuis la racine, puis copier le dossier généré `src/test/compat/c4/dist/c4-preview` dans le dossier `.opencode/plugins/` de ce dépôt. Pour retirer l’extension, retirer uniquement la copie du dossier `c4-preview` et relancer OpenCode.
+For another repository, run `node src/test/compat/c4/extensions/opencode/build.js` without option from the root, and then copy the generated `src/test/compat/c4/dist/c4-preview` folder to the `.opencode/plugins/` folder of that repository. To remove the extension, remove only the copy of the `c4-preview` folder and restart OpenCode.
 
-## Comportement
+## Behaviour
 
-- Le plugin vérifie toutes les 300 ms quel onglet Markdown est visible dans la session. Il lit le document lors de son ouverture puis surveille les changements sur disque. Un bloc JSON invalide reste consultable en source avec un diagnostic. Les mentions de C4 dans un exemple de code clôturé ne déclenchent pas le lecteur.
-- OpenCode 2.6.4 attribue les lecteurs par extension pour toute la fenêtre. Si plusieurs documents Markdown sont visibles simultanément, le lecteur natif reste prioritaire. La commande **C4 · Activer ou désactiver le rendu dans les fichiers Markdown** suspend ou réactive la détection.
-- **Source** affiche le Markdown enregistré. **Live Preview** ouvre un brouillon en mémoire dans l’onglet du document. Changer d’onglet, désactiver le rendu ou quitter le projet abandonne ce brouillon. Une modification externe pendant la simulation déclenche un avertissement.
-- Les chemins JSON sont relatifs au fichier déclarant la référence et doivent rester dans le projet. Les inclusions distantes sont refusées. Voir le [guide du moteur](../../README.md), le [document autonome](../../examples/standalone.md) et la [vue externe](../../examples/shared-views.md).
+- The plugin checks every 300 ms which Markdown tab is visible in the session. It reads the document when it is opened and then monitors the changes on disk. Invalid JSON blocks remain visible as source with a diagnostic. C4 mentions inside fenced code examples do not activate the viewer.
+- OpenCode 2.6.4 assigns viewers by file extension for the entire window. If multiple Markdown documents are visible at the same time, the built-in viewer takes precedence. The command **C4 · Toggle rendering in Markdown files** suspends or reactivates detection.
+- **Source** displays the saved Markdown. **Live Preview** opens a draft in memory in the document tab. Switching tabs, disabling rendering, or closing the project discards the draft. An external file change during Live Preview triggers a warning.
+- JSON paths are relative to the file declaring the reference and must remain in the project. Remote inclusions are denied. See [Engine Guide](../../README.md), [autonomous document](../../examples/standalone.md), and [External View](../../examples/shared-views.md).
 
-## Vérification
+## Verification
 
-Le plugin remplace les libellés SVG par des contours vectoriels Inter avant de les transmettre au lecteur natif. La table embarquée couvre le latin, les accents français et quelques symboles. Un caractère absent est représenté par un point d’interrogation. Les SVG du navigateur et de la CLI conservent leurs balises de texte.
+The plugin replaces the SVG labels with Inter vector outlines before transmitting them to the native reader. The embedded table covers Latin, French accents and some symbols. An absent character is represented by a question mark. The browser and CLI SVGs retain their text tags.
 
-La table de glyphes est versionnée avec [la licence Inter](Inter-LICENSE.txt).
+The glyph table is versioned with [the Inter Licence](Inter-LICENSE.txt).
 
-Depuis la racine du dépôt, exécuter `npm run verify`. Les tests OpenCode chargent le paquet assemblé dans une VM JavaScript avec les services de l’hôte simulés. Le scénario ci-dessus complète ces tests dans l’interface native.
+From the repository root, run `npm run verify`. OpenCode tests load the assembled package into a JavaScript VM with simulated host services. The above scenario completes these tests in the native interface.
 
-Cible initiale : OpenCode Desktop 2.6.4, contrat GUI expérimental 1.22. Consulter la [documentation GUI](https://opencode.ai/docs/build/plugins/gui/) et le [chargement local des plugins](https://opencode.ai/docs/build/plugins/).
+The initial target was OpenCode Desktop 2.6.4 with experimental GUI contract 1.22. See [GUI documentation](https://opencode.ai/docs/build/plugins/gui/) and [Local loading of plugins](https://opencode.ai/docs/build/plugins/).

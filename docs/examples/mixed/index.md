@@ -1,3 +1,3 @@
-# Document mixte
+# Mixed document
 
-- [Assurance et banque](architecture.md) — exploration indépendante des deux diagrammes.
+- [Insurance and banking](architecture.md) — independent exploration of the two diagrams.

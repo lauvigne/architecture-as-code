@@ -19,7 +19,7 @@ function signal() {
   }
 }
 
-// Exécuter le paquet assemblé sans DOM, URL, accès disque ou service réseau dans la VM.
+// Run the built package in a VM without DOM, URL, disk access, or network services.
 function host(t) {
   const dir = path.resolve(__dirname, '../../target/extensions/architecture-preview')
   const files = new Map(
@@ -107,9 +107,9 @@ function host(t) {
       timers.delete(fn)
     },
   })
-  // OpenCode Desktop 2.6.4 expose CommonJS sans la variable globale de la VM Node.
+  // OpenCode Desktop 2.6.4 exposes CommonJS without Node's global variable.
   vm.runInContext('delete globalThis.globalThis', context)
-  // Le moteur de scripts refuse les références circulaires dès le push.
+  // The scripting engine rejects circular references during push.
   vm.runInContext(
     `
     const slice = Array.prototype.slice
@@ -145,7 +145,7 @@ function host(t) {
     }),
     CreateEditor: () => editor,
     AddDialog: (d) => (api.dialog = d),
-    AddPanel: () => assert.fail('Le panneau historique ne doit plus être enregistré'),
+    AddPanel: () => assert.fail('The legacy panel should no longer be registered'),
     AddFileViewer(spec) {
       api.viewer = spec
       return {
@@ -201,7 +201,7 @@ function host(t) {
         .join('\n'),
   })
 }
-test('OpenCode · navigation dans un document mixte sans écriture', async (t) => {
+test('OpenCode · navigation in a mixed document without writing to disk', async (t) => {
   const app = host(t),
     file = 'mixed/architecture.md'
   for (const f of [file, 'archimate/Archisurance.archimate', 'c4/context.json', 'c4/bigbank.json'])
@@ -235,7 +235,7 @@ test('OpenCode · navigation dans un document mixte sans écriture', async (t) =
     surface.onPointerDown(event)
     surface.onPointerUp(event)
     assert.match(app.text(), /Customer Information Service/)
-    app.press('Fermer')
+    app.press('Close')
   }
   surface.onPointerDown(pos)
   surface.onPointerUp(pos)
@@ -245,7 +245,7 @@ test('OpenCode · navigation dans un document mixte sans écriture', async (t) =
   assert.match(app.text(), /Customer Information Service/)
   app.press('Layered View ›')
   assert.equal(app.svg()[0], before)
-  app.press('Plein écran')
+  app.press('Full screen')
   assert.equal(app.open, 'diagram')
   assert.ok(app.dialog.render({ Memo: (_, v, fn) => fn() }))
   assert.equal(app.svg()[1], c4)
@@ -254,7 +254,7 @@ test('OpenCode · navigation dans un document mixte sans écriture', async (t) =
   assert.equal(app.images.size, 0)
 })
 
-test('OpenCode · le lecteur natif reste seul pour les notes ordinaires', async (t) => {
+test('OpenCode · ordinary notes retain the built-in viewer', async (t) => {
   const app = host(t)
   const plain = '# Note\n\n````markdown\n```c4\n{}\n```\n````\n'
   app.files.set('note.md', plain)
@@ -281,13 +281,13 @@ test('OpenCode · le lecteur natif reste seul pour les notes ordinaires', async 
   assert.equal(app.viewer, null)
   assert.equal(app.watches.size, 0)
 })
-test('OpenCode · un bloc C4 invalide reste consultable en source', async (t) => {
+test('OpenCode · invalid C4 blocks remain readable as source', async (t) => {
   const app = host(t)
   app.files.set('bad.md', '~~~c4\n{\n~~~')
   await app.select('bad.md')
   assert.ok(app.elements().some((e) => e.type === 'code'))
 })
-test('OpenCode · paquet et trois documents en lecture, aucune mutation', async (t) => {
+test('OpenCode · package reads three documents without modifying them', async (t) => {
   const app = host(t)
   assert.equal(app.command, undefined)
   const original = new Map(app.files)
@@ -301,7 +301,7 @@ test('OpenCode · paquet et trois documents en lecture, aucune mutation', async 
   app.close()
   assert.equal(app.images.size + app.watches.size, 0)
 })
-test('OpenCode · les légendes restent visibles sans support SVG de text', async (t) => {
+test('OpenCode · labels stay visible without SVG text support', async (t) => {
   const app = host(t)
   await app.select('examples/shared-model.md')
   const views = app.svg()
@@ -310,11 +310,11 @@ test('OpenCode · les légendes restent visibles sans support SVG de text', asyn
     assert.doesNotMatch(svg, /<text\b|NaN|undefined/)
     assert.equal((svg.match(/<g aria-label=/g) || []).length, 9)
   }
-  for (const label of ['Banque en ligne', 'Portail client', 'Angular', 'HTTPS'])
+  for (const label of ['Online banking', 'Customer portal', 'Angular', 'HTTPS'])
     assert.ok(views[0].includes('<title>' + label + '</title><path transform='))
-  assert.ok(views[1].includes('<title>Vérifie</title><path transform='))
+  assert.ok(views[1].includes('<title>Checks</title><path transform='))
 })
-test('OpenCode · Live Preview, erreur transitoire et conflit de brouillon', async (t) => {
+test('OpenCode · Live Preview, transient errors, and draft conflicts', async (t) => {
   const app = host(t)
   await app.select('examples/standalone.md')
   await app.press('Live Preview')
@@ -325,16 +325,16 @@ test('OpenCode · Live Preview, erreur transitoire et conflit de brouillon', asy
   assert.equal(app.files.get('examples/standalone.md'), source)
   app.editor.SetText(source.replace('"nodes"', 'oops'))
   await app.flush()
-  assert.match(app.text(), /Dernier rendu/)
+  assert.match(app.text(), /Showing the last valid render/)
   assert.match(app.svg()[0], /Brouillon/)
   app.files.set('examples/standalone.md', source.replace('Client', 'Externe'))
   app.watches.get('examples/standalone.md').Fire()
-  assert.match(app.text(), /changé sur disque/)
+  assert.match(app.text(), /changed on disk/)
   assert.match(app.editor.Text(), /oops/)
-  await app.press('Abandonner le brouillon')
+  await app.press('Discard draft')
   assert.match(app.svg()[0], /Externe/)
 })
-test('OpenCode · rafraîchissement du modèle, du Markdown et des inclusions', async (t) => {
+test('OpenCode · model, Markdown, and inclusion updates', async (t) => {
   const app = host(t)
   await app.select('examples/shared-views.md')
   const update = async (file, a, b) => {
@@ -342,14 +342,14 @@ test('OpenCode · rafraîchissement du modèle, du Markdown et des inclusions', 
     app.watches.get(file).Fire()
     await app.flush()
   }
-  await update('examples/bigbank.json', 'Client', 'Titulaire')
-  assert.match(app.svg()[0], /Titulaire/)
-  await update('examples/context.json', 'Utilise', 'Consulte le site')
-  assert.match(app.svg()[0], /Consulte le site/)
-  await update('examples/shared-views.md', 'Contexte bancaire', 'Contexte bancaire actualisé')
-  assert.match(app.editor.Text(), /actualisé/)
+  await update('examples/bigbank.json', 'Customer', 'Account holder')
+  assert.match(app.svg()[0], /Account holder/)
+  await update('examples/context.json', 'Uses', 'Visits the site')
+  assert.match(app.svg()[0], /Visits the site/)
+  await update('examples/shared-views.md', 'Banking context', 'Updated banking context')
+  assert.match(app.editor.Text(), /Updated/)
 })
-test('OpenCode · ignorer un résultat devenu obsolète', async (t) => {
+test('OpenCode · ignores stale results', async (t) => {
   const app = host(t)
   const read = app.Workspace.ReadFileAsync
   let resolve
@@ -362,7 +362,7 @@ test('OpenCode · ignorer un résultat devenu obsolète', async (t) => {
   await pending
   assert.equal(app.svg().length, 2)
 })
-test('OpenCode · paquet et contrat de surface du SDK local', () => {
+test('OpenCode · package and local SDK surface contract', () => {
   const sdk = fs.readFileSync('node_modules/@opencode/plugin/gui-experimental/opencode.d.ts', 'utf8')
   for (const field of [
     'interface UiSurfaceProps',

@@ -21,11 +21,11 @@ async function main([command, src, flag, target, ...rest]) {
     rest.length ||
     !(inPlace ? !target : flag === '--out' && target)
   )
-    throw Error('Usage : node c4-cli.js build|check <dossier ou fichier.md> --in-place|--out <dossier>')
+    throw Error('Usage: node c4-cli.js build|check <directory or file.md> --in-place|--out <directory>')
   const source = await fs.realpath(src)
   const dir = (await fs.stat(source)).isDirectory()
   const root = dir ? source : path.dirname(source)
-  // Résoudre aussi les parents existants d'une destination à créer (/var, /private/var).
+  // Resolve existing parents of a destination yet to be created (/var, /private/var).
   async function canonical(file) {
     try {
       return await fs.realpath(file)
@@ -52,11 +52,11 @@ async function main([command, src, flag, target, ...rest]) {
   }
   const read = async (url) => {
     const f = fileURLToPath(url)
-    if (!/\.json$/i.test(f)) throw Error('Fichier JSON attendu : ' + f)
+    if (!/\.json$/i.test(f)) throw Error('Expected a JSON file: ' + f)
     return fs.readFile(f, 'utf8')
   }
   for await (const file of dir ? walk(source) : [source]) {
-    if (!/\.md$/i.test(file)) throw Error('Fichier Markdown attendu : ' + file)
+    if (!/\.md$/i.test(file)) throw Error('Expected a Markdown file: ' + file)
     const input = await existing(file),
       out = path.join(dest, path.relative(root, file))
     try {
@@ -73,12 +73,12 @@ async function main([command, src, flag, target, ...rest]) {
   }
   let changed = 0
   for (const [file, { data, origin }] of writes) {
-    if ((await canonical(file)) !== file) throw Error('Sortie redirigée par un lien : ' + file)
+    if ((await canonical(file)) !== file) throw Error('Output redirected by a symbolic link: ' + file)
     const old = await existing(file)
     if (old === data) continue
     changed++
     if (check) {
-      console.error((old == null ? 'Absent' : 'Obsolète') + ' : ' + file + ' (' + origin + ')')
+      console.error((old == null ? 'Missing' : 'Stale') + ': ' + file + ' (' + origin + ')')
       process.exitCode = 1
     } else {
       await fs.mkdir(path.dirname(file), { recursive: true })
@@ -87,7 +87,7 @@ async function main([command, src, flag, target, ...rest]) {
       await fs.rename(temp, file)
     }
   }
-  console.log(writes.size + ' fichiers, ' + changed + (check ? ' écarts' : ' modifications'))
+  console.log(writes.size + ' files, ' + changed + (check ? ' differences' : ' changes'))
 }
 main(process.argv.slice(2)).catch((e) => {
   console.error(e.message)

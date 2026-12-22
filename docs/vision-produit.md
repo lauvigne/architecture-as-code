@@ -1,56 +1,56 @@
-# Pourquoi Architecture as Code
+# Why Architecture as Code
 
-*Proposition pour la reprise du prototype.*
+*Proposal for carrying the prototype forward.*
 
-## Problème
+## Problem
 
-Quand une architecture évolue, une même décision peut imposer de retoucher plusieurs diagrammes et le texte qui les explique. Si ces éléments sont maintenus séparément, la revue doit reconstituer les liens entre ce qui a changé dans le système, ce que disent les vues et ce que la documentation affirme. Une image seule donne peu de moyens de savoir où le même service apparaît ailleurs ou quelles relations ont été omises pour rendre une vue lisible.
+When an architecture evolves, the same decision may require updating several diagrams and the text that explains them. If these elements are maintained separately, the reviewer must reconstruct the links between what has changed in the system, what the views say, and what the documentation claims. A single image gives few ways to know where the same service appears elsewhere or what relationships have been omitted to make a view readable.
 
-Comment permettre à une équipe de spécifier, de faire évoluer et de relire son architecture au plus près du code, en s’appuyant sur ses modèles existants ?
+How can a team use its existing models to specify, evolve, and review architecture alongside the code?
 
-## Proposition
+## Proposal
 
-Le **modèle d’architecture maintenu au plus près du code est la source de vérité pour les concepts et leurs relations**. Architectes et développeurs font évoluer ce modèle et la documentation associée dans le même flux de travail que le code. L’équipe peut créer un modèle déclaratif ou reprendre ses modèles C4 et ArchiMate existants, dont les modèles natifs Archi.
+The **architecture model maintained alongside the code is the source of truth for concepts and relationships**. Architects and developers evolve this model and the associated documentation in the same workflow as the code. The team can create a declarative model or take over its existing C4 and ArchiMate models, including the native Archi models.
 
-Les vues sont des projections du modèle au service des spécifications. Placées dans le Markdown à côté du texte qu’elles éclairent, elles rendent l’architecture cible visible dès la formulation d’une proposition. Architectes, développeurs et agents s’appuient sur cette documentation commune pour discuter les choix et examiner leurs implications. Une vue C4 peut situer le système et une vue ArchiMate montrer les services et processus impliqués.
+Views show the parts of the model relevant to each specification. Placed in the Markdown next to the text they illuminate, they make the target architecture visible as soon as a proposal is formulated. Architects, developers and agents rely on this common documentation to discuss the choices and examine their implications. A C4 view can locate the system and an ArchiMate view can show the services and processes involved.
 
-La première étape privilégie la reprise, la maintenance et la validation des modèles, avec les vues utiles à la rédaction et à la revue. Dans un second temps, des bibliothèques de points de vue réutilisables permettront de produire des vues adaptées à différents besoins de lecture.
+The first phase focuses on importing, maintaining, and validating models, with views for writing and review. The second phase adds reusable viewpoint libraries to generate views for different readers.
 
-## Publics et usages
+## Audiences and Uses
 
-| Public proposé | Résultat recherché |
+| Audience | Desired result |
 | --- | --- |
-| Architectes et développeurs qui maintiennent la documentation | Spécifier ensemble l’architecture cible, modifier les concepts et relations à leur source et examiner les effets dans les vues pendant la revue. |
-| Agents qui contribuent aux spécifications | Consulter la même documentation que l’équipe, examiner les relations du modèle et proposer une modification déclarative soumise à la même revue. |
-| Équipes qui lisent et relisent les décisions | Comprendre un diagramme en contexte, examiner les relations d’un concept et suivre ses occurrences dans les autres vues. |
-| Équipes qui automatisent les contrôles | Obtenir des diagnostics exploitables dans une intégration continue et produire un SVG lorsqu’un support de diffusion le demande. |
+| Architects and developers who maintain documentation | Specify the target architecture together, modify the concepts and relationships at their source, and examine the effects in the views during the review. |
+| Agents who contribute to specifications | Consult the same documentation as the team, review the relationships of the model and propose a declarative change submitted to the same review. |
+| Teams that read and review decisions | Understand a diagram in context, examine the relationships of a concept and track its occurrences in other views. |
+| Teams that automate checks | Get actionable diagnostics in continuous integration and produce an SVG when a deliverable requires it. |
 
-## Cycle de vie des référentiels
+## Model lifecycle
 
-La reprise de modèles existants et la maintenance au fil des projets demandent des mécanismes de réconciliation pour les référentiels ArchiMate et C4. Lorsqu’une version existante est reprise ou rapprochée d’un modèle de projet, l’équipe doit pouvoir identifier les concepts et relations qui se correspondent, suivre leur provenance et examiner les ajouts, modifications et retraits. Les rapprochements incertains et les changements contradictoires doivent pouvoir être arbitrés par les personnes qui maintiennent les modèles concernés.
+Importing and maintaining existing models requires a way to reconcile ArchiMate and C4 model sources. When an existing version is taken over or reconciled with a project model, the team must be able to identify the concepts and relationships that correspond, track their origin, and review additions, changes, and withdrawals. The maintainers of the affected models must be able to resolve ambiguous matches and conflicting changes.
 
-La réconciliation doit s’inscrire dans la revue habituelle du dépôt. Un changement de nom ou le déplacement d’un concept doit pouvoir être suivi d’une version à l’autre, et le retrait d’un concept doit rendre visibles les références qui en dépendent. Les règles d’identité et d’autorité entre référentiels restent à préciser dans les spécifications.
+The reconciliation must be part of the usual review of the repository. Renaming or moving a concept must be traceable across versions. Removing a concept must expose the references that depend on it. The rules of identity and authority between repositories remain to be specified in the specifications.
 
-## Perspective à l’échelle du système d’information
+## Information system-wide perspective
 
-Le typage des concepts et des relations ArchiMate permet d’exploiter les modèles au-delà de leur rendu visuel. Si les dépôts des projets sont accessibles, leurs modèles peuvent alimenter une représentation du système d’information de l’entreprise, par exemple pour retrouver les applications qui dépendent d’un même service.
+Typing ArchiMate concepts and relationships makes it possible to use models beyond rendering. If project repositories are accessible, their models can feed a representation of the company’s information system, for example to find applications that depend on the same service.
 
-Les modèles de projet restent maintenus par leurs équipes, près du code. L’agrégation s’appuie sur la provenance des concepts et sur la réconciliation des correspondances entre référentiels pour rapprocher les éléments communs et suivre leur évolution.
+Project models remain maintained by their teams, close to the code. Aggregation relies on the provenance of concepts and matching concepts across repositories to link shared elements and track their evolution.
 
-## Parcours de référence proposé
+## Proposed reference workflow
 
-1. Pour spécifier une évolution, une équipe reprend un modèle C4 ou ArchiMate existant et propose une modification du modèle dans le dépôt du projet.
-2. Elle place dans la spécification Markdown les vues qui rendent la cible discutable. C4 peut situer le périmètre et ArchiMate préciser les relations entre les services concernés.
-3. En revue, l’équipe ou un agent examine les relations du modèle et demande un ajustement. L’auteur modifie la relation à sa source et vérifie que les vues concernées reflètent cette modification à la lecture suivante.
-4. Les contrôles automatisés signalent les incohérences du modèle avant l’intégration. En lecture, le parcours Archisurance permet par exemple de suivre le service CIS de « Layered View » à « Business Cooperation View », puis de retrouver le contexte de départ.
+1. To specify an evolution, a team takes an existing C4 or ArchiMate model and proposes a modification of the model in the project repository.
+2. It places in the Markdown specification the views that let reviewers examine the proposed architecture. C4 can show the scope and ArchiMate specify the relationships between the services concerned.
+3. In review, the team or an agent reviews the relationships of the model and requests an adjustment. The author edits the relationship at its source and verifies that the views concerned reflect this modification when they are next rendered.
+4. For example, the Archisurance example lets you follow the CIS service from “Layered View” to “Business Cooperation View” and return to the initial context.
 
-## Hypothèses à valider
+## Assumptions to test
 
-| Hypothèse | Vérification proposée |
+| Hypothesis | Proposed verification |
 | --- | --- |
-| Des vues liées au modèle facilitent la discussion dès la spécification. | Faire relire une proposition d’évolution et vérifier que les personnes en revue peuvent identifier les concepts concernés et retrouver leurs relations dans le modèle. |
-| Réutiliser les modèles existants facilite l’adoption. | Rejouer le parcours avec un modèle C4 existant et un modèle Archi existant. Examiner ce qui doit être repris manuellement avant de pouvoir les faire évoluer. |
-| Les diagnostics sont utiles au moment de la revue. | Introduire une relation invalide et vérifier qu’un auteur sait la retrouver avec le diagnostic produit. |
-| La réconciliation permet de suivre l’évolution d’un référentiel. | Comparer deux versions d’un modèle contenant un concept renommé, un retrait et un rapprochement ambigu. Vérifier que l’auteur peut suivre le premier, repérer les références touchées par le deuxième et arbitrer le troisième. |
+| Views linked to models facilitate discussion from the specification. | Review an evolution proposal and verify that reviewers can identify the concepts concerned and find their relationships in the model. |
+| Reusing existing models makes the tool easier to adopt. | Repeat the workflow with an existing C4 model and an existing Archi model. Identify what needs manual work before the models can be evolved. |
+| Diagnostics are useful at the time of review. | Introduce an invalid relationship and verify that an author knows how to find it with the validation diagnostics. |
+| Reconciliation makes it possible to follow the evolution of a repository. | Compare two versions of a model that contain a renamed concept, a removal, and an ambiguous match. Verify that the author can follow the first, identify the references affected by the second, and resolve the third. |
 
-La [carte des capacités](capacites-produit.md) relie ce parcours aux comportements du prototype et aux décisions de périmètre à prendre avant de détailler les spécifications.
+The [Capability Map](capacites-produit.md) links this journey to the prototype behaviors and the scope decisions to be made before detailing the specifications.

@@ -1,4 +1,4 @@
-// Adapté de archi-online (MIT), voir LICENSE.txt.
+// Adapted from archi-online (MIT). See LICENSE.txt.
 import { hSvg } from "../../../../archimate/svg-tree";
 import { ELEMENT_TYPE_MAP } from "../../model/metamodel";
 import { parseFont } from "../geometry";
@@ -452,7 +452,7 @@ function NodeFigure({
   const iconBounds = ARCHI_ICONS[type];
   const align = alignOf();
   const vert = vertOf();
-  // Réserver la place de l’icône dans la zone occupée par un libellé en haut.
+  // Reserve space for the icon in the top label area.
   const iconInset = figureIcon && vert === "top"
     ? Math.max(0, Math.ceil(iconBounds.right - iconBounds.box[0] - 2))
     : 0;

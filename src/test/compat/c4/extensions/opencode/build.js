@@ -1,4 +1,4 @@
-// Assemblage local. Le dossier chargé par OpenCode contient ses propres modules.
+// Local build. The directory loaded by OpenCode contains its own modules.
 const fs = require('node:fs')
 const path = require('node:path')
 function build(destination = path.resolve(__dirname, '../../dist/c4-preview')) {

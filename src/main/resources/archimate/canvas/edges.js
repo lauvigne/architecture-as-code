@@ -1,4 +1,4 @@
-// Adapté de archi-online (MIT), voir LICENSE.txt.
+// Adapted from archi-online (MIT). See LICENSE.txt.
 import { hSvg } from "../../../archimate/svg-tree";
 import { PLAIN_CONNECTION_TYPE } from "../model/types";
 function deg(rad) {

@@ -1,34 +1,34 @@
 {
-  "name": "Gestion des contrats",
+  "name": "Contract management",
   "elements": [
     {
       "id": "client",
-      "name": "Assuré",
+      "name": "Policyholder",
       "type": "BusinessActor"
     },
     {
       "id": "service",
-      "name": "Souscription",
+      "name": "Policy enrollment",
       "type": "BusinessService"
     },
     {
       "id": "process",
-      "name": "Créer un contrat",
+      "name": "Create a contract",
       "type": "BusinessProcess"
     },
     {
       "id": "api",
-      "name": "API Contrats",
+      "name": "Contracts API",
       "type": "ApplicationService"
     },
     {
       "id": "app",
-      "name": "Gestion des contrats",
+      "name": "Contract management",
       "type": "ApplicationComponent"
     },
     {
       "id": "data",
-      "name": "Contrat",
+      "name": "Contract",
       "type": "DataObject"
     }
   ],

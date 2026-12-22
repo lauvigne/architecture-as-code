@@ -15,7 +15,7 @@ module.exports = function diagrams(ctx, images, changed) {
       return view.Memo('full', version, () =>
         active
           ? ui.col({ scrollY: true, h: 'full', pt: 32, px: 12 }, [render(active, 1400, 950, true)])
-          : ui.text('Vue fermée'),
+          : ui.text('View closed'),
       )
     },
   })
@@ -27,8 +27,8 @@ module.exports = function diagrams(ctx, images, changed) {
   }
   function render(item, width, height, full = false) {
     const session = item.session
-    // Dans Desktop 2.6.4 les coordonnées normalisées incluent parfois les marges.
-    // Reconstituer le rectangle centré de fit:contain à partir de la surface réelle.
+    // Desktop 2.6.4 sometimes includes margins in normalized coordinates.
+    // Reconstruct the centered fit:contain rectangle from the actual surface.
     function position(e) {
       if (!(e.width > 0 && e.height > 0)) return e.inside ? [e.nx, e.ny] : null
       const w = Math.min(e.width, e.height / item.ratio),
@@ -41,7 +41,7 @@ module.exports = function diagrams(ctx, images, changed) {
       try {
         fn()
         const image = images.FromSvg(outline(session.markup()))
-        if (image == null) throw Error('Image non disponible')
+        if (image == null) throw Error('Image unavailable')
         images.Release(item.image)
         item.image = image
         item.ratio = session.scene.h / session.scene.w
@@ -61,9 +61,9 @@ module.exports = function diagrams(ctx, images, changed) {
         ),
         button('−', () => session.magnify(0.8)),
         button('+', () => session.magnify(1.25)),
-        button('Ajuster', session.reset),
+        button('Fit', session.reset),
         ui.button({
-          text: full ? 'Quitter' : 'Plein écran',
+          text: full ? 'Exit full screen' : 'Full screen',
           onPress() {
             if (full) close()
             else {
@@ -100,7 +100,7 @@ module.exports = function diagrams(ctx, images, changed) {
       items.push(
         ui.row({ wrap: true, gap: 6 }, [
           ui.text(info.name + ' · ' + info.type + ' · ' + info.id),
-          button('Fermer', () => session.select(null)),
+          button('Close', () => session.select(null)),
         ]),
       )
       if (info.sources.length > 1)
@@ -113,8 +113,8 @@ module.exports = function diagrams(ctx, images, changed) {
       if (info.documentation) items.push(ui.text(info.documentation))
       for (const p of info.properties) items.push(ui.text(p.key + ' · ' + p.value))
       for (const [title, links] of [
-        ['Entrantes', info.incoming],
-        ['Sortantes', info.outgoing],
+        ['Incoming', info.incoming],
+        ['Outgoing', info.outgoing],
       ]) {
         if (links.length)
           items.push(
@@ -131,7 +131,7 @@ module.exports = function diagrams(ctx, images, changed) {
       }
       if (info.views.length)
         items.push(
-          ui.text('Autres vues'),
+          ui.text('Other views'),
           ui.row(
             { wrap: true, gap: 5 },
             info.views.map((v) => button(v.name, () => session.open(v.id, info.id))),

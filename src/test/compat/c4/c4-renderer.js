@@ -1,4 +1,4 @@
-/*! Architecture as Code · généré depuis src/main/c4 et src/main/core. npm run sync:c4 */
+/*! Architecture as Code · generated from src/main/c4 and src/main/core. npm run sync:c4 */
 ;(function(factory){
 if(typeof module==='object'&&module.exports)module.exports=factory();else if(typeof define==='function'&&define.amd)define([],factory);else globalThis.C4=factory()
 })(function(){function require(name){throw Error(name)} const module={exports:{}},exports=module.exports;
@@ -402,7 +402,7 @@ function layout(graph, spec = {}) {
       used.push(...segments(points));
     }
     if (failure) {
-      if (extra === 160) throw new Error("Routage impossible : " + failure.from + " \u2192 " + failure.to);
+      if (extra === 160) throw new Error("Could not route: " + failure.from + " \u2192 " + failure.to);
       continue;
     }
     for (const e of edges) e.caption = caption(e, blocks, used);
@@ -442,73 +442,73 @@ function pathData(ps, curved) {
 var c4_default = {
   types: {
     enterprise: {
-      label: "Entreprise",
+      label: "Enterprise",
       color: "#415475",
       shape: "box",
       opacity: 0.15
     },
     softwaresystem: {
-      label: "Syst\xE8me",
+      label: "System",
       color: "#2454a5",
       shape: "box",
       opacity: 0.25
     },
     existingsystem: {
-      label: "Syst\xE8me existant",
+      label: "Existing system",
       color: "#50647e",
       shape: "box",
       opacity: 0.15
     },
     container: {
-      label: "Conteneur",
+      label: "Container",
       color: "#1466b8",
       shape: "box",
       opacity: 0.2
     },
     component: {
-      label: "Composant",
+      label: "Component",
       color: "#6152ac",
       shape: "component",
       opacity: 0.13
     },
     database: {
-      label: "Base de donn\xE9es",
+      label: "Database",
       color: "#0c7580",
       shape: "storage",
       opacity: 0.13
     },
     person: {
-      label: "Personne",
+      label: "Person",
       color: "#137555",
       shape: "person",
       opacity: 0.13
     },
     staff: {
-      label: "Personnel",
+      label: "Staff",
       color: "#9b5075",
       shape: "person",
       opacity: 0.13
     },
     mobileApp: {
-      label: "Application mobile",
+      label: "Mobile app",
       color: "#1867ae",
       shape: "mobile",
       opacity: 0.13
     },
     spa: {
-      label: "Application web",
+      label: "Web app",
       color: "#1867ae",
       shape: "browser",
       opacity: 0.13
     },
     system: {
-      label: "Syst\xE8me",
+      label: "System",
       color: "#2454a5",
       shape: "box",
       opacity: 0.25
     },
     group: {
-      label: "Entreprise",
+      label: "Enterprise",
       color: "#415475",
       shape: "box",
       opacity: 0.15
@@ -542,13 +542,13 @@ function index(model, issue = (_id, message) => {
   throw Error(message);
 }) {
   if (!Array.isArray(model?.nodes) || !Array.isArray(model.edges ?? [])) {
-    issue("model", "Mod\xE8le nodes/edges invalide");
+    issue("model", "Invalid nodes/edges model");
     return;
   }
   const nodes = /* @__PURE__ */ new Map(), ids = /* @__PURE__ */ new Set();
   for (const n of model.nodes) {
     if (typeof n?.id !== "string" || !n.id.trim() || nodes.has(n.id)) {
-      issue(n?.id || "model", "Concept invalide ou dupliqu\xE9 : " + n?.id);
+      issue(n?.id || "model", "Invalid or duplicate concept: " + n?.id);
       continue;
     }
     nodes.set(n.id, n);
@@ -558,11 +558,11 @@ function index(model, issue = (_id, message) => {
     const path = [];
     for (let p = n.parent; p != null; p = nodes.get(p).parent) {
       if (!nodes.has(p)) {
-        issue(n.id, "Parent absent : " + p + " (" + n.id + ")");
+        issue(n.id, "Missing parent: " + p + " (" + n.id + ")");
         break;
       }
       if (path.includes(p)) {
-        issue(n.id, "Cycle de parent\xE9 : " + p);
+        issue(n.id, "Parent cycle: " + p);
         break;
       }
       path.push(p);
@@ -571,39 +571,39 @@ function index(model, issue = (_id, message) => {
   }
   const edges = (model.edges || []).map((e, i) => {
     const id = e?.id ?? "edge-" + (i + 1);
-    if (!id || ids.has(id)) issue(id || "model", "Relation dupliqu\xE9e : " + id);
+    if (!id || ids.has(id)) issue(id || "model", "Duplicate relationship: " + id);
     ids.add(id);
     for (const k of [e?.from, e?.to])
-      if (!nodes.has(k)) issue(id, "R\xE9f\xE9rence absente : " + k + " (" + id + ")");
+      if (!nodes.has(k)) issue(id, "Missing reference: " + k + " (" + id + ")");
     return { ...e, id };
   });
   return { nodes, edges, ancestors };
 }
 function computeView(model, view = {}) {
   if (typeof view === "string") {
-    assert(Object.hasOwn(model.views || {}, view), "Vue absente : " + view);
+    assert(Object.hasOwn(model.views || {}, view), "Missing view: " + view);
     view = model.views[view];
   }
   return selectView(index(model), view);
 }
 function selectView({ nodes, edges, ancestors }, view) {
-  assert(view && typeof view === "object" && !Array.isArray(view), "Vue invalide");
+  assert(view && typeof view === "object" && !Array.isArray(view), "Invalid view");
   const { include = ["*"], exclude = [], hierarchy = "full", direction = "TB", routing = "spline" } = view;
-  assert(["full", "parent", "flat"].includes(hierarchy), "Hi\xE9rarchie inconnue : " + hierarchy);
+  assert(["full", "parent", "flat"].includes(hierarchy), "Unknown hierarchy: " + hierarchy);
   assert(
     ["TB", "LR"].includes(direction) && ["ortho", "spline"].includes(routing),
-    "Direction ou routage invalide"
+    "Invalid direction or routing"
   );
   const all = [...nodes.keys()];
   function select(s) {
-    assert(typeof s === "string", "S\xE9lecteur invalide");
+    assert(typeof s === "string", "Invalid selector");
     if (s === "*") return all.filter((id2) => !ancestors.get(id2).length);
     if (s.startsWith("type:")) return all.filter((id2) => nodes.get(id2).type === s.slice(5));
     if (s.startsWith("tag:")) return all.filter((id2) => nodes.get(id2).tags?.includes(s.slice(4)));
     const incoming = s.startsWith("->"), outgoing = s.endsWith("->");
     const base = s.replace(/^->|->$/g, "").trim();
     const id = base.replace(/\.\*\*?$/, "");
-    assert(nodes.has(id), "S\xE9lecteur inconnu : " + s);
+    assert(nodes.has(id), "Unknown selector: " + s);
     if (incoming || outgoing)
       return [
         id,
@@ -615,7 +615,7 @@ function selectView({ nodes, edges, ancestors }, view) {
     if (base.endsWith(".*")) return all.filter((x) => nodes.get(x).parent === id);
     return [id];
   }
-  assert(Array.isArray(include) && Array.isArray(exclude), "include et exclude doivent \xEAtre des listes");
+  assert(Array.isArray(include) && Array.isArray(exclude), "include and exclude must be arrays");
   const denied = new Set(exclude.flatMap(select));
   const chosen = new Set(include.flatMap(select).filter((id) => !denied.has(id)));
   const visible = new Set(chosen), expanded = /* @__PURE__ */ new Set();
@@ -663,7 +663,7 @@ function validate(model, specification = {}) {
   const valid = issues.length === 0;
   for (const { id, type } of graph.nodes.values())
     if (type && !Object.hasOwn(c4_default.types, type) && !Object.hasOwn(specification.types ?? {}, type))
-      issues.push({ id, severity: "warning", message: "Type inconnu : " + type });
+      issues.push({ id, severity: "warning", message: "Unknown type: " + type });
   if (valid)
     for (const [id, view] of Object.entries(model.views || {})) {
       try {
@@ -708,7 +708,7 @@ function draw(n) {
 }
 function toSVG(g) {
   const viewBox = [g.x, g.y, g.w, g.h].join(" ");
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(g.title || "Diagramme C4")}" width="${g.w}" height="${g.h}" viewBox="${viewBox}" font-family="Arial, sans-serif">`;
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(g.title || "C4 diagram")}" width="${g.w}" height="${g.h}" viewBox="${viewBox}" font-family="Arial, sans-serif">`;
   svg += rect(g.x, g.y, g.w, g.h, 0, "#fff");
   const map = new Map(g.nodes.map((n) => [n.id, n]));
   const depth = (n) => n.parent == null ? 0 : 1 + depth(map.get(n.parent));

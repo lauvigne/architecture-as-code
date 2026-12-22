@@ -1,4 +1,4 @@
-// Ce module reste indépendant du DOM et des API Node.
+// This module runs without the DOM or Node APIs.
 const engines = { c4: require('./c4-renderer.js'), archimate: require('./archimate-renderer.js') }
 const outlineText = require('./outlines.js')
 /** @typedef {{source:string, image?:never} | {image:ImageId, title:string, ratio:number}} Item */
@@ -6,18 +6,18 @@ const outlineText = require('./outlines.js')
 
 function resolvePath(file, parent) {
   if (/^(?:[/\\]|[a-z]+:)|[\\\0?#]/i.test(file) || !/\.(json|archimate|xml)$/i.test(file))
-    throw Error('Chemin relatif attendu : ' + file)
+    throw Error('Expected a relative path: ' + file)
   const segments = parent.split('/').slice(0, -1)
   for (const item of file.split('/')) {
     if (item === '..') {
-      if (!segments.length) throw Error('Chemin hors projet : ' + file)
+      if (!segments.length) throw Error('Path is outside the project: ' + file)
       segments.pop()
     } else if (item && item !== '.') segments.push(item)
   }
   return segments.join('/')
 }
 
-// Une session possède ses images, ses abonnements et un brouillon non persistant.
+// Each session owns its images, subscriptions, and in-memory draft.
 /**
  * @param {WorkspaceService} workspace
  * @param {ImagesService} images
@@ -76,11 +76,11 @@ function createPreview(workspace, images, editor, notify, markdown, close = () =
   async function read(path) {
     if (/\.(archimate|xml)$/i.test(path)) {
       const bytes = await workspace.ReadBytesAsync(path)
-      if (!bytes) throw Error('Lecture impossible : ' + path)
+      if (!bytes) throw Error('Could not read: ' + path)
       return bytes
     }
     const result = await workspace.ReadFileAsync(path)
-    if (result.text == null) throw Error(path + ' · ' + (result.error || 'Lecture impossible'))
+    if (result.text == null) throw Error(path + ' · ' + (result.error || 'Could not read the file'))
     return result.text
   }
   /** @param {string} source */
@@ -134,7 +134,7 @@ function createPreview(workspace, images, editor, notify, markdown, close = () =
         importer: () => require('./archimate-import.js'),
         resolvePath,
         read: /** @param {string} path */ (path) => {
-          if (!valid()) throw Error('Lecture remplacée')
+          if (!valid()) throw Error('Read superseded')
           deps.add(path)
           watch(path)
           return read(path)
@@ -150,7 +150,7 @@ function createPreview(workspace, images, editor, notify, markdown, close = () =
         prose(input.slice(pos, part.start))
         if (part.svg) {
           const image = images.FromSvg(outlineText(part.svg))
-          if (image == null) throw Error('SVG refusé : ' + part.title)
+          if (image == null) throw Error('SVG rejected: ' + part.title)
           const size = /width="([\d.]+)" height="([\d.]+)"/.exec(part.svg)
           items.push({
             session: markdown.createSession(part, engines[part.type]),
@@ -194,7 +194,7 @@ function createPreview(workspace, images, editor, notify, markdown, close = () =
   /** @param {string} path */
   function open(path) {
     if (closed || !path || !/\.md$/i.test(path) || /(^\/|\\|(^|\/)\.\.(\/|$)|:)/.test(path))
-      throw Error('Choisir un fichier Markdown du projet')
+      throw Error('Choose a Markdown file in the project')
     prune(new Set())
     close()
     release(state.items)

@@ -65,7 +65,7 @@ function activate(context) {
         })
         entry.watchers.set(directory, watcher)
       } catch {
-        // La lecture rendra compte d’un dossier manquant ou inaccessible.
+        // Reading will report a missing or inaccessible folder.
       }
     }
     compile(input, {
@@ -75,13 +75,13 @@ function activate(context) {
       async read(url) {
         const target = new URL(url)
         if (!vscode.workspace.isTrusted || folder?.scheme !== 'file' || target.protocol !== 'file:' || target.host)
-          throw Error('Les inclusions exigent un dossier local ouvert et approuvé.')
+          throw Error('Inclusions require an open, trusted local folder.')
         const file = fileURLToPath(target)
-        if (!inside(folder.fsPath, file)) throw Error('Inclusion hors du dossier de travail.')
+        if (!inside(folder.fsPath, file)) throw Error('Inclusion is outside the workspace folder.')
         watch(file)
         const [root, realFile] = await Promise.all([fs.promises.realpath(folder.fsPath), fs.promises.realpath(file)])
-        if (!inside(root, realFile)) throw Error('Inclusion hors du dossier de travail.')
-        if (!(await fs.promises.stat(realFile)).isFile()) throw Error('Fichier ordinaire attendu.')
+        if (!inside(root, realFile)) throw Error('Inclusion is outside the workspace folder.')
+        if (!(await fs.promises.stat(realFile)).isFile()) throw Error('Expected a regular file.')
         watch(realFile)
         const open = vscode.workspace.textDocuments.find((doc) =>
           doc.uri.scheme === 'file' && [file, realFile].includes(doc.uri.fsPath) && doc.isDirty)

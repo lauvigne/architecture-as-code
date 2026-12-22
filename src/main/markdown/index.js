@@ -1,12 +1,12 @@
 function merge(a, b) {
   const out = { ...a }
   for (const [k, v] of Object.entries(b)) {
-    if (['__proto__', 'constructor', 'prototype'].includes(k)) throw Error('Clé interdite : ' + k)
+    if (['__proto__', 'constructor', 'prototype'].includes(k)) throw Error('Disallowed key: ' + k)
     out[k] = v && typeof v === 'object' && !Array.isArray(v) ? merge(out[k], v) : v
   }
   return out
 }
-// Sous-ensemble de front matter volontairement limité aux chemins des modèles et spécifications.
+// The supported front matter subset is limited to model and specification paths.
 function frontMatter(input) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(input)
   const paths = {}
@@ -37,7 +37,7 @@ function parse(input, mode) {
     const type = (saved?.[1] || match[2]).trim(),
       start = m.index,
       body = lines.lastIndex
-    // En détection seule, ignorer le JSON et les exemples dans une clôture externe.
+    // During detection, skip JSON and examples inside an outer code fence.
     if (probe && ['c4', 'archimate'].includes(type)) return true
     const close = saved
       ? /^-->[ \t]*$/
@@ -50,7 +50,7 @@ function parse(input, mode) {
     }
     const line = input.slice(0, start).split('\n').length
     if (!end?.[0]) {
-      const error = 'Bloc ' + type + ' non fermé, ligne ' + line
+      const error = 'Unclosed ' + type + ' block on line ' + line
       if (!preview) throw Error(error)
       parts.push({ type, start, stop: input.length, line, error })
       break
@@ -59,9 +59,9 @@ function parse(input, mode) {
     let value, error
     try {
       value = JSON.parse(raw)
-      if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Objet attendu')
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Expected an object')
     } catch (e) {
-      error = 'Ligne ' + line + ' : ' + e.message
+      error = 'Line ' + line + ': ' + e.message
       if (!preview) throw Error(error)
     }
     let stop = end.index + end[1].length
@@ -83,9 +83,9 @@ export function createResolver(
   return async function resolve(obj, parent = base, stack = [], native = false) {
     const { $include: file, ...local } = obj
     if (file === undefined) return merge({}, local)
-    if (typeof file !== 'string' || !file || !parent || !read) throw Error('Inclusion invalide : ' + file)
+    if (typeof file !== 'string' || !file || !parent || !read) throw Error('Invalid inclusion: ' + file)
     const url = resolvePath(file, parent)
-    if (stack.includes(url)) throw Error('Inclusion circulaire : ' + file)
+    if (stack.includes(url)) throw Error('Circular inclusion: ' + file)
     if (!cache.has(url))
       cache.set(
         url,
@@ -100,9 +100,9 @@ export function createResolver(
     try {
       source = JSON.parse(await cache.get(url))
     } catch (e) {
-      throw Error(file + ' : ' + e.message)
+      throw Error(file + ': ' + e.message)
     }
-    if (!source || typeof source !== 'object' || Array.isArray(source)) throw Error('Objet attendu : ' + file)
+    if (!source || typeof source !== 'object' || Array.isArray(source)) throw Error('Expected an object: ' + file)
     return merge(await resolve(source, url, [...stack, url], native), local)
   }
 }
@@ -122,7 +122,7 @@ export async function compile(input, { engines, resolveModels = false, preview =
   async function getResource(key, block) {
     if (resources.has(key)) return resources.get(key)
     const list = doc.parts.filter((p) => p.type === block)
-    if (list.length > 1) throw Error('Plusieurs blocs ' + block)
+    if (list.length > 1) throw Error('Multiple blocks: ' + block)
     if (list[0]?.error) throw Error(list[0].error)
     const path = doc.paths[key],
       local = list[0]?.value || {}
@@ -144,7 +144,7 @@ export async function compile(input, { engines, resolveModels = false, preview =
       const spec = part.type === 'c4' ? await getResource('specification', 'c4-spec') : undefined
       const view = await resolve(part.value)
       if (view.id) {
-        if (names.has(view.id)) throw Error('Vue dupliquée : ' + view.id)
+        if (names.has(view.id)) throw Error('Duplicate view: ' + view.id)
         names.add(view.id)
       }
       const engine = engines[part.type]
@@ -159,7 +159,7 @@ export async function compile(input, { engines, resolveModels = false, preview =
       })
       views.push(part)
     } catch (e) {
-      const message = 'Vue ligne ' + part.line + ' : ' + e.message
+      const message = 'View on line ' + part.line + ': ' + e.message
       if (preview) {
         part.error = message
         continue

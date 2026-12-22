@@ -1,23 +1,23 @@
 ---
-type: Exemple
-title: Services bancaires
-description: Deux vues d’un modèle JSON partagé.
+type: Example
+title: Banking services
+description: Two views of a shared JSON model.
 c4:
   model: bigbank.json
   specification: ../specifications/c4.json
 ---
 
-# Services bancaires
+# Banking services
 
-Le portail et l’application mobile partagent une API.
+The portal and mobile app share an API.
 
 ```c4
 {"id":"channels","include":["spa","mobile","api"],"direction":"LR","hierarchy":"parent"}
 ```
 
-## Sécurité
+## Security
 
-Ces composants assurent la connexion et le changement de mot de passe.
+These components ensure login and password change.
 
 ```c4
 {"id":"security","include":["tag:security"],"hierarchy":"parent","routing":"ortho"}

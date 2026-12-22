@@ -7,7 +7,7 @@ const article = (page) => page.locator('#document')
 const selected = (page) => page.locator('#tree [aria-current="page"]')
 const fence = (type, json) => '~~~' + type + '\n' + JSON.stringify(json) + '\n~~~\n\n'
 
-test('CLI-01 à CLI-03, NAV-03 · le paquet démarre dans la racine et survit à la fermeture de l’onglet', async ({ context, project }) => {
+test('CLI-01 to CLI-03, NAV-03 · package starts at the root and survives tab closure', async ({ context, project }) => {
   await project.put('README.md', '# Accueil')
   await project.put('index.md', '# Index')
   const preview = await project.launch()
@@ -23,7 +23,7 @@ test('CLI-01 à CLI-03, NAV-03 · le paquet démarre dans la racine et survit à
   await expect(fetch(preview.url)).rejects.toThrow()
 })
 
-test('NAV-01 à NAV-03 · filtrer, trier et appliquer les trois états d’accueil', async ({ page, project }) => {
+test('NAV-01 to NAV-03 · filtering, sorting, and all three initial states', async ({ page, project }) => {
   await project.put('.gitignore', 'README.md\n*.draft.md\n')
   await project.put('.git/note.md', '# Privé')
   await project.put('README.md', '# Ignoré')
@@ -47,11 +47,11 @@ test('NAV-01 à NAV-03 · filtrer, trier et appliquer les trois états d’accue
   await preview.stop()
   preview = await project.launch()
   await page.goto(preview.url)
-  await expect(article(page)).toContainText('Choisissez un document Markdown.')
+  await expect(article(page)).toContainText('Choose a Markdown document.')
   await expect(selected(page)).toHaveCount(0)
 })
 
-test('LIEN-01 à LIEN-04, REN-01 et REN-03 · navigation, HTML passif et ressources locales', async ({ page, project }) => {
+test('LIEN-01 to LIEN-04, REN-01 and REN-03 · navigation, passive HTML, and local resources', async ({ page, project }) => {
   await project.put('.gitignore', 'ignoré.md\nimage.svg\n')
   await project.put('ignoré.md', '# Ignoré')
   await project.put('image.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>')
@@ -79,11 +79,11 @@ test('LIEN-01 à LIEN-04, REN-01 et REN-03 · navigation, HTML passif et ressour
   await expect(main.locator('iframe, script')).toHaveCount(0)
   await expect(main.locator('code')).toHaveText(['graph TD\n', '@startuml\n@enduml\n'])
   await expect.poll(() => main.getByRole('img', { name: 'Locale' }).evaluate((img) => img.naturalWidth)).toBe(10)
-  await expect(main.getByRole('link', { name: 'Ouvrir l’image' })).toHaveAttribute('target', '_blank')
+  await expect(main.getByRole('link', { name: 'Open image' })).toHaveAttribute('target', '_blank')
   await expect(main.getByRole('link', { name: 'Web' })).toHaveAttribute('target', '_blank')
   await expect(main.getByText('Annexe')).not.toHaveAttribute('href')
   expect(remote).toEqual([])
-  for (const [label, error] of [['Absent', 'introuvable'], ['Ignoré', 'ignoré par le .gitignore'], ['Extérieur', 'hors du projet']]) {
+  for (const [label, error] of [['Absent', 'not found'], ['Ignoré', 'ignored by .gitignore'], ['Extérieur', 'outside the project']]) {
     await main.getByRole('link', { name: label }).click()
     await expect(page.getByRole('status')).toContainText(error)
     await expect(selected(page)).toHaveText('README.md')
@@ -105,7 +105,7 @@ test('LIEN-01 à LIEN-04, REN-01 et REN-03 · navigation, HTML passif et ressour
   expect(await fs.readFile(path.join(project.root, 'ignoré.md'), 'utf8')).toBe('# Ignoré')
 })
 
-test('NAV-04 et LIEN-02 · ajouter, déplacer et supprimer un document pendant la consultation', async ({ page, project }) => {
+test('NAV-04 and LIEN-02 · adding, moving, and deleting documents while browsing', async ({ page, project }) => {
   await project.put('README.md', '# Accueil')
   const { url } = await project.launch()
   await page.goto(url)
@@ -122,11 +122,11 @@ test('NAV-04 et LIEN-02 · ajouter, déplacer et supprimer un document pendant l
   await page.goForward()
   await expect(selected(page)).toHaveText('nouveau.md')
   await fs.rm(path.join(project.root, 'guide', 'nouveau.md'))
-  await expect(article(page)).toContainText('Le document ouvert a été supprimé')
+  await expect(article(page)).toContainText('The open document was deleted')
   await expect(selected(page)).toHaveCount(0)
 })
 
-test('REN-02 et REN-05 à REN-07 · dépendances, recalcul concurrent et erreur à son emplacement', async ({ context, page, project }) => {
+test('REN-02 and REN-05 to REN-07 · dependencies, concurrent rendering, and inline errors', async ({ context, page, project }) => {
   const view = fence('c4', { id: 'principal', $include: 'vues/vue.json' })
   const src = '# Architecture\n\n' + view + Array.from({ length: 28 }, (_, i) => 'Paragraphe ' + i).join('\n\n')
   await project.put('README.md', src)
@@ -157,7 +157,7 @@ test('REN-02 et REN-05 à REN-07 · dépendances, recalcul concurrent et erreur 
     const caption = article(page).locator('.aac-crumbs strong')
     await expect(caption).toHaveText('Version initiale')
     const initial = await graphic.getAttribute('viewBox')
-    await page.getByRole('button', { name: 'Agrandir' }).click()
+    await page.getByRole('button', { name: 'Zoom in' }).click()
     await expect(graphic).not.toHaveAttribute('viewBox', initial)
     await page.locator('#tree summary').filter({ hasText: 'autres' }).click()
     await article(page).getByText('Paragraphe 22', { exact: true }).scrollIntoViewIfNeeded()
@@ -177,7 +177,7 @@ test('REN-02 et REN-05 à REN-07 · dépendances, recalcul concurrent et erreur 
     expect(Math.abs(await page.locator('#viewer').evaluate((viewer) => viewer.scrollTop) - offset)).toBeLessThan(3)
     await expect(page.locator('#tree details').filter({ hasText: 'autres' })).toHaveAttribute('open', '')
     await project.put('README.md', frontmatter + src + '\n\n~~~c4\n{\n~~~\n\n## Texte conservé')
-    await expect(article(page).locator('.diagram-state.error')).toContainText('Ligne')
+    await expect(article(page).locator('.diagram-state.error')).toContainText('Line')
     await expect(article(page).getByRole('heading', { name: 'Texte conservé' })).toBeAttached()
     await expect(graphic).toHaveCount(1)
     await project.put('README.md', frontmatter + src + '\n\n' + fence('c4', { id: 'second', include: ['*'] }))
@@ -205,7 +205,7 @@ async function readPdf(buffer) {
   }
 }
 
-test('PDF-01 à PDF-04 · imprimer les vues entières et garder les légendes sur la page du diagramme', async ({ page, project }) => {
+test('PDF-01 to PDF-04 · print complete diagrams with captions on the same page', async ({ page, project }) => {
   const nodes = Array.from({ length: 11 }, (_, i) => ({ id: 'n' + i, label: 'ACTEUR-' + i, type: 'person' }))
   const edges = nodes.slice(1).map((node, i) => ({ from: nodes[i].id, to: node.id }))
   const diagram = (title, direction, include) => fence('c4', { id: title, title, direction, include })
@@ -221,9 +221,9 @@ test('PDF-01 à PDF-04 · imprimer les vues entières et garder les légendes su
   const diagrams = article(page).locator('.aac svg')
   await expect(diagrams).toHaveCount(4)
   const viewBox = await diagrams.first().getAttribute('viewBox')
-  await page.getByRole('button', { name: 'Agrandir' }).first().click()
+  await page.getByRole('button', { name: 'Zoom in' }).first().click()
   await expect(diagrams.first()).not.toHaveAttribute('viewBox', viewBox)
-  await page.getByRole('button', { name: 'Imprimer', exact: true }).click()
+  await page.getByRole('button', { name: 'Print', exact: true }).click()
   await expect(page.locator('#print-warning')).toBeVisible()
   expect(await page.locator('.print-diagram svg').first().getAttribute('viewBox')).toBe(viewBox)
   const figures = await page.locator('.print-diagram').evaluateAll((elements) => elements.map((figure) => {
@@ -240,12 +240,12 @@ test('PDF-01 à PDF-04 · imprimer les vues entières et garder les légendes su
   expect(figures[2].width).toBeLessThan(figures[2].originalWidth)
   expect(figures[0].width).toBe(figures[1].width)
   for (const figure of figures) expect(figure.printed).toBeCloseTo(figure.view, 6)
-  await page.getByRole('button', { name: 'Fermer' }).click()
+  await page.getByRole('button', { name: 'Close' }).click()
 
   for (const [format, dimensions] of [['a4', [595, 842]], ['a4-wide', [842, 595]], ['a3', [842, 1191]]]) {
-    await page.getByRole('button', { name: 'Imprimer', exact: true }).click()
-    await page.getByLabel('Format du PDF').selectOption(format)
-    await page.getByRole('button', { name: 'Fermer' }).click()
+    await page.getByRole('button', { name: 'Print', exact: true }).click()
+    await page.getByLabel('PDF paper size').selectOption(format)
+    await page.getByRole('button', { name: 'Close' }).click()
     const pages = await readPdf(await page.pdf({ preferCSSPageSize: true }))
     for (const { size } of pages) expect(size.map(Math.round)).toEqual(dimensions)
     const pageFor = (text) => pages.findIndex((entry) => entry.text.includes(text))
@@ -267,9 +267,9 @@ test('PDF-01 à PDF-04 · imprimer les vues entières et garder les légendes su
     diagram('REPORTE-ENTIER', 'LR', ['n0']))
   await page.getByRole('link', { name: 'report.md', exact: true }).click()
   await expect(diagrams).toHaveCount(1)
-  await page.getByRole('button', { name: 'Imprimer', exact: true }).click()
-  await page.getByLabel('Format du PDF').selectOption('a4')
-  await page.getByRole('button', { name: 'Fermer' }).click()
+  await page.getByRole('button', { name: 'Print', exact: true }).click()
+  await page.getByLabel('PDF paper size').selectOption('a4')
+  await page.getByRole('button', { name: 'Close' }).click()
   const [beforeBreak, afterBreak] = await readPdf(await page.pdf({ preferCSSPageSize: true }))
   expect(beforeBreak.text).toContain('DERNIERE-LIGNE')
   expect(beforeBreak.text).not.toContain('ACTEUR-0')
@@ -277,7 +277,7 @@ test('PDF-01 à PDF-04 · imprimer les vues entières et garder les légendes su
   expect(afterBreak.text).toContain('REPORTE-ENTIER')
 })
 
-test('REN-02 à REN-04 · le lecteur C4 et ArchiMate fonctionne hors ligne avec le paquet seul', async ({ context, page, project }) => {
+test('REN-02 to REN-04 · C4 and ArchiMate viewer works offline with only the package', async ({ context, page, project }) => {
   await fs.cp(path.join(project.repo, 'docs', 'examples'), path.join(project.root, 'examples'), { recursive: true })
   const before = (await fs.readdir(project.root, { recursive: true })).sort()
   const { url } = await project.launch()
@@ -300,7 +300,7 @@ test('REN-02 à REN-04 · le lecteur C4 et ArchiMate fonctionne hors ligne avec 
   expect((await fs.readdir(project.root, { recursive: true })).sort()).toEqual(before)
 })
 
-test('Skill ArchiMate · le ZIP installé ouvre le projet et imprime une vue native', async ({ page, project, skillCli }) => {
+test('ArchiMate skill · installed ZIP opens the project and prints a native view', async ({ page, project, skillCli }) => {
   await fs.cp(path.join(project.repo, 'docs', 'examples'), path.join(project.root, 'examples'), { recursive: true })
   await project.put('README.md', '# Dossier de travail\n\n[Architecture](examples/mixed/architecture.md)')
   const { url } = await project.launch(skillCli)
@@ -308,8 +308,8 @@ test('Skill ArchiMate · le ZIP installé ouvre le projet et imprime une vue nat
   await expect(article(page).getByRole('heading', { name: 'Dossier de travail' })).toBeVisible()
   await article(page).getByRole('link', { name: 'Architecture' }).click()
   await expect(article(page).locator('.aac svg')).toHaveCount(2)
-  await page.getByRole('button', { name: 'Imprimer', exact: true }).click()
-  await page.getByRole('button', { name: 'Fermer' }).click()
+  await page.getByRole('button', { name: 'Print', exact: true }).click()
+  await page.getByRole('button', { name: 'Close' }).click()
   const pages = await readPdf(await page.pdf({ preferCSSPageSize: true }))
   expect(pages.map(({ text }) => text).join('\n')).toContain('Layered View')
 })

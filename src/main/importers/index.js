@@ -9,13 +9,13 @@ import { unzipSync, strFromU8, zlibSync } from 'fflate'
 
 import { parseArchimate } from '../resources/archimate/model/io/archimate-xml/parse'
 
-// OpenCode refuse les références circulaires dès l'affectation. Un arbre
-// descendant suffit au lecteur Archi. La pile garde les parents hors des nœuds.
+// OpenCode rejects circular references on assignment. A tree with
+// child links suffices for the Archi reader. The stack tracks parents separately.
 function readXml(xml) {
   const { XMLReader } = step('SAX', () => require('@xmldom/xmldom/lib/sax'))
   const reader = new XMLReader()
   const stack = []
-  const doc = { createTextNode: () => fail('Texte hors du modèle') }
+  const doc = { createTextNode: () => fail('Text outside the model') }
   function fail(message) {
     throw Error(message)
   }
@@ -32,7 +32,7 @@ function readXml(xml) {
     endPrefixMapping: ignore,
     startCDATA: ignore,
     endCDATA: ignore,
-    startDTD: () => fail('DTD interdite'),
+    startDTD: () => fail('DTD is not allowed'),
     startElement(namespaceURI, localName, tagName, attributes) {
       const attrs = Object.create(null)
       for (let i = 0; i < attributes.length; i++) attrs[attributes.getQName(i)] = attributes.getValue(i)
@@ -47,9 +47,9 @@ function readXml(xml) {
           attrs[key] = value
         },
       }
-      if (stack.length > 512) fail('Modèle trop profond')
+      if (stack.length > 512) fail('Model is nested too deeply')
       if (this.currentElement) this.currentElement.children.push(node)
-      else if (doc.documentElement) fail('Racine XML dupliquée')
+      else if (doc.documentElement) fail('Duplicate XML root')
       else doc.documentElement = node
       stack.push(node)
       this.currentElement = node
@@ -67,7 +67,7 @@ function readXml(xml) {
     { xml: 'http://www.w3.org/XML/1998/namespace' },
     { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" },
   )
-  if (!doc.documentElement || stack.length) fail('Document XML incomplet')
+  if (!doc.documentElement || stack.length) fail('Incomplete XML document')
   return doc
 }
 const MB = 1024 ** 2
@@ -84,14 +84,14 @@ function base64(bytes) {
   }
   return out
 }
-// PNG RGBA sans filtre, pour les TIFF non pris en charge par les lecteurs SVG.
+// Unfiltered RGBA PNG for TIFF images unsupported by SVG readers.
 function png(bytes) {
   const UTIF = require('utif')
   const buffer = bytes.slice().buffer,
     [page] = UTIF.decode(buffer)
   const w = page.t256[0],
     h = page.t257[0]
-  if (!w || !h || w * h > 16000000) throw Error('Dimensions TIFF invalides')
+  if (!w || !h || w * h > 16000000) throw Error('Invalid TIFF dimensions')
   UTIF.decodeImage(buffer, page)
   const rgba = UTIF.toRGBA8(page),
     scan = new Uint8Array((4 * w + 1) * h)
@@ -126,24 +126,24 @@ export function load(input) {
     xml = input
   if (typeof input !== 'string') {
     let bytes = new Uint8Array(input)
-    if (bytes.length > 64 * MB) throw Error('Document trop volumineux')
+    if (bytes.length > 64 * MB) throw Error('Document is too large')
     if (bytes[0] === 80 && bytes[1] === 75) {
       let total = 0,
         count = 0
       files = unzipSync(bytes, {
         filter: (e) => {
           if (++count > 4096 || (total += e.originalSize) > 128 * MB || e.originalSize > 32 * MB)
-            throw Error('Limites ZIP dépassées')
+            throw Error('ZIP limits exceeded')
           return e.name === 'model.xml' || /^images\/[\w .-]+\.(png|jpe?g|gif|bmp|ico|tiff?)$/i.test(e.name)
         },
       })
       bytes = files['model.xml']
-      if (!bytes) throw Error('Archive sans model.xml')
+      if (!bytes) throw Error('Archive is missing model.xml')
     }
     xml = strFromU8(bytes)
   }
   if (xml.length > 32 * MB || /<!DOCTYPE|<!ENTITY/i.test(xml))
-    throw Error('XML trop volumineux ou DTD interdite')
+    throw Error('XML is too large or contains a disallowed DTD')
   const doc = step('XML', () => readXml(xml))
   const ids = new Set(),
     issues = []
@@ -153,14 +153,14 @@ export function load(input) {
     for (let i = el.children.length - 1; i >= 0; i--) pending.push(el.children[i])
     const id = el.getAttribute('id')
     if (!id) continue
-    if (Object.hasOwn(Object.prototype, id)) throw Error('Identifiant réservé : ' + id)
+    if (Object.hasOwn(Object.prototype, id)) throw Error('Reserved identifier: ' + id)
     if (ids.has(id)) {
-      issues.push({ severity: 'error', id, message: 'Identifiant dupliqué' })
+      issues.push({ severity: 'error', id, message: 'Duplicate identifier' })
       el.setAttribute('id', id + '-duplicate-' + ids.size)
     }
     ids.add(el.getAttribute('id'))
   }
-  const model = step('Modèle', () => parseArchimate(doc))
+  const model = step('Model', () => parseArchimate(doc))
   for (const c of Object.values(model.connections)) {
     const target = model.nodes[c.targetId] || model.connections[c.targetId]
     if (target) (target.targetConnectionIds ??= []).push(c.id)

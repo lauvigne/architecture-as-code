@@ -1,4 +1,4 @@
-// Adapté de archi-online (MIT), voir LICENSE.txt.
+// Adapted from archi-online (MIT). See LICENSE.txt.
 import { parseFontStyle, serializeFontStyle } from "../../font-style";
 const ARCHIMATE_NS = "http://www.archimatetool.com/archimate";
 function typeOf(el) {
@@ -65,7 +65,7 @@ function parseNodeStyle(el, node) {
   node.alpha = intAttr(el, "alpha");
   node.lineAlpha = intFeature(el, "lineAlpha") ?? intAttr(el, "lineAlpha");
   node.textAlignment = intAttr(el, "textAlignment");
-  // Archi omet la position haute par défaut des occurrences de concepts.
+  // Archi omits the default top position on concept occurrences.
   node.textPosition = intAttr(el, "textPosition") ?? (node.nodeType === "element" ? 0 : void 0);
   node.lineWidth = intAttr(el, "lineWidth");
   node.labelExpression = feature(el, "labelExpression");

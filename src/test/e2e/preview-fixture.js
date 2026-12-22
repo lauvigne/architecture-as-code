@@ -71,7 +71,7 @@ module.exports = test.extend({
           const match = /http:\/\/127\.0\.0\.1:\d+\/\r?\n/.exec(stdout)
           if (match) resolve(match[0].trim())
         })
-        closed.then(([code]) => reject(Error(`Le CLI a quitté avec le code ${code}. ${stderr}`)), reject)
+        closed.then(([code]) => reject(Error(`The CLI exited with code ${code}. ${stderr}`)), reject)
       })
       return {
         url,

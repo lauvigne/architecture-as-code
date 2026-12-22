@@ -1,4 +1,4 @@
-// Adapté de archi-online (MIT), voir LICENSE.txt.
+// Adapted from archi-online (MIT). See LICENSE.txt.
 const relationsMatrix = {
   ApplicationCollaboration: {
     ApplicationCollaboration: "cfgostv",

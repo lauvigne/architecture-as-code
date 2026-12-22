@@ -39,14 +39,14 @@ function diagram(model, request = {}) {
   const seen = new Set(),
     requested = saved
   while (saved && !isDiagram(model, saved)) {
-    if (seen.has(saved.id)) throw Error('Référence circulaire de vue : ' + saved.id)
+    if (seen.has(saved.id)) throw Error('Circular view reference : ' + saved.id)
     seen.add(saved.id)
     view = { ...saved, ...view, view: saved.view }
     saved = view.view ? findView(model, view.view) : null
   }
-  if (view.layout != null && !['native', 'auto'].includes(view.layout)) throw Error('Placement invalide')
+  if (view.layout != null && !['native', 'auto'].includes(view.layout)) throw Error('Invalid layout')
   if (view.showNestedRelationships != null && typeof view.showNestedRelationships !== 'boolean')
-    throw Error('showNestedRelationships attend un booléen')
+    throw Error('showNestedRelationships must be a boolean')
   const fixed = !!saved && view.layout !== 'auto'
   const direction = view.direction || 'TB',
     routing = fixed ? 'native' : view.routing || 'ortho'
@@ -68,7 +68,7 @@ function diagram(model, request = {}) {
     : select(model, view)
   const issues = [...model.issues, ...selection.issues]
   if (!['TB', 'LR'].includes(direction) || !['ortho', 'spline', 'native'].includes(routing))
-    throw Error('Direction ou routage invalide')
+    throw Error('Invalid direction or routing')
   const nodes = selection.nodes.map((n) => {
     const element = model.elements[n.elementId],
       ref = model.views[n.refViewId]
@@ -84,7 +84,7 @@ function diagram(model, request = {}) {
     const chain = new Set([n.id])
     for (let p = n.parent; p; p = byId.get(p)?.parent) {
       if (chain.has(p) || !byId.has(p)) {
-        issues.push({ severity: 'error', id: n.id, message: 'Hiérarchie invalide' })
+        issues.push({ severity: 'error', id: n.id, message: 'Invalid hierarchy' })
         delete n.parent
         break
       }
@@ -111,7 +111,7 @@ function diagram(model, request = {}) {
     : layout({ nodes, edges: base, direction, routing }, { measure })
   const map = new Map(placed.nodes.map((n) => [n.id, n]))
   const routes = new Map(placed.edges.map((e) => [e.id, e]))
-  // Les connexions secondaires sont projetées sur le milieu du tracé déjà calculé.
+  // Attach secondary connections at the midpoint of the computed route.
   function anchor(id) {
     const n = map.get(id)
     if (n) return { x: n.x, y: n.y, width: n.w, height: n.h }
@@ -143,7 +143,7 @@ function diagram(model, request = {}) {
           direction === 'LR',
           [0, 0],
         )
-        if (!points) issues.push({ severity: 'warning', id: e.id, message: 'Tracé de secours' })
+        if (!points) issues.push({ severity: 'warning', id: e.id, message: 'Fallback route' })
       }
       points ??= connectionPolyline(a, b, fixed ? e.bendpoints || [] : [])
       if (
@@ -163,7 +163,7 @@ function diagram(model, request = {}) {
   for (const e of edges) {
     const link = routes.get(e.id)
     if (!link) {
-      issues.push({ id: e.id, severity: 'error', message: 'Connexion non résolue' })
+      issues.push({ id: e.id, severity: 'error', message: 'Unresolved connection' })
       continue
     }
     if (fixed && link.label) {
@@ -223,7 +223,7 @@ export function viewsFor(model, id) {
         : contains(select(model, diagram), id)
       if (matches) result.push({ id: v.id, name: v.name || v.title || v.id })
     } catch {
-      /* Une vue invalide ne doit pas bloquer les autres. */
+      /* Keep other views available if one is invalid. */
     }
   }
   return result
@@ -286,7 +286,7 @@ export function toSVG(g) {
       `${dashAttribute}d="${pathData(e.points, g.routing === 'spline')}"/>` +
       `${serialize(style.decorations?.(e.points, stroke))}</g>`
   }
-  // Dessiner les libellés après les tracés pour les garder au premier plan.
+  // Draw labels after the routes to keep them in the foreground.
   for (const e of g.edges) {
     const c = e.caption
     if (!c) continue

@@ -1,14 +1,14 @@
 ---
-type: Exemple
-title: Contexte bancaire
-description: Surcharge locale d’une vue externe.
+type: Example
+title: Banking context
+description: Local override of an external view.
 c4:
   model: bigbank.json
 ---
 
-# Contexte bancaire
+# Banking context
 
-La banque en ligne interroge le système central et notifie le client par courriel.
+The online banking system queries the mainframe and notifies the customer by email.
 
 ```c4
 {"$include":"context.json","id":"context","direction":"TB"}

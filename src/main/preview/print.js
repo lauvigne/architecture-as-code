@@ -80,7 +80,7 @@ export function preparePrinting(diagrams, article) {
     output.classList.remove('measure-print')
     warning.hidden = !tooSmall
     warning.textContent = tooSmall
-      ? 'Les libellés de certains diagrammes peuvent être trop petits. Essayez le format paysage ou A3.'
+      ? 'Some diagram labels may be too small. Try landscape orientation or A3 paper.'
       : ''
   }
 

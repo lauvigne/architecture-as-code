@@ -1,49 +1,49 @@
 ---
 name: architecture-archimate
-description: Explore, rétro-documente et fait évoluer une architecture ArchiMate à partir des sources du projet. Valide les modèles, rend les vues en SVG, ouvre un aperçu Markdown imprimable en PDF et prépare les transferts Open Exchange vers Archi.
+description: Explore, document, and evolve ArchiMate architecture from project sources. Validate models, render SVG views, open a printable Markdown preview, and export Open Exchange XML for Archi.
 metadata:
   version: "@version@"
 ---
 
-# Modéliser une architecture ArchiMate
+# Model an ArchiMate architecture
 
-## Identifier les sources du projet
+## Identify the project sources
 
-1. Pars de la demande et des consignes du projet, notamment `AGENTS.md`. Repère la documentation d’architecture, ses décisions et la source qu’elle désigne comme faisant autorité.
-2. À défaut de lien explicite, cherche les fichiers `.archimate`, les blocs Markdown `archimate` ou `archimate-model` et leurs déclarations de modèles. Suis `archimate.model` ou `architecture.archimate` depuis le document, puis les `$include` depuis chaque fichier qui les déclare.
-3. Identifie la source des concepts et relations, celle des vues enregistrées ou calculées et les documents qui les affichent. Si plusieurs modèles restent plausibles, fais préciser le périmètre avant d’en éditer un. Pour un projet sans modèle, applique les conventions du dépôt pour choisir les emplacements du premier modèle et de ses vues.
+1. Start with the request and project instructions, especially `AGENTS.md`. Find the architecture documentation, its decisions, and the source it identifies as authoritative.
+2. If there is no explicit link, look for `.archimate` files, Markdown blocks named `archimate` or `archimate-model`, and their model declarations. Follow `archimate.model` or `architecture.archimate` from the document, then resolve each `$include` relative to the file that declares it.
+3. Identify the source of the concepts and relationships, the source of saved or computed views, and the documents that display them. If several models are plausible, clarify the scope before editing. If the project has no model, follow repository conventions for where to place its first model and views.
 
-## Travailler sur le modèle
+## Work on the model
 
-- **Idéation.** Pars d’un parcours concret. Repère les acteurs, le déclencheur, le résultat et qui en répond. Fais émerger les capacités avant de choisir les composants. Garde les questions ouvertes dans l’espace d’idéation convenu.
-- **Rétro-documentation.** Délimite le périmètre. Croise le code, la configuration, les pipelines, l’infrastructure et la documentation. Relie les constats à des sources précises et indique ce qui est observé, déduit ou à confirmer.
-- **Évolution.** Lis les éléments et vues en place, conserve leurs identifiants et vérifie si chaque changement concerne l’état observé ou l’architecture cible. Lorsque le projet demande une validation, présente le lot avec ses sources avant de l’appliquer.
+- **Ideation.** Start with a concrete scenario. Identify the actors, trigger, outcome, and accountable owner. Identify the capabilities before choosing components. Record open questions in the agreed workspace.
+- **Documenting the current architecture.** Define the scope. Cross-check code, configuration, pipelines, infrastructure, and documentation. Link findings to specific sources and distinguish observations, inferences, and items to confirm.
+- **Evolution.** Read the existing elements and views, preserve their IDs, and check whether each change applies to the observed state or the target architecture. If the project requires approval, present the proposed changes with their sources before applying them.
 
-Édite les concepts, relations et mises en page dans leur modèle de référence. Pour une vue calculée, édite sa déclaration et conserve ses inclusions. Pour le texte ou le choix des vues affichées, édite le document qui les présente. Si l’édition native n’est pas disponible, décris les changements à apporter dans Archi. Pour un transfert Open Exchange, importe le XML dans un modèle de travail séparé avant d’intégrer les changements au modèle maître, afin de préserver les mises en page.
+Edit concepts, relationships, and layouts in their authoritative model. For a computed view, edit its declaration and preserve its inclusions. To change the text or the views shown, edit the document that displays them. If native editing is unavailable, describe the changes to make in Archi. For an Open Exchange transfer, import the XML into a separate working model before merging changes into the authoritative model so its layouts are preserved.
 
-## Ouvrir les références selon la tâche
+## Open the relevant references
 
-- Pour écrire ou modifier des éléments, des relations ou une vue JSON, lis la [spécification ArchiMate](references/docs/specifications/archimate.md). Elle pointe vers le schéma JSON et un modèle exemple.
-- Pour suivre un `$include`, combiner vues natives et calculées ou afficher une vue en Markdown, lis le [guide Markdown](references/docs/guides/markdown.md).
+- To write or edit elements, relationships, or a JSON view, read the [ArchiMate specification](references/docs/specifications/archimate.md). It links to the JSON schema and an example model.
+- To follow an inclusion, combine native and computed views, or display a view in Markdown, read the [Markdown guide](references/docs/guides/markdown.md).
 
-## Vérifier et livrer
+## Verify and deliver
 
-Utilise la CLI incluse. Résous son chemin depuis le dossier du `SKILL.md` chargé (`AAC_SKILL_DIR` ci-dessous), et les chemins des modèles et documents depuis le projet. Remplace les chemins et l’identifiant d’exemple par ceux découverts. La CLI utilise Node.js.
+Use the bundled CLI. Resolve its path from the directory of the loaded `SKILL.md`, represented below by `AAC_SKILL_DIR`. Resolve model and document paths from the project. Substitute the paths and block ID you found. The CLI requires Node.js.
 
 ```sh
-node "$AAC_SKILL_DIR/scripts/architecture-cli.js" validate "$MODELE_OU_DOCUMENT" --json
-node "$AAC_SKILL_DIR/scripts/architecture-cli.js" render "$DOCUMENT_MARKDOWN" "$ID_DU_BLOC" > "$SORTIE_SVG"
-node "$AAC_SKILL_DIR/scripts/architecture-cli.js" export-open-exchange "$MODELE_JSON" > "$SORTIE_XML"
+node "$AAC_SKILL_DIR/scripts/architecture-cli.js" validate "$MODEL_OR_DOCUMENT" --json
+node "$AAC_SKILL_DIR/scripts/architecture-cli.js" render "$MARKDOWN_DOCUMENT" "$BLOCK_ID" > "$SVG_OUTPUT"
+node "$AAC_SKILL_DIR/scripts/architecture-cli.js" export-open-exchange "$JSON_MODEL" > "$XML_OUTPUT"
 ```
 
-Valide les fichiers modifiés et le document qui les assemble. Rends la vue concernée si le changement touche sa construction ou son affichage. Pour un rendu direct depuis un modèle, passe le nom ou l’identifiant de la vue. Réserve l’export XML à un transfert vers Archi et enregistre le modèle importé au format `.archimate`. Indique les contrôles exécutés et les diagnostics pertinents.
+Validate the modified files and the document that assembles them. Render the affected view if the change affects how it is computed or displayed. To render directly from a model, pass the view name or ID. Use XML export for transfers to Archi and save the imported model as `.archimate`. Report the checks you ran and any relevant diagnostics.
 
-## Consulter ou imprimer la documentation
+## View or print documentation
 
-Lance l’aperçu depuis le dossier à parcourir, avec `AAC_SKILL_DIR` défini comme le chemin absolu du dossier de la skill.
+Launch the preview from the directory you want to browse, with `AAC_SKILL_DIR` set to the absolute path of the skill directory.
 
 ```sh
 node "$AAC_SKILL_DIR/scripts/architecture-cli.js" preview
 ```
 
-La commande affiche l’URL locale et ouvre le navigateur. Les diagrammes sont interactifs et le rendu fonctionne hors ligne avec les ressources de la skill. Le bouton **Imprimer** permet d’enregistrer le document ouvert en PDF. `Ctrl+C` arrête la session. Consulte la [spécification de l’aperçu](references/docs/specifications/preview.md) pour les règles de navigation et de pagination.
+The command prints the local URL and opens the browser. The diagrams are interactive and render offline with the bundled resources. Use **Print** to save the open document as PDF. Press `Ctrl+C` to stop the session. See the [preview specification](references/docs/specifications/preview.md) for navigation and pagination rules.

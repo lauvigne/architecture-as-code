@@ -1,6 +1,6 @@
-# Intégrer le lecteur web
+# Integrate the web viewer
 
-Lancer `npm run build` depuis la racine du dépôt. Copier les distributions de `target/dist/` dans le même dossier que la page HTML ci-dessous et servir le tout en HTTP. Le lecteur charge `archimate-import.js` au premier modèle natif.
+Run `npm run build` from the root of the repository. Copy the files from `target/dist/` next to the HTML page below and serve them over HTTP. The viewer loads `archimate-import.js` when it encounters the first native model.
 
 ```html
 <link rel="stylesheet" href="viewer.css">
@@ -15,6 +15,6 @@ ArchitectureMarkdown.watch(document.querySelector('main'), 'architecture.md', {
 </script>
 ```
 
-`watch` vérifie les changements toutes les trois secondes. Pour un rendu ponctuel, appeler `mount(conteneur, texteMarkdown, {base: urlDocument})`. L’option `prose(parent, texte)` permet de confier le texte au lecteur Markdown de l’hôte. Par défaut, la galerie affiche titres et paragraphes en texte brut. Un éditeur peut également utiliser `compile` puis `attach` pour insérer chaque diagramme à sa position.
+`watch` checks for changes every three seconds. For a one-time rendering, call `mount(container, markdownText, {base: documentUrl})`. Use the `prose(parent, text)` option to pass prose to the host's Markdown renderer. The default renderer displays headings and paragraphs as plain text. An editor can also use `compile` and then `attach` to insert each diagram in place.
 
-Cliquer sur un concept pour consulter son explorateur. Utiliser **+**, **−** ou Ctrl et la molette pour zoomer, et glisser pour se déplacer. Le fil d’Ariane restaure aussi la position et la sélection.
+Select a concept to inspect it. Use **+**, **−**, or Ctrl with the mouse wheel to zoom, and drag to pan. The breadcrumb restores the previous position and selection.

@@ -1,4 +1,4 @@
-// Les figures générées construisent des objets simples. La sortie ne dépend ni de React ni du DOM.
+// Generated figures build plain objects. Output is independent of React and the DOM.
 import { esc, width as textWidth, wrap } from '../core/layout'
 export const Fragment = 'fragment'
 export const Children = {

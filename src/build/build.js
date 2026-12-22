@@ -3,13 +3,13 @@ const fs = require('node:fs'),
   es = require('esbuild')
 const { version } = require('../../package.json')
 if (typeof version !== 'string' || !/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/.test(version))
-  throw Error('Le package.json racine doit déclarer une version au format X.Y.Z.')
+  throw Error('The root package.json must declare a version in X.Y.Z format.')
 
 function versioned(file, placeholder) {
   const template = fs.readFileSync(file, 'utf8')
   const result = template.replace(placeholder, placeholder.replace('@version@', version))
   if (result === template || result.includes('@version@'))
-    throw Error('Injection de version impossible dans ' + file)
+    throw Error('Could not insert the version into ' + file)
   return result
 }
 const opencodeManifest = versioned('extensions/opencode/plugin.toml', 'version = "@version@"')
@@ -42,11 +42,11 @@ bundle(
   'c4/index.js',
   'c4-renderer',
   'C4',
-  'Architecture as Code · généré depuis src/main/c4 et src/main/core. npm run sync:c4',
+  'Architecture as Code · generated from src/main/c4 and src/main/core. npm run sync:c4',
 )
 const license = fs.readFileSync("src/main/resources/archimate/LICENSE.txt", "utf8")
 bundle("archimate/index.js", "archimate-renderer", "ArchiMate", license)
-bundle('importers/index.js', 'archimate-import', 'ArchiMateImport', license + '\nVoir NOTICES.txt')
+bundle('importers/index.js', 'archimate-import', 'ArchiMateImport', license + '\nSee NOTICES.txt')
 const notices = ['utif', 'pako', 'fflate', '@xmldom/xmldom'].map(
   (name) => name + '\n' + fs.readFileSync('node_modules/' + name + '/LICENSE', 'utf8'),
 )
@@ -67,9 +67,9 @@ for (const file of fs.readdirSync(dist))
   if (!['architecture-cli.js', 'open-exchange.js'].includes(file) && !file.endsWith('.css'))
     fs.copyFileSync(dist + '/' + file, plugin + '/' + file)
 
-// Le moteur GUI refuse les cycles des prototypes d’erreur, les constructeurs
-// ES5 et slice sur arguments. Adapter uniquement le paquet OpenCode.
-// Le lecteur SAX utilise un gestionnaire qui lève des Error ordinaires.
+// The GUI engine rejects error prototype cycles, ES5 constructors,
+// and slice on arguments. Apply the adaptation only to the OpenCode package.
+// The SAX reader uses a handler that throws standard Error objects.
 const xmlFile = plugin + '/archimate-import.js'
 let guiXml = fs.readFileSync(xmlFile, 'utf8')
 for (const [before, after] of [
@@ -79,7 +79,7 @@ for (const [before, after] of [
   ['new XMLReader()', '({...XMLReader.prototype})'],
   ['new ElementAttributes()', '({...ElementAttributes.prototype, attributeNames:Object.create(null)})'],
 ]) {
-  if (!guiXml.includes(before)) throw Error('Adaptation XML OpenCode à vérifier : ' + before)
+  if (!guiXml.includes(before)) throw Error('Check the OpenCode XML adapter: ' + before)
   guiXml = guiXml.replaceAll(before, after)
 }
 fs.writeFileSync(xmlFile, guiXml)
@@ -117,7 +117,7 @@ for (const file of preview.runtimeFiles) copySkillFile(path.join(preview.output,
 copySkillFile(path.join(preview.output, 'LICENSE'), 'LICENSE')
 copySkillFile(path.join(preview.output, 'NOTICES.txt'), 'NOTICES.txt')
 
-// Conserver les chemins relatifs des guides et les notices des exemples repris.
+// Preserve relative guide paths and notices for imported examples.
 for (const file of [
   'docs/guides/markdown.md',
   'docs/specifications/archimate.md',

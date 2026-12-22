@@ -1,21 +1,21 @@
 ---
-type: Exemple
-title: Architecture de deux organisations
-description: Deux notations indépendantes dans une même page.
+type: Example
+title: Architecture of two organizations
+description: Two independent notations on the same page.
 architecture:
   c4: ../c4/bigbank.json
   archimate: ../archimate/Archisurance.archimate
 ---
 
 # Archisurance
-Sélectionnez le service CIS, puis ouvrez Business Cooperation View dans l’explorateur.
+Select the **CIS** service, then open **Business Cooperation View** in the explorer.
 
 ```archimate
 {"id":"assurance","view":"Layered View"}
 ```
 
 # Big Bank
-Cette vue C4 conserve son propre zoom pendant la navigation dans le modèle d’assurance.
+This C4 view retains its own zoom while navigating the insurance model.
 
 ```c4
 {"id":"banque","$include":"../c4/context.json"}

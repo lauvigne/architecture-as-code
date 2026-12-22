@@ -1,12 +1,12 @@
 ---
 type: Guide
-title: Écrire une documentation vivante
-description: Déclaration des modèles, chemins et vues Markdown.
+title: Write living documentation
+description: Markdown Models, Paths, and Views.
 ---
 
-# Référencer un modèle partagé
+# Reference a shared model
 
-Le [document mixte](../examples/mixed/architecture.md) charge deux modèles dans son en-tête. Les chemins partent du répertoire du document.
+The [mixed document](../examples/mixed/architecture.md) declares two models in its front matter. Paths are relative to the document directory.
 
 ````markdown
 ---
@@ -24,19 +24,19 @@ architecture:
 ~~~
 ````
 
-Pour une seule notation, employer aussi `archimate` ou `c4` à la racine de l’en-tête avec une sous-clé `model`. La clé `specification` indique le fichier de styles C4. Le lecteur reconnaît ces chemins simples sur des lignes indentées.
+For a single notation, also use `archimate` or `c4` at the root of the front matter with a `model` subkey. The `specification` key indicates the C4 style file. The reader recognizes these simple paths on indented lines.
 
-Un document autonome peut déclarer son JSON dans un bloc `archimate-model` ou `c4-model` et ses styles dans `c4-spec`. Un seul bloc de chaque sorte est accepté. Pour externaliser une partie de la déclaration, placer `"$include":"chemin.json"` à la racine de l’objet du bloc. Les objets locaux complètent ceux du fichier inclus et les tableaux locaux remplacent les tableaux inclus. Les inclusions imbriquées sont relatives à leur propre fichier.
+A stand-alone document can declare its JSON in an `archimate-model` or `c4-model` block and its styles in `c4-spec`. Only one block of each kind is accepted. To keep part of the declaration in a separate file, place `"$include":"path.json"` at the root of the block object. Local objects complement those in the included file and local arrays replace the included arrays. Nested inclusions are relative to their own file.
 
-## Combiner vues Archi et vues dynamiques
+## Combine native Archi views with computed views
 
-Enregistrer le modèle et les vues mises en page dans Archi dans un fichier `modele.archimate`. Ajouter les vues calculées dans un fichier JSON voisin, par exemple `vues.json`.
+Save the model and its laid-out views in Archi to a `model.archimate` file. Add the computed views to a neighboring JSON file, such as `views.json`.
 
 ```json
 {
-  "$include": "modele.archimate",
+  "$include": "model.archimate",
   "views": {
-    "services-dynamiques": {
+    "computed-services": {
       "include": ["type:ApplicationService"],
       "direction": "LR"
     }
@@ -44,4 +44,4 @@ Enregistrer le modèle et les vues mises en page dans Archi dans un fichier `mod
 }
 ```
 
-Référencer `vues.json` dans l’en-tête du document avec `archimate.model`. Dans un bloc `archimate`, utiliser `{"view":"services-dynamiques"}` pour calculer la sélection ou le nom unique d’une vue d’Archi pour reprendre son placement enregistré. Choisir des identifiants distincts de ceux du modèle natif. Le chargement du JSON et le rendu laissent le fichier natif intact.
+Reference `views.json` in the document front matter under `archimate.model`. In an `archimate` block, use `{"view":"computed-services"}` to compute the selection. Use the unique name of a native Archi view to retain its saved layout. Choose identifiers distinct from those of the native model. Loading the JSON and rendering leave the native file intact.

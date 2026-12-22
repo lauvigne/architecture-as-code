@@ -7,7 +7,7 @@ const path = require('node:path')
 const base = 'https://example.org/docs/architecture.md'
 const block = (type, obj) => '~~~' + type + '\n' + JSON.stringify(obj) + '\n~~~\n'
 const front = '---\nc4:\n  model: ../model.json\n---\n'
-test('Modèle commun, chemin relatif et surcharge locale', async () => {
+test('Shared model, relative path, and local override', async () => {
   const files = {
     '/model.json': { nodes: [{ id: 'a' }, { id: 'b' }], edges: [{ from: 'a', to: 'b' }] },
     '/views/main.json': { $include: 'defaults.json', direction: 'LR' },
@@ -29,10 +29,10 @@ test('Modèle commun, chemin relatif et surcharge locale', async () => {
 test('Diagnostics', async () => {
   await assert.rejects(
     md.compile(front + block('c4', {}), { base, read: () => JSON.stringify({ $include: 'model.json' }) }),
-    /circulaire/,
+    /Circular inclusion/,
   )
-  await assert.rejects(md.compile('texte\n~~~c4\n{\n~~~'), /ligne 2/i)
-  await assert.rejects(md.compile('~~~c4\n{}'), /non fermé/)
+  await assert.rejects(md.compile('texte\n~~~c4\n{\n~~~'), /line 2/i)
+  await assert.rejects(md.compile('~~~c4\n{}'), /Unclosed/)
   await assert.rejects(
     md.compile(front + block('c4', {}), {
       base,
@@ -43,7 +43,7 @@ test('Diagnostics', async () => {
     /model.json.*Absent/,
   )
 })
-test('Spécification intégrée, autres blocs et fins de ligne', async () => {
+test('Inline specification, other code blocks, and line endings', async () => {
   const source = fs.readFileSync(path.join(__dirname, '../examples/standalone.md'), 'utf8')
   const content = ('~~~~example\n~~~c4\nbad\n~~~\n~~~~\n' + source).replace(/\n/g, '\r\n')
   const doc = await md.compile(content)

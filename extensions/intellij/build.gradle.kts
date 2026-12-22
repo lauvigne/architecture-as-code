@@ -9,7 +9,7 @@ val rootPackageJson = layout.projectDirectory.file("../../package.json")
 val rootPackage = JsonSlurper().parseText(providers.fileContents(rootPackageJson).asText.get()) as Map<*, *>
 val releaseVersion = (rootPackage["version"] as? String).orEmpty()
 require(Regex("""(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}""").matches(releaseVersion)) {
-    "Le package.json racine doit déclarer une version au format X.Y.Z."
+    "The root package.json must declare a version in X.Y.Z format."
 }
 version = releaseVersion
 repositories { mavenCentral(); intellijPlatform { defaultRepositories() } }

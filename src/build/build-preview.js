@@ -41,7 +41,7 @@ module.exports = function buildPreview(dist) {
   const notices = [...dependencies].sort().map((dependency) => {
     const directory = path.join('node_modules', dependency)
     const file = fs.readdirSync(directory).find((name) => /^(?:licen[cs]e|copying)(?:[.-].+)?$/i.test(name))
-    if (!file) throw Error('Notice introuvable pour ' + dependency)
+    if (!file) throw Error('License notice not found for ' + dependency)
     return dependency + '\n' + fs.readFileSync(path.join(directory, file), 'utf8')
   })
   fs.appendFileSync(path.join(output, 'NOTICES.txt'), '\n\n' + notices.join('\n\n'))

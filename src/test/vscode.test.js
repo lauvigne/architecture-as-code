@@ -60,7 +60,7 @@ function editor(t) {
 
 const shared = (file) => '---\nc4:\n  model: ' + file + '\n---'
 
-test('VS Code · charge les modifications non enregistrées et affiche le bloc compilé', { timeout: 5000 }, async (t) => {
+test('VS Code reads unsaved changes and renders the compiled block', { timeout: 5000 }, async (t) => {
   const { root, uri, open, render } = editor(t)
   const file = join(root, 'modele.json')
   fs.writeFileSync(file, '{"nodes":[{"id":"disque","type":"person"}]}')
@@ -70,20 +70,20 @@ test('VS Code · charge les modifications non enregistrées et affiche le bloc c
   assert.doesNotMatch(html, /disque/)
 })
 
-test('VS Code · conserve le bloc source et affiche un diagnostic de compilation', { timeout: 5000 }, async (t) => {
+test('VS Code preserves the source block and shows a compilation diagnostic', { timeout: 5000 }, async (t) => {
   const { render } = editor(t)
   const html = await render('~~~c4-model\n{"nodes":[]}\n~~~\n~~~c4\n{"include":["absent"]}\n~~~')
-  assert.match(html, /<pre>source<\/pre>.*role="status".*Sélecteur inconnu : absent/)
+  assert.match(html, /<pre>source<\/pre>.*role="status".*Unknown selector: absent/)
 })
 
-test('VS Code · refuse les chemins et les liens symboliques hors du dossier', { timeout: 5000 }, async (t) => {
+test('VS Code rejects paths and symlinks outside the workspace folder', { timeout: 5000 }, async (t) => {
   const { root, temp, render } = editor(t)
   const outside = join(temp, 'modele.json')
   fs.writeFileSync(outside, '{"nodes":[{"id":"exterieur","type":"person"}]}')
   fs.symlinkSync(outside, join(root, 'lien.json'))
   for (const name of ['../modele.json', 'lien.json']) {
     const html = await render(shared(name))
-    assert.match(html, /role="status".*Inclusion hors du dossier de travail/)
+    assert.match(html, /role="status".*Inclusion is outside the workspace folder/)
     assert.doesNotMatch(html, /data-ac-aac-view/)
   }
 })
