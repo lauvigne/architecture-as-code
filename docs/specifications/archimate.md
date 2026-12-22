@@ -40,4 +40,16 @@ Dans une vue générée ou importée, l’imbrication d’un enfant direct dans 
 
 ## Export Open Exchange
 
-`architecture-cli.js export-open-exchange modèle.json` écrit un modèle Open Exchange sur la sortie standard. Les vues déclarées deviennent des diagrammes avec leurs occurrences, dimensions, connexions et points de passage calculés. Les relations restent individuelles pour pouvoir être modifiées dans Archi. Le fichier transporte les éléments, relations, noms, documentations et propriétés. Archi applique ses styles lors de l’import.
+`architecture-cli.js export-open-exchange modèle.json` écrit un modèle Open Exchange sur la sortie standard. Les vues déclarées deviennent des diagrammes avec leurs occurrences, dimensions, connexions et points de passage calculés. Les relations restent individuelles pour pouvoir être modifiées dans Archi. Le fichier transporte les éléments et les relations avec leurs noms, documentations et propriétés, ainsi que le nom du modèle et les métadonnées des vues prises en charge. Archi applique ses styles lors de l’import.
+
+| Information | Comportement de l’export |
+| --- | --- |
+| Documentation et propriétés du modèle | Omises. |
+| Point de vue associé à un diagramme | Omis. |
+| Étiquettes déclaratives | Omises. Les libellés de relations personnalisés dans une vue n’ont pas de représentation dans l’export produit. |
+| Dossiers du modèle natif | Arborescence omise. Les éléments et relations sont exportés dans leurs collections respectives. |
+| Présentation et ressources natives | Position et dimensions des occurrences, connexions, points de passage et texte des notes sont exportés. Les styles, images et réglages de texte ne sont pas repris. Les coordonnées sont arrondies et peuvent être translatées. |
+| Identifiants et noms | Les identifiants incompatibles avec les règles XML ou en collision sont adaptés. Un élément sans nom est exporté sans balise `name`. |
+| Définitions de propriétés | Les propriétés avec une clé sont exportées. Leurs définitions sont déclarées comme chaînes. |
+
+Pour réintégrer des changements dans Archi, importer le XML dans un modèle de travail et reporter les changements retenus dans le modèle natif de référence.
