@@ -2,9 +2,9 @@
 
 *Plan du 22 décembre 2026, complété par les décisions validées. Analyse menée sur `f8edfd1` et les modifications locales, commitées depuis dans `7e2e97a`.*
 
-## Synthèse
+## Constats initiaux
 
-Le socle est sain : `npm ci` et `npm run verify` réussissent dans une copie isolée (58 tests, Node 22.24), et les liens relatifs de la documentation sont valides. Le suivi porte sur quatre points.
+Au moment de l’analyse, le socle est sain : `npm ci` et `npm run verify` réussissent dans une copie isolée (58 tests, Node 22.24), et les liens relatifs de la documentation sont valides. Le suivi porte sur quatre points.
 
 1. **La CLI reconnaît les modèles C4 chargés par inclusion.** La validation et le rendu déterminent la notation après résolution de `$include`.
 2. **La vérification entre deux releases est en place.** La CI s’exécute sur chaque push vers `main` et sur chaque pull request.
@@ -26,39 +26,50 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 
 ## Vue d’ensemble
 
+Le statut reflète l’avancement après les décisions D1 à D5. Les constats détaillés sous chaque tâche décrivent la situation avant sa mise en œuvre.
+
 | Tâche | Priorité | Taille | Preuve | Dépend de |
 | --- | --- | --- | --- | --- |
 | ~~[T01](#t01) Commiter la centralisation de la version~~ | Fait | S | R | — |
 | ~~[T02](#t02) Vérifier chaque push et pull request~~ | Fait | S | R | — |
 | ~~[T03](#t03) Valider les modèles d’un document sans vue~~ | Fait | S | R | — |
 | ~~[T04](#t04) Reconnaître un modèle C4 avec `$include`~~ | Fait | S | R | — |
-| [T06](#t06) Sélectionner les relations C4 dans le lecteur web | P1 | S | R | — |
-| [T07](#t07) Isoler les vues C4 invalides dans l’explorateur | P1 | S | R | — |
-| [T08](#t08) Contrôler les vues C4 déclarées depuis un Markdown | P1 | S | R | T03 |
-| [T09](#t09) Corriger la collision des identifiants automatiques | P1 | S | R | — |
-| [T10](#t10) Aligner le schéma JSON sur le format documenté | P1 | S | R | — |
-| [T11](#t11) Tester l’extension VS Code | P1 | M | L | T02 |
-| [T12](#t12) Tester la distribution de la skill | P1 | M | L | T02 |
-| [T13](#t13) Préparer la release 1.0.0 | P1 | M | L | D2 |
-| [T05](#t05) Ajouter la licence du projet | P2 | S | L | D1 |
-| [T14](#t14) Documenter les pertes de l’export Open Exchange | P2 | S | R | D3 |
-| [T15](#t15) Ajouter VS Code et la skill aux documents de référence | P2 | S | L | — |
-| [T16](#t16) Produire de vrais diagnostics C4 | P2 | M | R | T04, T08 |
-| [T17](#t17) Documenter les écarts entre sélecteurs C4 et ArchiMate | P2 | S | L | D4 |
-| [T18](#t18) Corriger l’état décrit dans le README IntelliJ | P2 | S | L | — |
-| [T19](#t19) Dater et actualiser la provenance | P2 | S | R | — |
-| [T20](#t20) Actualiser `AGENTS.md` | P2 | S | L | D5 |
-| [T21](#t21) Adapter le guide Markdown embarqué dans la skill | P2 | S | L | — |
-| [T22](#t22) Corriger la commande de construction des extensions | P2 | S | L | — |
-| [T23](#t23) Déclarer la version de Node prise en charge | P3 | S | R | T02 |
-| [T24](#t24) Réduire les alertes npm | P3 | S | R | — |
-| [T25](#t25) Faire échouer une injection de version manquée | P3 | S | L | — |
-| [T26](#t26) Améliorer l’aide de la CLI | P3 | S | R | — |
-| [T27](#t27) Surligner la relation sélectionnée | P3 | S | R | T06 |
-| [T28](#t28) Fiabiliser l’adaptateur IntelliJ | P3 | M | L | — |
+| ~~[T06](#t06) Sélectionner les relations C4 dans le lecteur web~~ | Fait | S | R | — |
+| ~~[T07](#t07) Isoler les vues C4 invalides dans l’explorateur~~ | Fait | S | R | — |
+| ~~[T08](#t08) Contrôler les vues C4 déclarées depuis un Markdown~~ | Fait | S | R | T03 |
+| ~~[T09](#t09) Corriger la collision des identifiants automatiques~~ | Fait | S | R | — |
+| ~~[T10](#t10) Aligner le schéma JSON sur le format documenté~~ | Fait | S | R | — |
+| ~~[T11](#t11) Tester l’extension VS Code~~ | Fait | M | L | T02 |
+| ~~[T12](#t12) Tester la distribution de la skill~~ | Fait | M | L | T02 |
+| [T13](#t13) Préparer la release 1.0.0 | Prêt localement | M | L | D2 |
+| ~~[T05](#t05) Ajouter la licence du projet~~ | Fait | S | L | D1 |
+| ~~[T14](#t14) Documenter les pertes de l’export Open Exchange~~ | Fait | S | R | D3 |
+| ~~[T15](#t15) Ajouter VS Code et la skill aux documents de référence~~ | Fait | S | L | — |
+| ~~[T16](#t16) Produire de vrais diagnostics C4~~ | Fait | M | R | T04, T08 |
+| ~~[T17](#t17) Documenter les écarts entre sélecteurs C4 et ArchiMate~~ | Fait | S | L | D4 |
+| ~~[T18](#t18) Corriger l’état décrit dans le README IntelliJ~~ | Fait | S | L | — |
+| ~~[T19](#t19) Dater et actualiser la provenance~~ | Fait | S | R | — |
+| ~~[T20](#t20) Actualiser `AGENTS.md`~~ | Fait | S | L | D5 |
+| ~~[T21](#t21) Adapter le guide Markdown embarqué dans la skill~~ | Fait | S | L | — |
+| ~~[T22](#t22) Corriger la commande de construction des extensions~~ | Fait | S | L | — |
+| ~~[T23](#t23) Déclarer la version de Node prise en charge~~ | Fait | S | R | T02 |
+| [T24](#t24) Réduire les alertes npm | Audit fait | S | R | — |
+| ~~[T25](#t25) Faire échouer une injection de version manquée~~ | Fait | S | L | — |
+| ~~[T26](#t26) Améliorer l’aide de la CLI~~ | Fait | S | R | — |
+| ~~[T27](#t27) Surligner la relation sélectionnée~~ | Fait | S | R | T06 |
+| [T28](#t28) Fiabiliser l’adaptateur IntelliJ | Partiel | M | L | — |
 | [T29](#t29) Mener les essais dans les applications hôtes | P3 | M | L | T28 |
-| [T30](#t30) Épingler les actions GitHub | P3 | S | L | T02 |
-| [T31](#t31) Nettoyer les reliquats | P3 | S | L | — |
+| ~~[T30](#t30) Épingler les actions GitHub~~ | Fait | S | L | T02 |
+| ~~[T31](#t31) Nettoyer les reliquats~~ | Fait | S | L | — |
+
+## Bilan de vérification — 22 décembre 2026
+
+- `npm ci`, `npm run verify` (73 tests) et `npm run package` réussissent dans des copies propres sous Node.js 22.22.0 et 26.14.0.
+- T05 et T13. La procédure complète assemble sept paquets avec la version actuelle `0.2.0`. La licence MIT et les notices sont présentes dans chacun. La structure du ZIP IntelliJ est validée avec Java 21 et Gradle 9.8.2. La création et la reprise de release sont simulées localement. Le passage à `1.0.0` et la publication GitHub restent à exécuter au moment de la livraison.
+- T06 et T27. Un clic sur le tracé ouvre l’explorateur de la relation et surligne le lien en C4 et en ArchiMate dans Chrome.
+- T11 et T12. Les tests exercent le paquet VS Code avec un hôte simulé, la CLI extraite de chacune des quatre archives et les relances de publication vers un dépôt Git local.
+- T24. L’audit compte 16 alertes (15 modérées, 1 élevée) dans l’arbre de développement du SDK OpenCode. `npm audit fix` et l’essai du SDK 2.6.7 dans une copie isolée ne réduisent pas le total. La mise à niveau signalée pour `tar` sort des plages majeures attendues par ses dépendants. Les alertes restent suivies avec la mise à jour du SDK.
+- T28. Le diagnostic d’écart entre blocs a été vérifié dans Chrome avec un pont JCEF simulé, y compris le rétablissement de l’aperçu. Le déplacement des lectures hors du fil de l’interface et les essais natifs T29 restent à faire.
 
 ## Décisions validées
 
@@ -77,7 +88,7 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 **Commiter la centralisation de la version** — fait le 22 décembre 2026 (`7e2e97a`)
 
 - **Résultat.** `package.json` est la seule source de version. La version courante est `0.2.0` pour les extensions et la skill.
-- **Reste à contrôler.** Le build Gradle, non exécuté pendant cette analyse : `gradle -p extensions/intellij buildPlugin verifyPluginStructure`. Le ZIP attendu est `architecture-intellij-0.2.0.zip`.
+- **Contrôle complémentaire.** `gradle -p extensions/intellij buildPlugin verifyPluginStructure` réussit et produit `architecture-intellij-0.2.0.zip`.
 
 ### T02
 
@@ -302,6 +313,6 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 - **T11 et T12 en P1** pourraient passer en P0 si une nouvelle version des extensions est prévue rapidement.
 - **T16** peut être traitée avec T08 pour regrouper les travaux restants sur la validation C4.
 
-## Limites de l’analyse
+## Vérifications restantes
 
-Le build Gradle, les applications hôtes, le lecteur dans un vrai navigateur et l’état du dépôt GitHub distant n’ont pas été vérifiés. T06 s’appuie sur le SVG produit et la lecture de `web.js`.
+La publication effective de la 1.0.0 dépend du tag de livraison. Les essais natifs dans OpenCode Desktop et IntelliJ restent suivis par T29.
