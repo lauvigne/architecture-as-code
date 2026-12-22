@@ -32,7 +32,6 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 | [T02](#t02) Vérifier chaque push et pull request | P0 | S | L | — |
 | [T03](#t03) Valider les modèles d’un document sans vue | P0 | S | R | — |
 | [T04](#t04) Reconnaître un modèle C4 avec `$include` | P0 | S | R | — |
-| [T05](#t05) Ajouter la licence du projet | P0 | S | L | D1 |
 | [T06](#t06) Sélectionner les relations C4 dans le lecteur web | P1 | S | R | — |
 | [T07](#t07) Isoler les vues C4 invalides dans l’explorateur | P1 | S | R | — |
 | [T08](#t08) Contrôler les vues C4 déclarées depuis un Markdown | P1 | S | R | T03 |
@@ -40,8 +39,9 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 | [T10](#t10) Aligner le schéma JSON sur le format documenté | P1 | S | R | — |
 | [T11](#t11) Tester l’extension VS Code | P1 | M | L | T02 |
 | [T12](#t12) Tester la distribution de la skill | P1 | M | L | T02 |
-| [T13](#t13) Aligner version, changelog et contenu des releases | P1 | M | L | D2 |
+| [T13](#t13) Préparer la release 1.0.0 | P1 | M | L | D2 |
 | [T14](#t14) Traiter les pertes de l’export Open Exchange | P1 | M | R | D3 |
+| [T05](#t05) Ajouter la licence du projet | P2 | S | L | D1 |
 | [T15](#t15) Ajouter VS Code et la skill aux documents de référence | P2 | S | L | — |
 | [T16](#t16) Produire de vrais diagnostics C4 | P2 | M | R | T04, T08 |
 | [T17](#t17) Documenter les écarts entre sélecteurs C4 et ArchiMate | P2 | S | L | D4 |
@@ -76,9 +76,8 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 
 **Commiter la centralisation de la version** — fait le 22 décembre 2026 (`7e2e97a`)
 
-- **Résultat.** `package.json` est la seule source de version. Sur un clone neuf, `npm run verify` et `npm run package` réussissent, et les paquets VS Code, OpenCode et la skill portent bien `1.0.0`.
-- **Reste à contrôler.** Le build Gradle, non exécuté pendant cette analyse : `gradle -p extensions/intellij buildPlugin verifyPluginStructure`. Le ZIP attendu est `architecture-intellij-1.0.0.zip`.
-- **À noter.** Le tag `v1.0.0` existe déjà sur `63a9eab`. La prochaine publication demande donc une nouvelle version.
+- **Résultat.** `package.json` est la seule source de version. La version courante est `0.2.0` pour les extensions et la skill.
+- **Reste à contrôler.** Le build Gradle, non exécuté pendant cette analyse : `gradle -p extensions/intellij buildPlugin verifyPluginStructure`. Le ZIP attendu est `architecture-intellij-0.2.0.zip`.
 
 ### T02
 
@@ -103,14 +102,6 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 - **Constat.** Un fichier `{"$include":"bigbank.json","views":{…}}` est validé comme de l’ArchiMate et produit des erreurs « Type inconnu : person ». `architecture-cli.js` choisit la notation avant de résoudre l’inclusion, et l’absence de `nodes` vaut ArchiMate.
 - **Action.** Déterminer la notation après résolution. Garder le chargement natif pour les inclusions `.archimate` et `.xml`.
 - **Fait quand.** `validate` et `render` fonctionnent sur ce fichier, et le scénario ArchiMate `vues.json` du guide reste vert.
-
-### T05
-
-**Ajouter la licence du projet**
-
-- **Constat.** Aucun fichier `LICENSE` à la racine ni champ `license` dans `package.json`. Les notices des composants tiers sont présentes, mais les droits sur le code propre au projet ne sont pas précisés, alors que la skill est prévue pour être distribuée. Le VSIX est construit avec `--skip-license`.
-- **Action.** Après D1, ajouter `LICENSE`, renseigner les manifestes et joindre la licence aux paquets.
-- **Fait quand.** Chaque archive contient la licence du projet et les notices tierces.
 
 ## P1 — Comportements et filets de sécurité
 
@@ -172,10 +163,10 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 
 ### T13
 
-**Aligner version, changelog et contenu des releases**
+**Préparer la release 1.0.0**
 
-- **Constat.** Le README annonce une version commune à quatre livrables. Le workflow ne joint que les archives de la skill, et l’entrée `1.0.0` du changelog ne parle que d’elle.
-- **Action.** Après D2, préciser le périmètre de la version dans le README, compléter le workflow et le changelog, dater les entrées.
+- **Constat.** Le README annonce une version commune à quatre livrables. Le workflow ne joint que les archives de la skill. L’entrée `0.2.0` du changelog mentionne la version commune.
+- **Action.** Après D2, préciser le périmètre de la version dans le README, compléter le workflow et préparer une entrée datée pour la future version `1.0.0` dans le changelog.
 - **Fait quand.** Chaque livrable couvert par la version est joint à la release ou explicitement exclu.
 
 ### T14
@@ -187,6 +178,14 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 - **Fait quand.** Un test contrôle les champs conservés et la conformité au XSD.
 
 ## P2 — Documentation et contrats
+
+### T05
+
+**Ajouter la licence du projet**
+
+- **Constat.** Aucun fichier `LICENSE` à la racine ni champ `license` dans `package.json`. Les notices des composants tiers sont présentes, mais les droits sur le code propre au projet ne sont pas précisés, alors que la skill est prévue pour être distribuée. Le VSIX est construit avec `--skip-license`.
+- **Action.** Avant l’ouverture du dépôt et après D1, ajouter `LICENSE`, renseigner les manifestes et joindre la licence aux paquets.
+- **Fait quand.** Chaque archive contient la licence du projet et les notices tierces.
 
 ### T15
 
@@ -292,15 +291,16 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 
 ## Lots proposés
 
-1. **Fiabiliser** : T02 à T05, puis prochain tag.
+1. **Fiabiliser** : T02 à T04, puis prochain tag.
 2. **Mettre C4 à niveau** : T06 à T09, puis T16 et T27.
 3. **Sécuriser les livraisons** : T11 à T13, T25 et T30.
 4. **Aligner les contrats et la documentation** : T10, T14, T15, T17 à T22.
-5. **Terminer** : tâches restantes.
+5. **Préparer l’ouverture du dépôt** : T05.
+6. **Terminer** : tâches restantes.
 
 ## Points à challenger
 
-- **T05 en P0** suppose une distribution hors de ton usage personnel. Sinon, P2 suffit.
+- **T05 en P2** doit être terminée avant l’ouverture du dépôt. Le choix de la licence reste à confirmer dans D1.
 - **T11 et T12 en P1** pourraient passer en P0 si une nouvelle version des extensions est prévue rapidement.
 - **T14** dépend de l’usage réel : P0 si l’export sert à réimporter régulièrement dans Archi, P3 s’il reste occasionnel.
 - **T16** peut être fusionnée avec T04 et T08 pour ne reprendre la validation C4 qu’une fois.
