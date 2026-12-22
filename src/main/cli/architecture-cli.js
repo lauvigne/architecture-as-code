@@ -6,11 +6,12 @@ const importer = () => require('./archimate-import')
 const args = process.argv.slice(2),
   json = args.includes('--json')
 const [cmd, file, view] = args.filter((a) => a !== '--json')
+const usage = 'Usage : validate fichier [--json] | render modèle [vue ou vue.json] | export-open-exchange modèle.json'
 const read = (path) => fs.readFileSync(path, /\.(archimate|xml)$/i.test(path) ? null : 'utf8')
 function report(list) {
   const issues = [...new Map(list.map((d) => [JSON.stringify(d), d])).values()]
   if (json) console.log(JSON.stringify(issues))
-  else for (const d of issues) console.error(d.severity, d.id, d.message)
+  else for (const d of issues) console.error([d.severity, d.id, d.message].filter(Boolean).join(' '))
   if (issues.some((d) => d.severity === 'error')) process.exitCode = 1
 }
 function validateC4(model) {
@@ -18,8 +19,12 @@ function validateC4(model) {
   for (const view of Object.values(model.views || {})) engines.c4.computeView(model, view)
 }
 async function run() {
+  if (['--help', '-h'].includes(cmd)) {
+    console.log(usage)
+    return
+  }
   if (!file || !['render', 'validate', 'export-open-exchange'].includes(cmd))
-    throw Error('Usage : validate fichier [--json] | render modèle [vue ou vue.json] | export-open-exchange modèle.json')
+    throw Error(usage)
   const data = read(file)
   const markdown = require('./architecture-markdown')
   const options = { base: pathToFileURL(file), read: (url) => read(fileURLToPath(url)), importer }

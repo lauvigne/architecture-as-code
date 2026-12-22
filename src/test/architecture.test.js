@@ -424,6 +424,19 @@ function validateFile(file) {
   })
 }
 
+test('CLI · affiche l’aide et distingue une erreur d’usage', () => {
+  const run = (...args) => spawnSync(process.execPath, ['target/dist/architecture-cli.js', ...args], { encoding: 'utf8' })
+  for (const flag of ['--help', '-h']) {
+    const help = run(flag)
+    assert.equal(help.status, 0)
+    assert.match(help.stdout, /^Usage : /)
+    assert.equal(help.stderr, '')
+  }
+  const error = run()
+  assert.equal(error.status, 1)
+  assert.match(error.stderr, /^error Usage : /)
+})
+
 function validateMarkdown(t, source) {
   const directory = fs.mkdtempSync(join(tmpdir(), 'architecture-validation-'))
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
