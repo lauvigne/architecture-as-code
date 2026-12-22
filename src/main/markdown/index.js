@@ -20,7 +20,7 @@ function frontMatter(input) {
     }
   return { paths, length: m?.[0].length || 0 }
 }
-function parse(input, probe = false) {
+function parse(input, probe = false, preview = false) {
   const { paths, length } = frontMatter(input)
   const parts = []
   const lines = /^([^\r\n]*)(?:\r?\n|$)/gm
@@ -45,14 +45,20 @@ function parse(input, probe = false) {
       continue
     }
     const line = input.slice(0, start).split('\n').length
-    if (!end?.[0]) throw Error('Bloc ' + type + ' non fermé, ligne ' + line)
+    if (!end?.[0]) {
+      const error = 'Bloc ' + type + ' non fermé, ligne ' + line
+      if (!preview) throw Error(error)
+      parts.push({ type, start, stop: input.length, line, error })
+      break
+    }
     const raw = input.slice(body, end.index).trim()
-    let value
+    let value, error
     try {
       value = JSON.parse(raw)
       if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Objet attendu')
     } catch (e) {
-      throw Error('Ligne ' + line + ' : ' + e.message)
+      error = 'Ligne ' + line + ' : ' + e.message
+      if (!preview) throw Error(error)
     }
     let stop = end.index + end[1].length
     if (saved && type === 'c4') {
@@ -62,7 +68,7 @@ function parse(input, probe = false) {
         lines.lastIndex = stop + (input.slice(stop).match(/^\r?\n/)?.[0].length || 0)
       }
     }
-    parts.push({ type, start, stop, line, value })
+    parts.push({ type, start, stop, line, value, ...(error ? { error } : {}) })
   }
   return probe ? false : { paths, parts, length }
 }
@@ -97,8 +103,12 @@ export function createResolver(
   }
 }
 
-export async function compile(input, { engines, resolveModels = false, ...options } = {}) {
-  const doc = parse(input),
+export function scanPreview(input) {
+  return parse(input, false, true)
+}
+
+export async function compile(input, { engines, resolveModels = false, preview = false, ...options } = {}) {
+  const doc = preview ? scanPreview(input) : parse(input),
     resolve = createResolver(options)
 
   const resources = new Map()
@@ -106,6 +116,7 @@ export async function compile(input, { engines, resolveModels = false, ...option
     if (resources.has(key)) return resources.get(key)
     const list = doc.parts.filter((p) => p.type === block)
     if (list.length > 1) throw Error('Plusieurs blocs ' + block)
+    if (list[0]?.error) throw Error(list[0].error)
     const path = doc.paths[key],
       local = list[0]?.value || {}
     const native = key === 'archimate'
@@ -121,6 +132,7 @@ export async function compile(input, { engines, resolveModels = false, ...option
   const issues = []
   for (const part of doc.parts) {
     if (!['archimate', 'c4'].includes(part.type)) continue
+    if (part.error) continue
     try {
       const model = await get(part.type, part.type + '-model')
       const spec = part.type === 'c4' ? await get('specification', 'c4-spec') : undefined
@@ -142,6 +154,10 @@ export async function compile(input, { engines, resolveModels = false, ...option
       views.push(part)
     } catch (e) {
       const message = 'Vue ligne ' + part.line + ' : ' + e.message
+      if (preview) {
+        part.error = message
+        continue
+      }
       if (!resolveModels || part.type !== 'c4') throw Error(message)
       issues.push({ id: part.value.id || 'ligne ' + part.line, severity: 'error', message })
     }

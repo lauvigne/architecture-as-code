@@ -1,6 +1,6 @@
 import { createSession } from './session'
-import { compile, createResolver, hasView } from '../markdown/index'
-export { compile, createResolver, hasView, createSession }
+import { compile, createResolver, hasView, scanPreview } from '../markdown/index'
+export { compile, createResolver, hasView, createSession, scanPreview }
 const elem = (tag, text, cls) => {
   const n = document.createElement(tag)
   if (text != null) n.textContent = text

@@ -72,7 +72,7 @@ La [spécification de l’aperçu Markdown](../specifications/preview.md) défin
 | Reconnaissance d’un déplacement et des enregistrements atomiques | Vérifier les événements sur les trois systèmes aux étapes 6 et 7, y compris pour un document ouvert. |
 | Prise en charge de Mermaid et PlantUML | Appliquer séparément le test hors ligne de l’étape 8. Le code source reste le comportement prévu en cas d’échec. |
 
-## Suite prévue — impression PDF
+## Impression PDF
 
 ### Préparer la vue d’impression — `PDF-01`
 
@@ -81,11 +81,19 @@ La [spécification de l’aperçu Markdown](../specifications/preview.md) défin
 
 ### Vérifier les sauts de page — `PDF-02`, `PDF-03`
 
-- [ ] Traiter le diagramme et sa légende comme un seul bloc. Dimensionner le SVG pour la zone imprimable avant la pagination et réserver une page dédiée si le bloc dépasse une page entière.
+- [ ] Traiter le diagramme et sa légende comme un seul bloc. Ajuster le SVG à la largeur imprimable avant la pagination. Réserver une page dédiée et réduire de nouveau le SVG si le bloc reste trop haut pour une page entière.
 - [ ] Imprimer un document avec un diagramme qui tient dans l’espace restant, puis un document où seule la place en bas de page manque. Vérifier le maintien à sa place dans le premier cas et le report du diagramme et de sa légende à la page suivante, à la même échelle, dans le second.
-- [ ] Imprimer un diagramme trop large et un diagramme trop haut, chacun accompagné d’une légende. Pour chaque PDF, vérifier que le diagramme occupe une page dédiée, qu’il conserve ses proportions et que la légende tient sur cette même page, sans rognage ni partie reportée sur une autre page.
+- [ ] Imprimer un diagramme trop large et un diagramme encore trop haut après ajustement à la largeur. Vérifier que le premier peut partager une page avec le texte et que le second occupe une page dédiée. Dans les deux cas, vérifier que le diagramme conserve ses proportions et reste entier avec sa légende sur la même page.
 
 ### Vérifier la lisibilité et les formats — `PDF-04`
 
 - [ ] Définir et vérifier un seuil de lisibilité pour les libellés réduits. Vérifier qu’un diagramme qui passe sous ce seuil déclenche le message prévu dans la vue d’impression.
 - [ ] Relancer l’impression du même document en A4 paysage puis en A3. Vérifier le format et l’orientation du PDF sur toutes les pages et refaire les contrôles de pagination et de lisibilité sur les navigateurs cibles.
+
+## Vérifications exécutées
+
+- `npm run verify` réussit avec 77 tests et confirme les SVG de référence et le schéma.
+- `npm run test:preview` réussit avec sept scénarios de bout en bout sur macOS dans Chrome. La [suite Playwright](../../src/test/e2e/preview.spec.js) installe le paquet dans un répertoire temporaire. Elle vérifie l’accueil et les règles `.gitignore`, la navigation, le déplacement et la suppression du document actif, le rendu hors ligne, l’enregistrement des dépendances et la priorité du dernier calcul.
+- La suite lit les PDF A4 portrait, A4 paysage et A3. Elle contrôle le report d’un bloc, les pages dédiées, la conservation des proportions et la présence de tous les libellés et de la légende sur la même page. La vue d’impression signale une réduction sous 8 points. Le seuil retenu reste ajustable après des essais de lisibilité.
+- Le moteur Markdown retenu affiche Mermaid et PlantUML sous forme de code source. Le scénario hors ligne vérifie ce comportement et le chargement des vues C4 et ArchiMate depuis le paquet.
+- Le [workflow CI](../../.github/workflows/ci.yml) exécute la suite de bout en bout sur macOS, Windows et Linux. Les résultats Windows et Linux et l’ouverture automatique du navigateur sur ces systèmes restent à confirmer.

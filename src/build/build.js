@@ -137,3 +137,5 @@ for (const file of [
   'src/main/resources/archimate/model/data/viewpoints.js',
   'src/main/resources/archimate/model/data/relations-matrix.js',
 ]) copySkillFile(file, 'references/' + file)
+
+require('./build-preview')(dist)

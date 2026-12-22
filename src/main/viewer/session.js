@@ -178,6 +178,7 @@ export function createSession(part, engine) {
     pan,
     magnify,
     markup,
+    printMarkup: () => svg,
     reset() {
       box = frame(scene)
     },

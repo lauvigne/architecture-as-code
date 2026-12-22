@@ -20,6 +20,14 @@ Ouvrir [la galerie locale](http://127.0.0.1:8417/docs/examples/). Dans le [docum
 
 Les extensions d’aperçu affichent les diagrammes C4 et ArchiMate dans le Markdown. Les paquets pour agents embarquent la CLI, qui valide les modèles C4 et ArchiMate et rend leurs vues. Les instructions de la skill portent actuellement sur la modélisation ArchiMate. Les deux paquets OpenCode correspondent à ces deux usages.
 
+## Aperçu Markdown dans le navigateur
+
+Avec Node.js installé, créez le paquet autonome depuis ce dépôt avec `npm run package:cli`. Installez l’archive `target/architecture-as-code-<version>.tgz` avec `npm install --global <chemin-vers-l’archive>`. Depuis la racine du projet à consulter, lancez `architecture-as-code preview`. Le terminal affiche l’URL locale et `Ctrl+C` arrête la session.
+
+L’aperçu rend le Markdown et les vues interactives C4 et ArchiMate hors ligne. Les blocs Mermaid et PlantUML s’affichent comme du code source. Le bouton **Imprimer** permet de choisir le format avant d’enregistrer le document en PDF dans le navigateur. Les règles de navigation et de pagination sont décrites dans la [spécification de l’aperçu](docs/specifications/preview.md).
+
+Pour vérifier l’aperçu de bout en bout, installez Chromium pour Playwright avec `npx playwright install chromium`, puis lancez `npm run test:preview`. Les tests installent le paquet dans un dossier temporaire et contrôlent également le contenu des PDF produits.
+
 Le suffixe `vX.Y.Z` reprend le tag de la [release GitHub](https://github.com/lauvigne/architecture-as-code/releases/latest).
 
 | Hôte et usage | Nom de fichier à la publication | Télécharger la v0.2.2 |

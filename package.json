@@ -3,25 +3,34 @@
   "version": "0.2.2",
   "private": true,
   "license": "MIT",
-  "engines": { "node": ">=22.22.0" },
+  "engines": {
+    "node": ">=22.22.0"
+  },
   "scripts": {
     "build": "node src/build/build.js",
     "clean": "node -e \"require('node:fs').rmSync('target',{recursive:true,force:true})\"",
     "sync:c4": "npm run build && node src/build/sync-c4.js",
     "pretest": "npm run build",
     "test": "node --test src/test/*.test.js src/test/compat/c4/tests/*.test.js",
+    "test:preview": "npm run package:cli && playwright test --config src/test/e2e/playwright.config.js",
     "verify": "npm test && node src/build/examples.js && node src/build/schema.js",
     "schema": "npm run build && node src/build/schema.js --write",
     "examples": "npm run build && node src/build/examples.js --write",
     "package": "npm run build && node src/build/package-skill.js",
+    "package:cli": "npm run build && npm pack ./target/cli --pack-destination target",
     "package:release": "bash src/build/package-release.sh"
   },
   "devDependencies": {
     "@opencode/plugin": "^2.6.4",
+    "@playwright/test": "^1.66.1",
     "@xmldom/xmldom": "^0.9.12",
     "ajv": "^8.20.0",
+    "dompurify": "^3.5.2",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.4",
+    "ignore": "^7.0.18",
+    "markdown-it": "^15.2.0",
+    "pdfjs-dist": "^6.5.438",
     "pngjs": "^7.0.0",
     "utif": "^3.1.0"
   }
