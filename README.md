@@ -4,7 +4,7 @@ Décrire les concepts une fois, puis placer des vues C4 et ArchiMate dans le Mar
 
 ## Essayer la galerie
 
-Depuis la racine du dépôt, avec Node et npm (vérifié sous Node 26), exécuter les commandes suivantes.
+Depuis la racine du dépôt, avec Node.js 22.22.0 ou une version ultérieure et npm, exécuter les commandes suivantes. La CI vérifie Node.js 22.22.0 et Node.js 26.
 
 ```sh
 npm ci
