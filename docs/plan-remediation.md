@@ -4,9 +4,9 @@
 
 ## Synthèse
 
-Le socle est sain : `npm ci` et `npm run verify` réussissent dans une copie isolée (58 tests, Node 22.24), et les liens relatifs de la documentation sont valides. Les incohérences se concentrent sur quatre points.
+Le socle est sain : `npm ci` et `npm run verify` réussissent dans une copie isolée (58 tests, Node 22.24), et les liens relatifs de la documentation sont valides. Le suivi porte sur quatre points.
 
-1. **La validation rejette encore certains modèles C4 valides.** La CLI peut traiter un modèle C4 qui utilise `$include` comme un modèle ArchiMate.
+1. **La CLI reconnaît les modèles C4 chargés par inclusion.** La validation et le rendu déterminent la notation après résolution de `$include`.
 2. **La vérification entre deux releases est en place.** La CI s’exécute sur chaque push vers `main` et sur chaque pull request.
 3. **La version commune ne correspond pas à ce qui est publié.** Elle couvre quatre livrables, la release n’en publie qu’un.
 4. **C4 est moins bien traité qu’ArchiMate** dans le lecteur web, les diagnostics et le schéma.
@@ -31,7 +31,7 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 | ~~[T01](#t01) Commiter la centralisation de la version~~ | Fait | S | R | — |
 | ~~[T02](#t02) Vérifier chaque push et pull request~~ | Fait | S | R | — |
 | ~~[T03](#t03) Valider les modèles d’un document sans vue~~ | Fait | S | R | — |
-| [T04](#t04) Reconnaître un modèle C4 avec `$include` | P0 | S | R | — |
+| ~~[T04](#t04) Reconnaître un modèle C4 avec `$include`~~ | Fait | S | R | — |
 | [T06](#t06) Sélectionner les relations C4 dans le lecteur web | P1 | S | R | — |
 | [T07](#t07) Isoler les vues C4 invalides dans l’explorateur | P1 | S | R | — |
 | [T08](#t08) Contrôler les vues C4 déclarées depuis un Markdown | P1 | S | R | T03 |
@@ -96,11 +96,10 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 
 ### T04
 
-**Reconnaître un modèle C4 avec `$include`**
+**Reconnaître un modèle C4 avec `$include`** — fait (`972a89a`)
 
-- **Constat.** Un fichier `{"$include":"bigbank.json","views":{…}}` est validé comme de l’ArchiMate et produit des erreurs « Type inconnu : person ». `architecture-cli.js` choisit la notation avant de résoudre l’inclusion, et l’absence de `nodes` vaut ArchiMate.
-- **Action.** Déterminer la notation après résolution. Garder le chargement natif pour les inclusions `.archimate` et `.xml`.
-- **Fait quand.** `validate` et `render` fonctionnent sur ce fichier, et le scénario ArchiMate `vues.json` du guide reste vert.
+- `validate` et `render` détectent la notation après résolution de l’inclusion. Les inclusions natives `.archimate` et `.xml` ont aussi été vérifiées.
+- Le test de régression couvre la validation et le rendu SVG d’un modèle C4 inclus. Le scénario ArchiMate `vues.json` du guide passe également. [CI réussie sur main](https://github.com/lauvigne/architecture-as-code/actions/runs/51072310472)
 
 ## P1 — Comportements et filets de sécurité
 
@@ -290,7 +289,7 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 
 ## Lots proposés
 
-1. **Fiabiliser** : T04, puis prochain tag.
+1. **Fiabiliser** — T02 à T04 terminées avant le prochain tag.
 2. **Mettre C4 à niveau** : T06 à T09, puis T16 et T27.
 3. **Sécuriser les livraisons** : T11 à T13, T25 et T30.
 4. **Aligner les contrats et la documentation** : T10, T14, T15, T17 à T22.
@@ -302,7 +301,7 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 - **T05 en P2** doit être terminée avant l’ouverture du dépôt. Le choix de la licence reste à confirmer dans D1.
 - **T11 et T12 en P1** pourraient passer en P0 si une nouvelle version des extensions est prévue rapidement.
 - **T14** dépend de l’usage réel : P0 si l’export sert à réimporter régulièrement dans Archi, P3 s’il reste occasionnel.
-- **T16** peut être fusionnée avec T04 et T08 pour ne reprendre la validation C4 qu’une fois.
+- **T16** peut être traitée avec T08 pour regrouper les travaux restants sur la validation C4.
 
 ## Limites de l’analyse
 
