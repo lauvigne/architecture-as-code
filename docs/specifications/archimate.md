@@ -2,11 +2,15 @@
 type: Specification
 title: ArchiMate Models and Views
 description: JSON contract for models, relationships, and three rendering modes.
+sources:
+  - id: previous-doc
+    resource: "Git revision e7ab8c5565135ae3bbce118919dbc73990f4cf1b, file docs/specifications/archimate.md"
+    title: "Repository Markdown before the OKF migration"
 ---
 
 # ArchiMate models and views
 
-Start with the [policy enrollment model](../examples/archimate/services.json). The [JSON Schema](../../src/main/resources/archimate/model.schema.json) describes the recommended declarative format. The engine exposes its 61 types of elements, 11 relationships and 25 viewpoints in `ArchiMate.catalog`.
+Start with the [policy enrollment model](../examples/archimate/services.json). The [JSON Schema](../../src/main/resources/archimate/model.schema.json) describes the recommended declarative format. The engine exposes its 61 types of elements, 11 relationships and 25 viewpoints in `ArchiMate.catalog`.[^previous-doc]
 
 Use stable IDs that are unique across concepts, relationships, and views. Describe items in `elements` with `id`, `type`, `name`, and optional `documentation`, `properties`, `tags`, `parent`, and `style`. Use `figureType: 1` for the alternative figure. A `Junction` accepts `and` or `or` as its `junctionType`.
 
@@ -53,3 +57,5 @@ In a generated or imported view, nesting a direct child in its parent hides the 
 | Property definitions | Properties with a key are exported. Their definitions are declared as strings. |
 
 To re-integrate changes in Archi, import the XML into a working model and apply the accepted changes to the authoritative native model.
+
+[^previous-doc]: Previous Markdown at `e7ab8c5:docs/specifications/archimate.md`.

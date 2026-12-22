@@ -1,7 +1,7 @@
 # Guides
 
-- [Markdown](markdown.md) — include models and define views.
-- [Web Viewer](lecteur-web.md) — integrate interactive diagrams into an HTML page.
+- [Write living documentation](markdown.md) - Include models, resolve paths, and declare diagram views in Markdown.
+- [Integrate the web viewer](lecteur-web.md) - Embed interactive C4 and ArchiMate diagrams in an HTML page.
 - [OpenCode](../../extensions/opencode/README.md) — Install and control the drive.
 - [IntelliJ](../../extensions/intellij/README.md) — build and install the Markdown plugin.
 - [VS Code](../../extensions/vscode/README.md) — build and install the Markdown extension.

@@ -1,3 +1,3 @@
 # Mixed document
 
-- [Insurance and banking](architecture.md) — independent exploration of the two diagrams.
+- [Architecture of two organizations](architecture.md) - Two independent notations on the same page.

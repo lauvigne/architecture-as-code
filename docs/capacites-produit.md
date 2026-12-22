@@ -1,6 +1,16 @@
+---
+type: "Product Reference"
+title: "Capability Map"
+description: "Proposed capabilities, dependencies, and reference scenarios for project specifications."
+sources:
+  - id: previous-doc
+    resource: "Git revision e7ab8c5565135ae3bbce118919dbc73990f4cf1b, file docs/capacites-produit.md"
+    title: "Repository Markdown before the OKF migration"
+---
+
 # Capability Map
 
-*Proposed scope for the specifications. Use the reference scenarios to verify inherited behavior and planned capabilities.*
+*Proposed scope for the specifications. Use the reference scenarios to verify inherited behavior and planned capabilities.[^previous-doc]*
 
 In the [Product Vision](vision-produit.md), the model maintained alongside the code is the source of truth for concepts and relationships. The first phase brings existing models into the repository so teams can evolve and review them in specifications. The second phase combines project models across the information system.
 
@@ -40,3 +50,5 @@ Shared layout and routing support `rendu-vues`. Web readers, OpenCode Desktop, V
 ## Prototype references
 
 The [Markdown Guide](guides/markdown.md) describes how the viewer loads documents. The scenarios taken from the prototype are included in the [engine tests](../src/test/architecture.test.js) and [OpenCode](../src/test/opencode.test.js). The detailed specifications will use these scenarios as acceptance criteria.
+
+[^previous-doc]: Previous Markdown at `e7ab8c5:docs/capacites-produit.md`.

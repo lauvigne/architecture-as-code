@@ -1,8 +1,18 @@
+---
+type: "Specification"
+title: "CLI Markdown Preview"
+description: "Acceptance criteria for local navigation, interactive diagrams, and PDF printing."
+sources:
+  - id: previous-doc
+    resource: "Git revision e7ab8c5565135ae3bbce118919dbc73990f4cf1b, file docs/specifications/preview.md"
+    title: "Repository Markdown before the OKF migration"
+---
+
 # CLI Markdown Preview
 
 ## Objective
 
-Browse a project's Markdown documents in a browser when the editor has no compatible extension. The preview shows the file tree and renders the selected document as HTML. Interactive diagrams use the [Architecture as Code web viewer](../guides/lecteur-web.md).
+Browse a project's Markdown documents in a browser when the editor has no compatible extension. The preview shows the file tree and renders the selected document as HTML. Interactive diagrams use the [Architecture as Code web viewer](../guides/lecteur-web.md).[^previous-doc]
 
 ## Command
 
@@ -52,3 +62,5 @@ PDF printing is the first output intended for the preview. A dedicated print vie
 - **PDF-02.** If a diagram and its caption fit in the remaining space, they remain in their place in the document. If they fit on an entire page but the remaining space is insufficient, they move together to the next page, at the same scale.
 - **PDF-03.** The SVG is first adjusted proportionally to the printable width if necessary. If its height and that of its caption then fit on an entire page, the block follows the normal pagination. If the block remains too high, it is placed on a dedicated page and the SVG is reduced proportionally to fit in the available height after deducting the margins and space reserved for the caption. The diagram remains whole, with its caption on the same page.
 - **PDF-04.** If the reduction makes the labels difficult to read, the print view signals it and proposes to re-print with a more suitable setting, for example A4 landscape for a wide diagram or A3 to have a larger printable area.
+
+[^previous-doc]: Previous Markdown at `e7ab8c5:docs/specifications/preview.md`.

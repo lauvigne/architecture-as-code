@@ -1,6 +1,16 @@
+---
+type: "Plan"
+title: "Remediation plan"
+description: "Decisions, priorities, and verification from the prototype remediation."
+sources:
+  - id: previous-doc
+    resource: "Git revision e7ab8c5565135ae3bbce118919dbc73990f4cf1b, file docs/plan-remediation.md"
+    title: "Repository Markdown before the OKF migration"
+---
+
 # Remediation plan
 
-*Plan of December 22, 2026, completed by validated decisions. Analysis conducted on `f8edfd1` and local changes, committed since in `7e2e97a`.*
+*Plan of December 22, 2026, completed by validated decisions. Analysis conducted on `f8edfd1` and local changes, committed since in `7e2e97a`.[^previous-doc]*
 
 ## Initial findings
 
@@ -315,3 +325,5 @@ The status reflects progress after decisions D1 to D5. The detailed findings und
 ## Remaining verifications
 
 Native testing in OpenCode Desktop and IntelliJ remains followed by T29.
+
+[^previous-doc]: Previous Markdown at `e7ab8c5:docs/plan-remediation.md`.

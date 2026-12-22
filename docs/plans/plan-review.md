@@ -1,6 +1,16 @@
+---
+type: "Plan"
+title: "CLI Markdown preview implementation plan"
+description: "Implementation steps and verification for the installed Markdown preview."
+sources:
+  - id: previous-doc
+    resource: "Git revision e7ab8c5565135ae3bbce118919dbc73990f4cf1b, file docs/plans/plan-review.md"
+    title: "Repository Markdown before the OKF migration"
+---
+
 # Implementation plan for `architecture-as-code preview`
 
-The [Markdown Preview Specification](../specifications/preview.md) defines the behaviors to be delivered. This plan starts from a preview launched by the installed command, and then adds navigation, interactive rendering and file monitoring. The criteria identifiers indicate what each step should check.
+The [Markdown Preview Specification](../specifications/preview.md) defines the behaviors to be delivered. This plan starts from a preview launched by the installed command, and then adds navigation, interactive rendering and file monitoring. The criteria identifiers indicate what each step should check.[^previous-doc]
 
 ## Existing components
 
@@ -97,3 +107,5 @@ The [Markdown Preview Specification](../specifications/preview.md) defines the b
 - The suite inspects A4 portrait, A4 landscape, and A3 PDFs. It checks page breaks, dedicated pages, preserved proportions, and labels and captions staying with their diagrams. The print view indicates a reduction under 8 points. The threshold retained remains adjustable after readability tests.
 - The selected Markdown engine displays Mermaid and PlantUML as source code. The offline scenario verifies this behavior and loads the C4 and ArchiMate views from the package.
 - The [CI Workflow](../../.github/workflows/ci.yml) runs the end-to-end suite on macOS, Windows and Linux. The Windows and Linux results and the automatic opening of the browser on these systems remain to be confirmed.
+
+[^previous-doc]: Previous Markdown at `e7ab8c5:docs/plans/plan-review.md`.

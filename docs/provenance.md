@@ -1,6 +1,16 @@
+---
+type: "Reference"
+title: "Provenance"
+description: "The origins of the imported prototype and assets, with their initial verification results."
+sources:
+  - id: previous-doc
+    resource: "Git revision e7ab8c5565135ae3bbce118919dbc73990f4cf1b, file docs/provenance.md"
+    title: "Repository Markdown before the OKF migration"
+---
+
 # Provenance
 
-The project started from a local copy of the prototype, then untracked at `docs/wip/tools/architecture-as-code/` in the `sdlc-agentic` repository, and from historical LikeC4 resources. The digests identify the files examined during the import.
+The project started from a local copy of the prototype, then untracked at `docs/wip/tools/architecture-as-code/` in the `sdlc-agentic` repository, and from historical LikeC4 resources. The digests identify the files examined during the import.[^previous-doc]
 
 | File set | Files | SHA-256 digest |
 | --- | ---: | --- |
@@ -20,3 +30,5 @@ The results, versions, and alerts in this section describe the initial verificat
 - The OpenCode package is assembled and its scenarios pass in a VM.
 - The IntelliJ ZIP is built and `verifyPluginStructure` succeeds with Java 21 and Gradle 9.8.2. The descriptor uses the `architectureascode.markdown` identifier to comply with platform validation.
 - The versions in the prototype's npm lockfile were retained. The installation reports 23 vulnerabilities in the dependency tree, 7 of which are classified as high.
+
+[^previous-doc]: Previous Markdown at `e7ab8c5:docs/provenance.md`.

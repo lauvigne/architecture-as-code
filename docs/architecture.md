@@ -2,11 +2,15 @@
 type: Architecture
 title: Architecture as Code
 description: How models flow between the SVG renderers and Markdown viewers.
+sources:
+  - id: previous-doc
+    resource: "Git revision e7ab8c5565135ae3bbce118919dbc73990f4cf1b, file docs/architecture.md"
+    title: "Repository Markdown before the OKF migration"
 ---
 
 # From model to diagram
 
-The [Markdown compiler](../src/main/markdown/index.js) resolves the paths relative to the file that declares them. During compilation, blocks share a read cache and one model per notation. File access depends on the host.
+The [Markdown compiler](../src/main/markdown/index.js) resolves the paths relative to the file that declares them. During compilation, blocks share a read cache and one model per notation. File access depends on the host.[^previous-doc]
 
 | Reader | Access |
 | --- | --- |
@@ -31,3 +35,5 @@ The build uses versioned ArchiMate resources.
 The [Import Module](../src/main/importers/index.js) detects XML and ZIP by their content and expects `model.xml` at the root of an archive. It accepts raster images under `images/`, converts the first TIFF page to PNG, rejects DTDs, and limits the size of archives. The SAX reader builds a tree without circular references. It does not read the Open Exchange format. Importer licenses are grouped in `target/dist/NOTICES.txt`.
 
 The web reader inserts the SVG into the document. OpenCode transforms the labels into Inter outlines and converts the coordinates of the pointer by taking into account the margins around the SVG. Character coverage depends on the bundled glyphs. The native version of the reader uses a surface per diagram.
+
+[^previous-doc]: Previous Markdown at `e7ab8c5:docs/architecture.md`.

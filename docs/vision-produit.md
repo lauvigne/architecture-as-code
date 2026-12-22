@@ -1,6 +1,16 @@
+---
+type: "Product Reference"
+title: "Why Architecture as Code"
+description: "Product goals, audiences, and architecture review workflows."
+sources:
+  - id: previous-doc
+    resource: "Git revision e7ab8c5565135ae3bbce118919dbc73990f4cf1b, file docs/vision-produit.md"
+    title: "Repository Markdown before the OKF migration"
+---
+
 # Why Architecture as Code
 
-*Proposal for carrying the prototype forward.*
+*Proposal for carrying the prototype forward.[^previous-doc]*
 
 ## Problem
 
@@ -54,3 +64,5 @@ Project models remain maintained by their teams, close to the code. Aggregation 
 | Reconciliation makes it possible to follow the evolution of a repository. | Compare two versions of a model that contain a renamed concept, a removal, and an ambiguous match. Verify that the author can follow the first, identify the references affected by the second, and resolve the third. |
 
 The [Capability Map](capacites-produit.md) links this journey to the prototype behaviors and the scope decisions to be made before detailing the specifications.
+
+[^previous-doc]: Previous Markdown at `e7ab8c5:docs/vision-produit.md`.

@@ -1,8 +1,8 @@
 # Specifications
 
-- [ArchiMate](archimate.md) — declarative syntax and native reading.
-- [C4](c4.md) — selectors, hierarchy, and styles.
-- [Markdown Preview in CLI](preview.md) – Local navigation and interactive rendering.
+- [ArchiMate Models and Views](archimate.md) - JSON contract for models, relationships, and three rendering modes.
+- [Models and views C4](c4.md) - JSON contract for C4 models, selectors, styles, and views.
+- [CLI Markdown Preview](preview.md) - Acceptance criteria for local navigation, interactive diagrams, and PDF printing.
 
 ## Selectors and defaults
 
@@ -13,6 +13,6 @@
 | `id.*` / `id.**` | Direct children / all descendants. | Direct children / all descendants. |
 | `->id` / `id->` | Concept and incoming/outgoing neighbors. The `->id->` form selects both. | Concept and incoming/outgoing neighbors. |
 | `type:…` / `tag:…` | Type / label. | Type / label. |
-| `layer:…` | Indisponible. | Layer ArchiMate. |
+| `layer:…` | Unavailable. | ArchiMate layer. |
 | Default Direction | `TB`. | `TB` for computed views. |
 | Default Routing | `spline`. | `ortho` for computed views. A native view renders saved paths. |

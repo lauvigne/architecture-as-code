@@ -1,12 +1,16 @@
 ---
 type: Guide
 title: Write living documentation
-description: Markdown Models, Paths, and Views.
+description: Include models, resolve paths, and declare diagram views in Markdown.
+sources:
+  - id: previous-doc
+    resource: "Git revision e7ab8c5565135ae3bbce118919dbc73990f4cf1b, file docs/guides/markdown.md"
+    title: "Repository Markdown before the OKF migration"
 ---
 
 # Reference a shared model
 
-The [mixed document](../examples/mixed/architecture.md) declares two models in its front matter. Paths are relative to the document directory.
+The [mixed document](../examples/mixed/architecture.md) declares two models in its front matter. Paths are relative to the document directory.[^previous-doc]
 
 ````markdown
 ---
@@ -45,3 +49,5 @@ Save the model and its laid-out views in Archi to a `model.archimate` file. Add 
 ```
 
 Reference `views.json` in the document front matter under `archimate.model`. In an `archimate` block, use `{"view":"computed-services"}` to compute the selection. Use the unique name of a native Archi view to retain its saved layout. Choose identifiers distinct from those of the native model. Loading the JSON and rendering leave the native file intact.
+
+[^previous-doc]: Previous Markdown at `e7ab8c5:docs/guides/markdown.md`.
