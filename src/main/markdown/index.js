@@ -97,7 +97,7 @@ export function createResolver(
   }
 }
 
-export async function compile(input, { engines, ...options } = {}) {
+export async function compile(input, { engines, resolveModels = false, ...options } = {}) {
   const doc = parse(input),
     resolve = createResolver(options)
 
@@ -140,6 +140,14 @@ export async function compile(input, { engines, ...options } = {}) {
       })
     } catch (e) {
       throw Error('Vue ligne ' + part.line + ' : ' + e.message)
+    }
+  }
+  if (resolveModels) {
+    doc.models = {}
+    for (const type of ['archimate', 'c4']) {
+      const block = type + '-model'
+      if (resources.has(type) || doc.paths[type] || doc.parts.some((part) => part.type === block))
+        doc.models[type] = await get(type, block)
     }
   }
   return doc

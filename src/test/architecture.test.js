@@ -2,6 +2,8 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs'),
   vm = require('node:vm')
+const { tmpdir } = require('node:os')
+const { join } = require('node:path')
 const { spawnSync } = require('node:child_process')
 const { DOMParser } = require('@xmldom/xmldom')
 const { zipSync } = require('fflate')
@@ -362,26 +364,60 @@ test('Références, sélection, relations hors vue et historique local', () => {
   assert.equal(b.markup(), part.svg)
 })
 
+function validateFile(file) {
+  return spawnSync(process.execPath, ['target/dist/architecture-cli.js', 'validate', file, '--json'], {
+    encoding: 'utf8',
+  })
+}
+
+function validateMarkdown(t, source) {
+  const directory = fs.mkdtempSync(join(tmpdir(), 'architecture-validation-'))
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
+  const file = join(directory, 'modele.md')
+  fs.writeFileSync(file, source)
+  return validateFile(file)
+}
+
 test('CLI · diagnostic JSON, Markdown mixte et code de sortie', () => {
-  const run = (file) =>
-    spawnSync(process.execPath, ['target/dist/architecture-cli.js', 'validate', file, '--json'], {
-      encoding: 'utf8',
-    })
   for (const path of [
     'mixed/architecture.md',
     'archimate/services.md',
     'archimate/Archisurance.archimate',
     'c4/bigbank.json',
   ]) {
-    const result = run('docs/examples/' + path)
+    const result = validateFile('docs/examples/' + path)
     assert.equal(result.status, 0, result.stdout)
   }
-  const warning = run('src/test/resources/warning.json')
+  const warning = validateFile('src/test/resources/warning.json')
   assert.equal(warning.status, 0)
   assert.equal(JSON.parse(warning.stdout)[0].severity, 'warning')
-  const error = run('src/test/resources/error.json')
+  const error = validateFile('src/test/resources/error.json')
   assert.equal(error.status, 1)
   assert.equal(JSON.parse(error.stdout)[0].severity, 'error')
+})
+
+test('CLI · refuse un type ArchiMate inconnu dans un Markdown sans vue', (t) => {
+  const result = validateMarkdown(t, `~~~archimate-model
+{"elements":[{"id":"acteur","type":"TypeInconnu"}]}
+~~~`)
+  assert.equal(result.status, 1, result.stdout)
+  const [issue] = JSON.parse(result.stdout)
+  assert.equal(issue.severity, 'error')
+  assert.equal(issue.id, 'acteur')
+  assert.match(issue.message, /Type inconnu : TypeInconnu/)
+})
+
+test('CLI · signale un fichier de modèle C4 absent dans un Markdown sans vue', (t) => {
+  const result = validateMarkdown(t, `---
+c4:
+  model: modele-absent.json
+---
+# Modèle de référence
+`)
+  assert.equal(result.status, 1, result.stdout)
+  const [issue] = JSON.parse(result.stdout)
+  assert.equal(issue.severity, 'error')
+  assert.match(issue.message, /modele-absent\.json.*ENOENT/)
 })
 
 test('CLI · Open Exchange conserve les concepts et crée des occurrences reliées', () => {

@@ -22,20 +22,17 @@ async function run() {
   if (cmd === 'export-open-exchange' && (!/\.json$/i.test(file) || view))
     throw Error('L’export Open Exchange attend un fichier de modèle ArchiMate JSON')
   if (/\.md$/i.test(file)) {
-    const doc = await markdown.compile(data, { engines, ...options })
+    const doc = await markdown.compile(data, { engines, ...options, resolveModels: cmd === 'validate' })
     const parts = doc.parts.filter((p) => p.scene)
     if (cmd === 'render') {
       const part = view ? parts.find((p) => p.id === view) : parts[0]
       if (!part) throw Error('Bloc introuvable')
       console.log(part.svg)
     } else {
-      const checked = new Set(),
-        issues = parts.flatMap((p) => p.scene.issues || [])
-      for (const p of parts)
-        if (p.type === 'archimate' && !checked.has(p.model)) {
-          checked.add(p.model)
-          issues.push(...engines.archimate.validate(p.model))
-        }
+      const issues = parts.flatMap((p) => p.scene.issues || [])
+      if (doc.models.archimate) issues.push(...engines.archimate.validate(doc.models.archimate))
+      if (doc.models.c4 && !parts.some((p) => p.type === 'c4'))
+        engines.c4.computeView(doc.models.c4, { include: [] })
       report(issues)
     }
     return
