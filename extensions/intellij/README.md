@@ -1,10 +1,8 @@
-# Prototype IntelliJ
+# Extension IntelliJ
 
-Ce prototype ajoute les vues C4 et ArchiMate sous leurs blocs dans l’aperçu Markdown natif. Il est compilé avec le SDK IntelliJ IDEA Ultimate 2025.2 et utilise le plugin Markdown et BrowserPipe. Le document et les modèles sont lus depuis les documents ouverts en mémoire lorsqu’ils existent, sinon depuis le système de fichiers. Les fichiers résolus doivent appartenir aux racines de contenu des modules du projet ouvert.
+Cette extension ajoute les vues C4 et ArchiMate sous leurs blocs dans l’aperçu Markdown natif. Il est compilé avec le SDK IntelliJ IDEA Ultimate 2025.2 et utilise le plugin Markdown et BrowserPipe. Le document et les modèles sont lus depuis les documents ouverts en mémoire lorsqu’ils existent, sinon depuis le système de fichiers. Les fichiers résolus doivent appartenir aux racines de contenu des modules du projet ouvert.
 
-Le prototype vérifie les changements toutes les deux secondes et recalcule les vues ; les erreurs sont actuellement visibles dans la console du navigateur embarqué. Il ne garantit pas la conservation de la sélection après modification. L’archive SDK configurée pour la compilation ne comprend pas les composants natifs JCEF nécessaires à `runIde` ; tester le ZIP dans une installation IntelliJ complète.
-
-**État : expérimental, intégration dans l’IDE et modifications non enregistrées non encore validées en conditions réelles.**
+L’extension vérifie les changements toutes les deux secondes et recalcule les vues. Les erreurs apparaissent sous le premier bloc et dans la console du navigateur embarqué. La sélection peut être réinitialisée après modification. L’archive SDK configurée pour la compilation ne comprend pas les composants natifs JCEF nécessaires à `runIde`. Utiliser une installation IntelliJ complète pour essayer le ZIP.
 
 L’extension reprise utilise l’identifiant `architectureascode.markdown`. Si le prototype d’origine est installé, le désactiver avant d’essayer le nouveau ZIP.
 
