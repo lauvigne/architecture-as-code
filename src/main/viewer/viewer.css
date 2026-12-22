@@ -64,6 +64,7 @@
   max-height: 68vh;
 }
 .aac [data-node],
+.aac [data-relations],
 .aac [data-edge] {
   cursor: pointer;
 }

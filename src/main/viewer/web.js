@@ -59,7 +59,7 @@ export function attach(container, part, engine) {
     for (const node of svg.querySelectorAll('[fill^="url(#"]'))
       node.setAttribute('fill', node.getAttribute('fill').replace('#', '#' + prefix))
     board.replaceChildren(svg)
-    for (const g of svg.querySelectorAll('[data-edge] path[fill="none"]')) {
+    for (const g of svg.querySelectorAll('[data-relations] path[fill="none"]')) {
       const hit = g.cloneNode(false)
       hit.setAttribute('stroke', 'transparent')
       hit.setAttribute('stroke-width', '10')
@@ -137,10 +137,12 @@ export function attach(container, part, engine) {
   let drag
   board.onpointerdown = (e) => {
     if (e.button !== 0) return
+    const edge = e.target.closest('[data-relations], [data-edge]')
     drag = {
       pos: locationOf(e),
       id: e.target.closest('[data-node]')?.dataset.node,
-      edge: e.target.closest('[data-edge]')?.dataset.edge,
+      edge: edge?.dataset.edge,
+      relation: edge?.dataset.relations == null ? undefined : JSON.parse(edge.dataset.relations)[0],
     }
     board.setPointerCapture(e.pointerId)
   }
@@ -163,8 +165,8 @@ export function attach(container, part, engine) {
     drag = null
     if (!current || current.moved) return
     action(() =>
-      current.edge
-        ? session.select(session.scene.edges.find((e) => e.id === current.edge)?.relations[0])
+      current.relation || current.edge
+        ? session.select(current.relation ?? session.scene.edges.find((e) => e.id === current.edge)?.relations[0])
         : session.activate(session.scene.nodes.find((n) => n.id === current.id)),
     )
   }
