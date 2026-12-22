@@ -14,7 +14,7 @@ Dans la [vision produit](vision-produit.md), le modèle maintenu au plus près d
 | `rendu-vues` | Produire le SVG d’une vue. Pour ArchiMate, restituer une disposition enregistrée, recomposer une vue existante ou calculer une vue issue d’une sélection de concepts. | `modeles` | Comparer les douze SVG de référence C4 et vérifier la fidélité des 17 vues Archisurance en mode restitution. |
 | `documents-markdown` | Résoudre les modèles et les déclarations de vues d’un document, qu’ils soient intégrés ou référencés. Préparer chaque bloc à sa position dans le texte. | `modeles`, `import-archi` pour les sources natives | Ouvrir un document mixte et résoudre une inclusion relative au fichier qui la déclare. |
 | `lecture-interactive` | Consulter les vues dans leur contexte, inspecter un concept et naviguer avec un historique propre à chaque bloc. | `documents-markdown`, `rendu-vues` | Sélectionner CIS, suivre son occurrence dans une autre vue et revenir en retrouvant l’état précédent. |
-| `commandes` | Valider un document ou un modèle et exporter une vue en SVG depuis la ligne de commande. | `documents-markdown`, `rendu-vues` | Valider un document mixte, obtenir des diagnostics JSON et vérifier le code de sortie sur une erreur et sur un avertissement seul. |
+| `commandes` | Valider un document ou un modèle et exporter une vue en SVG ou un modèle ArchiMate en Open Exchange depuis la ligne de commande. | `documents-markdown`, `rendu-vues` | Valider un document mixte, obtenir des diagnostics JSON et vérifier le code de sortie sur une erreur et sur un avertissement seul. |
 
 Le premier parcours à démontrer consiste à reprendre un modèle existant, à réconcilier une évolution avec le modèle versionné dans le dépôt et à examiner ses effets dans les vues de la spécification.
 
@@ -31,12 +31,11 @@ Commencer par `modeles` et le contrat d’accès aux concepts, aux relations et 
 
 Pour la deuxième étape, `agregation-si` s’appuie sur les règles de réconciliation établies au niveau des projets. Les `bibliotheques-points-de-vue` peuvent être spécifiées sur un modèle de projet et étendues au modèle agrégé lorsque celui-ci est disponible.
 
-Le placement et le routage communs servent `rendu-vues`. Les lecteurs web et OpenCode Desktop sont les hôtes de référence proposés pour `lecture-interactive`. Le prototype IntelliJ fournit un troisième cas d’intégration à évaluer.
+Le placement et le routage communs servent `rendu-vues`. Les lecteurs web, OpenCode Desktop, VS Code et IntelliJ proposent la lecture interactive. La CLI fournit la validation et les exports. La skill ArchiMate distribue la CLI et les guides aux agents.
 
 ## Questions de périmètre
 
 - Quels identifiants et informations de provenance peut-on conserver selon les sources, et qui arbitre les correspondances ambiguës dans un projet puis entre projets ?
-- Quels hôtes doivent être vérifiés pour la première livraison ? Le plan du prototype cible le web et OpenCode Desktop. Le prototype IntelliJ est expérimental.
 
 ## Références de reprise
 

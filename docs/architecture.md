@@ -6,7 +6,15 @@ description: Circulation des modèles entre les moteurs SVG et les lecteurs Mark
 
 # Du modèle au diagramme
 
-Le [lecteur Markdown](../src/main/markdown/index.js) résout les chemins par rapport au fichier qui les déclare. Pendant une compilation, les blocs partagent un cache de lectures et un modèle par notation. L’hôte fournit l’accès aux fichiers. Le navigateur limite les requêtes à son origine, OpenCode limite les chemins au projet et la CLI lit les fichiers locaux.
+Le [lecteur Markdown](../src/main/markdown/index.js) résout les chemins par rapport au fichier qui les déclare. Pendant une compilation, les blocs partagent un cache de lectures et un modèle par notation. L’accès aux fichiers dépend du lecteur.
+
+| Lecteur | Accès |
+| --- | --- |
+| Navigateur | Requêtes à la même origine. |
+| OpenCode Desktop | Fichiers du projet ouvert. |
+| VS Code | Fichiers locaux d’un espace de travail approuvé. Les chemins résolus doivent rester dans le dossier du document, au sens du dossier d’espace de travail auquel il appartient. |
+| IntelliJ | Documents ouverts en mémoire et fichiers appartenant aux racines de contenu des modules du projet. |
+| CLI | Fichiers accessibles au processus local. La skill ArchiMate distribue la CLI avec les moteurs et les guides. |
 
 Le [moteur C4](../src/main/c4/index.js) projette les relations sur les niveaux d’abstraction visibles. Le [moteur ArchiMate](../src/main/archimate/index.js) distingue le concept sémantique, son occurrence et sa connexion graphique. Un concept peut apparaître plusieurs fois. Les relations peuvent désigner une autre relation. Les connexions secondaires se rattachent au milieu du tracé de la connexion visée.
 
