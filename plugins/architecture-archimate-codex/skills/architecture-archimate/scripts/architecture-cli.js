@@ -6,7 +6,9 @@ const importer = () => require('./archimate-import')
 const args = process.argv.slice(2),
   json = args.includes('--json')
 const [cmd, file, view] = args.filter((a) => a !== '--json')
-const usage = 'Usage : validate fichier [--json] | render modèle [vue ou vue.json] | export-open-exchange modèle.json'
+const preview = fs.existsSync(require('node:path').join(__dirname, 'preview-server.js'))
+const usage = 'Usage : validate fichier [--json] | render modèle [vue ou vue.json] | export-open-exchange modèle.json' +
+  (preview ? ' | preview' : '')
 const read = (path) => fs.readFileSync(path, /\.(archimate|xml)$/i.test(path) ? null : 'utf8')
 function report(list) {
   const issues = [...new Map(list.map((d) => [JSON.stringify(d), d])).values()]
@@ -17,6 +19,10 @@ function report(list) {
 async function run() {
   if (['--help', '-h'].includes(cmd)) {
     console.log(usage)
+    return
+  }
+  if (preview && cmd === 'preview' && args.length === 1) {
+    await require('./preview-server').launchPreview(process.cwd())
     return
   }
   if (!file || !['render', 'validate', 'export-open-exchange'].includes(cmd))

@@ -1,8 +1,8 @@
 ---
 name: architecture-archimate
-description: Explore, rétro-documente et fait évoluer une architecture ArchiMate à partir des sources du projet. Valide les modèles natifs ou JSON, rend les vues Markdown en SVG et prépare les transferts Open Exchange vers Archi.
+description: Explore, rétro-documente et fait évoluer une architecture ArchiMate à partir des sources du projet. Valide les modèles, rend les vues en SVG, ouvre un aperçu Markdown imprimable en PDF et prépare les transferts Open Exchange vers Archi.
 metadata:
-  version: "0.2.2"
+  version: "0.2.3"
 ---
 
 # Modéliser une architecture ArchiMate
@@ -37,3 +37,13 @@ node "$AAC_SKILL_DIR/scripts/architecture-cli.js" export-open-exchange "$MODELE_
 ```
 
 Valide les fichiers modifiés et le document qui les assemble. Rends la vue concernée si le changement touche sa construction ou son affichage. Pour un rendu direct depuis un modèle, passe le nom ou l’identifiant de la vue. Réserve l’export XML à un transfert vers Archi et enregistre le modèle importé au format `.archimate`. Indique les contrôles exécutés et les diagnostics pertinents.
+
+## Consulter ou imprimer la documentation
+
+Lance l’aperçu depuis le dossier à parcourir, avec `AAC_SKILL_DIR` défini comme le chemin absolu du dossier de la skill.
+
+```sh
+node "$AAC_SKILL_DIR/scripts/architecture-cli.js" preview
+```
+
+La commande affiche l’URL locale et ouvre le navigateur. Les diagrammes sont interactifs et le rendu fonctionne hors ligne avec les ressources de la skill. Le bouton **Imprimer** permet d’enregistrer le document ouvert en PDF. `Ctrl+C` arrête la session. Consulte la [spécification de l’aperçu](references/docs/specifications/preview.md) pour les règles de navigation et de pagination.

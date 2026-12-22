@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "architecture-archimate",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "files": [
         "LICENSE",
         "NOTICES.txt",
@@ -15,6 +15,7 @@
         "references/docs/examples/mixed/architecture.md",
         "references/docs/guides/markdown.md",
         "references/docs/specifications/archimate.md",
+        "references/docs/specifications/preview.md",
         "references/src/main/resources/archimate/model.schema.json",
         "references/src/main/resources/archimate/model/data/relations-matrix.js",
         "references/src/main/resources/archimate/model/data/viewpoints.js",
@@ -23,7 +24,13 @@
         "scripts/architecture-cli.js",
         "scripts/architecture-markdown.js",
         "scripts/c4-renderer.js",
-        "scripts/open-exchange.js"
+        "scripts/index.html",
+        "scripts/open-exchange.js",
+        "scripts/preview-server.js",
+        "scripts/preview-worker.js",
+        "scripts/preview.css",
+        "scripts/preview.js",
+        "scripts/viewer.css"
       ]
     }
   ]

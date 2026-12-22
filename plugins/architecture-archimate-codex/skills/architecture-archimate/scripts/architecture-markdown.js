@@ -29,6 +29,7 @@ __export(web_exports, {
   createSession: () => createSession,
   hasView: () => hasView,
   mount: () => mount,
+  scanPreview: () => scanPreview,
   watch: () => watch
 });
 module.exports = __toCommonJS(web_exports);
@@ -74,11 +75,12 @@ function createSession(part, engine) {
     const id = focus, model = scene.model || part.model;
     const nodes = arch ? Object.values(model.elements) : model.nodes;
     const edges = arch ? Object.values(model.relationships) : (model.edges || []).map((e, i) => ({ ...e, id: e.id ?? "edge-" + (i + 1) }));
-    const concept = nodes.find((n) => n.id === id) || edges.find((e) => e.id === id);
+    const findConcept = (key) => nodes.find((n) => n.id === key) || edges.find((e) => e.id === key);
+    const concept = findConcept(id);
     if (!concept) return;
-    const name = (k) => {
-      const x = nodes.find((n) => n.id === k) || edges.find((e) => e.id === k);
-      return x?.name || x?.label || k;
+    const name = (key) => {
+      const target = findConcept(key);
+      return target?.name || target?.label || key;
     };
     const incoming = [], outgoing = [];
     const visible = new Set(scene.edges.flatMap((e) => e.relations));
@@ -163,16 +165,19 @@ function createSession(part, engine) {
   function hit(nx, ny) {
     const x = box.x + nx * box.w, y = box.y + ny * box.h;
     const n = [...scene.nodes].reverse().find((n2) => x >= n2.x && x <= n2.x + n2.w && y >= n2.y && y <= n2.y + n2.h);
-    if (!n || n.group) {
-      for (const e of scene.edges)
-        if (e.relations.length) {
-          for (let i = 1; i < e.points.length; i++) {
-            const a = e.points[i - 1], b = e.points[i], dx = b.x - a.x, dy = b.y - a.y;
-            const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
-            if (Math.hypot(x - a.x - t * dx, y - a.y - t * dy) <= Math.max(3, box.w * 4e-3))
-              return select(e.relations[0]);
-          }
-        }
+    if (n && !n.group) {
+      activate(n);
+      return;
+    }
+    const tolerance = Math.max(3, box.w * 4e-3);
+    for (const e of scene.edges) {
+      if (!e.relations.length) continue;
+      for (let i = 1; i < e.points.length; i++) {
+        const a = e.points[i - 1], b = e.points[i], dx = b.x - a.x, dy = b.y - a.y;
+        const projection = ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1);
+        const t = Math.max(0, Math.min(1, projection));
+        if (Math.hypot(x - a.x - t * dx, y - a.y - t * dy) <= tolerance) return select(e.relations[0]);
+      }
     }
     activate(n);
   }
@@ -203,6 +208,7 @@ function createSession(part, engine) {
     pan,
     magnify,
     markup,
+    printMarkup: () => svg,
     reset() {
       box = frame(scene);
     },
@@ -230,17 +236,20 @@ function merge(a, b) {
 function frontMatter(input) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(input);
   const paths = {};
+  if (!m) return { paths, length: 0 };
   let section = "";
-  if (m)
-    for (const line of m[1].split(/\r?\n/)) {
-      if (/^\S/.test(line)) section = /^(c4|architecture|archimate):\s*$/.exec(line)?.[1] || "";
-      const pair = /^\s+(model|specification|c4|archimate):\s*(.+?)\s*$/.exec(line);
-      if (section && pair)
-        paths[pair[1] === "model" ? section : pair[1]] = pair[2].replace(/^(['"])(.*)\1$/, "$2");
-    }
-  return { paths, length: m?.[0].length || 0 };
+  for (const line of m[1].split(/\r?\n/)) {
+    if (/^\S/.test(line)) section = /^(c4|architecture|archimate):\s*$/.exec(line)?.[1] || "";
+    const pair = /^\s+(model|specification|c4|archimate):\s*(.+?)\s*$/.exec(line);
+    if (!section || !pair) continue;
+    const [, key, value] = pair;
+    paths[key === "model" ? section : key] = value.replace(/^(['"])(.*)\1$/, "$2");
+  }
+  return { paths, length: m[0].length };
 }
-function parse(input, probe = false) {
+function parse(input, mode) {
+  const probe = mode === "probe";
+  const preview = mode === "preview";
   const { paths, length } = frontMatter(input);
   const parts = [];
   const lines = /^([^\r\n]*)(?:\r?\n|$)/gm;
@@ -261,14 +270,20 @@ function parse(input, probe = false) {
       continue;
     }
     const line = input.slice(0, start).split("\n").length;
-    if (!end?.[0]) throw Error("Bloc " + type + " non ferm\xE9, ligne " + line);
+    if (!end?.[0]) {
+      const error2 = "Bloc " + type + " non ferm\xE9, ligne " + line;
+      if (!preview) throw Error(error2);
+      parts.push({ type, start, stop: input.length, line, error: error2 });
+      break;
+    }
     const raw = input.slice(body, end.index).trim();
-    let value;
+    let value, error;
     try {
       value = JSON.parse(raw);
       if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("Objet attendu");
     } catch (e) {
-      throw Error("Ligne " + line + " : " + e.message);
+      error = "Ligne " + line + " : " + e.message;
+      if (!preview) throw Error(error);
     }
     let stop = end.index + end[1].length;
     if (saved && type === "c4") {
@@ -278,7 +293,7 @@ function parse(input, probe = false) {
         lines.lastIndex = stop + (input.slice(stop).match(/^\r?\n/)?.[0].length || 0);
       }
     }
-    parts.push({ type, start, stop, line, value });
+    parts.push({ type, start, stop, line, value, ...error ? { error } : {} });
   }
   return probe ? false : { paths, parts, length };
 }
@@ -310,13 +325,20 @@ function createResolver({ importer: importer2, base, read, resolvePath = (file, 
     return merge(await resolve(source, url, [...stack, url], native), local);
   };
 }
-async function compile(input, { engines, resolveModels = false, ...options } = {}) {
-  const doc = parse(input), resolve = createResolver(options);
+function scanPreview(input) {
+  return parse(input, "preview");
+}
+async function compile(input, { engines, resolveModels = false, preview = false, ...options } = {}) {
+  const doc = preview ? scanPreview(input) : parse(input), resolve = createResolver(options);
   const resources = /* @__PURE__ */ new Map();
-  async function get(key, block) {
+  function hasResource(key, block) {
+    return resources.has(key) || doc.paths[key] || doc.parts.some((part) => part.type === block);
+  }
+  async function getResource(key, block) {
     if (resources.has(key)) return resources.get(key);
     const list = doc.parts.filter((p) => p.type === block);
     if (list.length > 1) throw Error("Plusieurs blocs " + block);
+    if (list[0]?.error) throw Error(list[0].error);
     const path = doc.paths[key], local = list[0]?.value || {};
     const native = key === "archimate";
     const source = merge(
@@ -330,10 +352,10 @@ async function compile(input, { engines, resolveModels = false, ...options } = {
   const views = [];
   const issues = [];
   for (const part of doc.parts) {
-    if (!["archimate", "c4"].includes(part.type)) continue;
+    if (part.error || !["archimate", "c4"].includes(part.type)) continue;
     try {
-      const model = await get(part.type, part.type + "-model");
-      const spec = part.type === "c4" ? await get("specification", "c4-spec") : void 0;
+      const model = await getResource(part.type, part.type + "-model");
+      const spec = part.type === "c4" ? await getResource("specification", "c4-spec") : void 0;
       const view = await resolve(part.value);
       if (view.id) {
         if (names.has(view.id)) throw Error("Vue dupliqu\xE9e : " + view.id);
@@ -352,6 +374,10 @@ async function compile(input, { engines, resolveModels = false, ...options } = {
       views.push(part);
     } catch (e) {
       const message = "Vue ligne " + part.line + " : " + e.message;
+      if (preview) {
+        part.error = message;
+        continue;
+      }
       if (!resolveModels || part.type !== "c4") throw Error(message);
       issues.push({ id: part.value.id || "ligne " + part.line, severity: "error", message });
     }
@@ -372,16 +398,15 @@ async function compile(input, { engines, resolveModels = false, ...options } = {
     doc.issues = issues;
     for (const type of ["archimate", "c4"]) {
       const block = type + "-model";
-      if (resources.has(type) || doc.paths[type] || doc.parts.some((part) => part.type === block))
-        doc.models[type] = await get(type, block);
+      if (hasResource(type, block)) doc.models[type] = await getResource(type, block);
     }
-    if (doc.models.c4 && (resources.has("specification") || doc.paths.specification || doc.parts.some((part) => part.type === "c4-spec")))
-      doc.specification = await get("specification", "c4-spec");
+    if (doc.models.c4 && hasResource("specification", "c4-spec"))
+      doc.specification = await getResource("specification", "c4-spec");
   }
   return doc;
 }
 function hasView(input) {
-  return parse(input, true);
+  return parse(input, "probe");
 }
 
 // src/main/viewer/web.js

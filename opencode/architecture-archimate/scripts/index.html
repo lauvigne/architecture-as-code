@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aperçu Markdown</title>
+  <link rel="stylesheet" href="/viewer.css">
+  <link rel="stylesheet" href="/preview.css">
+  <script defer src="/c4-renderer.js"></script>
+  <script defer src="/archimate-renderer.js"></script>
+  <script defer src="/architecture-markdown.js"></script>
+  <script defer src="/preview.js"></script>
+</head>
+<body>
+  <aside class="explorer">
+    <h1>Architecture as Code</h1>
+    <nav id="tree" aria-label="Documents Markdown"></nav>
+  </aside>
+  <main id="viewer">
+    <header class="toolbar">
+      <span id="file-path"></span>
+      <button id="print-open" type="button" disabled>Imprimer</button>
+    </header>
+    <p id="status" role="status" hidden></p>
+    <article id="document"><p>Choisissez un document Markdown.</p></article>
+  </main>
+  <dialog id="print-options">
+    <form method="dialog">
+      <label for="paper">Format du PDF</label>
+      <select id="paper">
+        <option value="a4">A4 portrait</option>
+        <option value="a4-wide">A4 paysage</option>
+        <option value="a3">A3 portrait</option>
+        <option value="a3-wide">A3 paysage</option>
+      </select>
+      <p id="print-warning" role="status" hidden></p>
+      <div class="print-actions">
+        <button type="submit">Fermer</button>
+        <button id="print-start" type="button">Imprimer ou enregistrer en PDF</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="print-document"></div>
+</body>
+</html>

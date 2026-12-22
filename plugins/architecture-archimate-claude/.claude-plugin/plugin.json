@@ -1,5 +1,5 @@
 {
   "name": "architecture-archimate",
-  "version": "0.2.2",
-  "description": "Explore, rétro-documente et fait évoluer une architecture ArchiMate à partir des sources du projet. Valide les modèles natifs ou JSON, rend les vues Markdown en SVG et prépare les transferts Open Exchange vers Archi."
+  "version": "0.2.3",
+  "description": "Explore, rétro-documente et fait évoluer une architecture ArchiMate à partir des sources du projet. Valide les modèles, rend les vues en SVG, ouvre un aperçu Markdown imprimable en PDF et prépare les transferts Open Exchange vers Archi."
 }
