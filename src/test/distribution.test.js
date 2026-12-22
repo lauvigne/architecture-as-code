@@ -25,13 +25,15 @@ test('Distribution · assemble quatre archives utilisables de la version commune
   execFileSync(process.execPath, [packaging, tag], { cwd })
   const release = join(cwd, 'target', 'releases', tag)
   const channels = {
-    'ibm-bob': '.bob/skills/' + name,
-    'opencode': name,
-    'codex': 'skills/' + name,
-    'claude-code': 'skills/' + name,
+    'ibm-bob': { asset: 'architecture-as-code-skill-ibm-bob', base: '.bob/skills/' + name },
+    'opencode': { asset: 'architecture-as-code-skill-opencode', base: name },
+    'codex': { asset: 'architecture-as-code-skill-plugin-codex', base: 'skills/' + name },
+    'claude-code': { asset: 'architecture-as-code-skill-plugin-claude-code', base: 'skills/' + name },
   }
-  for (const [channel, base] of Object.entries(channels)) {
-    const archive = join(release, name + '-' + channel + '-' + tag + '.zip')
+  assert.deepEqual(fs.readdirSync(release).filter((file) => file.endsWith('.zip')).sort(),
+    Object.values(channels).map(({ asset }) => asset + '-' + tag + '.zip').sort())
+  for (const [channel, { asset, base }] of Object.entries(channels)) {
+    const archive = join(release, asset + '-' + tag + '.zip')
     const files = unzipSync(fs.readFileSync(archive))
     const descriptor = strFromU8(files[base + '/SKILL.md'])
     assert.ok(descriptor.includes('  version: "' + version + '"'))

@@ -9,12 +9,13 @@ release="$PWD/target/releases/$tag"
 (
   cd target/extensions/architecture-preview-vscode
   npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository \
-    --out "$release/architecture-preview-$version.vsix"
+    --out "$release/architecture-markdown-preview-vscode-$tag.vsix"
 )
 (
   cd target/extensions
-  zip -q -r "$release/architecture-preview-opencode-$version.zip" architecture-preview
+  zip -q -r "$release/architecture-markdown-preview-opencode-desktop-$tag.zip" architecture-preview
 )
 
 gradle --no-daemon -p extensions/intellij buildPlugin verifyPluginStructure
-cp "extensions/intellij/build/distributions/architecture-intellij-$version.zip" "$release/"
+cp "extensions/intellij/build/distributions/architecture-intellij-$version.zip" \
+  "$release/architecture-markdown-preview-intellij-$tag.zip"

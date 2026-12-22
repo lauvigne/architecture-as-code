@@ -6,6 +6,8 @@ Les modèles inclus se résolvent dans le dossier local ouvert et approuvé. Les
 
 ## Installation locale
 
+Les [téléchargements du projet](https://github.com/lauvigne/architecture-as-code#téléchargements) donnent accès au VSIX publié. Le nom des nouveaux paquets est `architecture-markdown-preview-vscode-vX.Y.Z.vsix`. Installez le fichier avec **Extensions: Install from VSIX…**.
+
 Depuis la racine du dépôt, construire l’intégration et l’installer dans VS Code Desktop.
 
 ```sh

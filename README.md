@@ -14,7 +14,23 @@ python3 -m http.server 8417 --bind 127.0.0.1
 
 Ouvrir [la galerie locale](http://127.0.0.1:8417/docs/examples/). Dans le [document mixte](docs/examples/mixed/architecture.md), sélectionner **CIS**, ouvrir **Business Cooperation View** puis revenir avec **Layered View**. Le second diagramme reste en place. Le menu donne aussi accès aux 17 vues Archisurance et à leur recomposition.
 
-[Guide Markdown](docs/guides/markdown.md) · [Installation OpenCode](extensions/opencode/README.md) · [Installation VS Code](extensions/vscode/README.md) · [Installation IntelliJ](extensions/intellij/README.md) · [Spécification JSON](docs/specifications/archimate.md) · [Architecture](docs/architecture.md) · [Vision produit](docs/vision-produit.md) · [Carte des capacités](docs/capacites-produit.md)
+[Téléchargements](#téléchargements) · [Guide Markdown](docs/guides/markdown.md) · [Installation OpenCode](extensions/opencode/README.md) · [Installation VS Code](extensions/vscode/README.md) · [Installation IntelliJ](extensions/intellij/README.md) · [Spécification JSON](docs/specifications/archimate.md) · [Architecture](docs/architecture.md) · [Vision produit](docs/vision-produit.md) · [Carte des capacités](docs/capacites-produit.md)
+
+## Téléchargements
+
+Les extensions d’aperçu affichent les diagrammes C4 et ArchiMate dans le Markdown. Les paquets pour agents embarquent la CLI, qui valide les modèles C4 et ArchiMate et rend leurs vues. Les instructions de la skill portent actuellement sur la modélisation ArchiMate. Les deux paquets OpenCode correspondent à ces deux usages.
+
+Les prochains fichiers publiés suivront les noms ci-dessous. Le suffixe `vX.Y.Z` reprend le tag de la [release GitHub](https://github.com/lauvigne/architecture-as-code/releases/latest). Les liens `v0.2.1` donnent accès aux fichiers déjà publiés sous leurs noms d’origine.
+
+| Hôte et usage | Nom de fichier à la publication | Télécharger la v0.2.1 |
+| --- | --- | --- |
+| VS Code · aperçu Markdown | `architecture-markdown-preview-vscode-vX.Y.Z.vsix` | [Extension VS Code](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.1/architecture-preview-0.2.1.vsix) |
+| IntelliJ IDEA · aperçu Markdown | `architecture-markdown-preview-intellij-vX.Y.Z.zip` | [Extension IntelliJ](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.1/architecture-intellij-0.2.1.zip) |
+| OpenCode Desktop · aperçu Markdown | `architecture-markdown-preview-opencode-desktop-vX.Y.Z.zip` | [Extension OpenCode Desktop](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.1/architecture-preview-opencode-0.2.1.zip) |
+| Claude Code · plugin avec skill ArchiMate | `architecture-as-code-skill-plugin-claude-code-vX.Y.Z.zip` | [Plugin Claude Code](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.1/architecture-archimate-claude-code-v0.2.1.zip) |
+| Codex · plugin avec skill ArchiMate | `architecture-as-code-skill-plugin-codex-vX.Y.Z.zip` | [Plugin Codex](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.1/architecture-archimate-codex-v0.2.1.zip) |
+| IBM Bob · dossier de la skill ArchiMate | `architecture-as-code-skill-ibm-bob-vX.Y.Z.zip` | [Skill IBM Bob](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.1/architecture-archimate-ibm-bob-v0.2.1.zip) |
+| OpenCode · catalogue HTTP de la skill ArchiMate | `architecture-as-code-skill-opencode-vX.Y.Z.zip` | [Skill OpenCode](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.1/architecture-archimate-opencode-v0.2.1.zip) |
 
 ## Utiliser le moteur
 

@@ -1,6 +1,8 @@
 # Architecture dans OpenCode Desktop
 
-Depuis la [racine de l’outil](../../README.md), lancer `npm run build`. Le dossier autonome `target/extensions/architecture-preview/` contient le manifeste, les moteurs, l’importateur, les polices et leurs notices. Il cible le contrat GUI 1.22 d’OpenCode Desktop 2.6.4.
+Les [téléchargements du projet](../../README.md#téléchargements) donnent accès au ZIP d’aperçu Markdown. Le nom des nouveaux paquets est `architecture-markdown-preview-opencode-desktop-vX.Y.Z.zip`. L’archive contient le dossier `architecture-preview/` à installer dans OpenCode Desktop.
+
+Pour construire l’extension localement, lancer `npm run build` depuis la [racine de l’outil](../../README.md). Le dossier autonome `target/extensions/architecture-preview/` contient le manifeste, les moteurs, l’importateur, les polices et leurs notices. Il cible le contrat GUI 1.22 d’OpenCode Desktop 2.6.4.
 
 Copier le dossier complet dans `.opencode/plugins/` à la racine du projet de lecture. Si `c4-preview` y est déjà installé, le déplacer hors de ce répertoire en conservant une copie. Les deux plugins enregistrent un lecteur pour la même extension. Recharger le projet dans OpenCode Desktop avec son serveur local.
 

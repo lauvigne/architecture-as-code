@@ -6,6 +6,8 @@ L’extension vérifie les changements toutes les deux secondes et recalcule les
 
 L’extension reprise utilise l’identifiant `architectureascode.markdown`. Si le prototype d’origine est installé, le désactiver avant d’essayer le nouveau ZIP.
 
+Les [téléchargements du projet](../../README.md#téléchargements) donnent accès au ZIP publié. Le nom des nouveaux paquets est `architecture-markdown-preview-intellij-vX.Y.Z.zip`. Installez le fichier avec **Settings → Plugins → Install Plugin from Disk**.
+
 ## Préparer une livraison manuelle
 
 1. Pour une nouvelle livraison, augmenter la version dans le [`package.json` racine](../../package.json). Gradle reprend cette valeur dans le descripteur embarqué et le nom du ZIP. `sinceBuild = "252"` fixe la version minimale d’IntelliJ IDEA (2025.2) et se modifie uniquement si cette compatibilité évolue.

@@ -37,12 +37,12 @@ function listFiles(directory) {
     .sort()
 }
 
-function archive(channel, directory, prefix = '') {
+function archive(asset, directory, prefix = '') {
   const files = Object.fromEntries(listFiles(directory).map(relative => [
     prefix + relative,
     fs.readFileSync(path.join(directory, relative)),
   ]))
-  fs.writeFileSync(path.join(release, `${name}-${channel}-${tag}.zip`), zipSync(files))
+  fs.writeFileSync(path.join(release, `${asset}-${tag}.zip`), zipSync(files))
 }
 
 const plugin = { name, version, description }
@@ -74,8 +74,8 @@ fs.cpSync(skill, path.join(distribution, 'opencode', name), { recursive: true })
 writeJson('opencode/index.json', { skills: [{ name, version, files: listFiles(skill) }] })
 fs.cpSync(skill, path.join(distribution, '.bob', 'skills', name), { recursive: true })
 
-archive('codex', path.join(distribution, codex))
-archive('claude-code', path.join(distribution, claude))
-archive('opencode', path.join(distribution, 'opencode'))
-archive('ibm-bob', path.join(distribution, '.bob'), '.bob/')
+archive('architecture-as-code-skill-plugin-codex', path.join(distribution, codex))
+archive('architecture-as-code-skill-plugin-claude-code', path.join(distribution, claude))
+archive('architecture-as-code-skill-opencode', path.join(distribution, 'opencode'))
+archive('architecture-as-code-skill-ibm-bob', path.join(distribution, '.bob'), '.bob/')
 console.log(`Distribution ${tag} : ${release}`)
