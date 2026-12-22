@@ -2,7 +2,7 @@
 name: architecture-archimate
 description: Explore, rétro-documente et fait évoluer une architecture ArchiMate à partir des sources du projet. Valide les modèles natifs ou JSON, rend les vues Markdown en SVG et prépare les transferts Open Exchange vers Archi.
 metadata:
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 # Modéliser une architecture ArchiMate

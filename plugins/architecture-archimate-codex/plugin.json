@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "architecture-archimate",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Explore, rétro-documente et fait évoluer une architecture ArchiMate à partir des sources du projet. Valide les modèles natifs ou JSON, rend les vues Markdown en SVG et prépare les transferts Open Exchange vers Archi."
 }
