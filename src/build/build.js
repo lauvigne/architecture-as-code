@@ -5,6 +5,16 @@ const { version } = require('../../package.json')
 if (typeof version !== 'string' || !/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/.test(version))
   throw Error('Le package.json racine doit déclarer une version au format X.Y.Z.')
 
+function versioned(file, placeholder) {
+  const template = fs.readFileSync(file, 'utf8')
+  const result = template.replace(placeholder, placeholder.replace('@version@', version))
+  if (result === template || result.includes('@version@'))
+    throw Error('Injection de version impossible dans ' + file)
+  return result
+}
+const opencodeManifest = versioned('extensions/opencode/plugin.toml', 'version = "@version@"')
+const skillDescriptor = versioned('extensions/skills/architecture-archimate/SKILL.md', '  version: "@version@"')
+
 const dist = 'target/dist'
 fs.mkdirSync(dist, { recursive: true })
 function bundle(entry, name, global, notice = '') {
@@ -50,8 +60,7 @@ fs.mkdirSync(plugin, { recursive: true })
 for (const file of fs.readdirSync('extensions/opencode'))
   if (file !== 'plugin.toml' && /\.(js|toml|txt)$/.test(file))
     fs.copyFileSync('extensions/opencode/' + file, plugin + '/' + file)
-const opencodeManifest = fs.readFileSync('extensions/opencode/plugin.toml', 'utf8')
-fs.writeFileSync(plugin + '/plugin.toml', opencodeManifest.replace('version = "@version@"', `version = "${version}"`))
+fs.writeFileSync(plugin + '/plugin.toml', opencodeManifest)
 for (const file of fs.readdirSync(dist))
   if (!['architecture-cli.js', 'open-exchange.js'].includes(file) && !file.endsWith('.css'))
     fs.copyFileSync(dist + '/' + file, plugin + '/' + file)
@@ -100,8 +109,7 @@ function copySkillFile(source, relative) {
 }
 
 fs.mkdirSync(skill, { recursive: true })
-const skillDescriptor = fs.readFileSync('extensions/skills/architecture-archimate/SKILL.md', 'utf8')
-fs.writeFileSync(path.join(skill, 'SKILL.md'), skillDescriptor.replace('  version: "@version@"', `  version: "${version}"`))
+fs.writeFileSync(path.join(skill, 'SKILL.md'), skillDescriptor)
 for (const file of [
   'architecture-cli.js',
   'architecture-markdown.js',
