@@ -40,7 +40,9 @@
       const key = input + used.join('')
       const blocks = [...document.querySelectorAll('pre > code.language-c4, pre > code.language-archimate')]
       const parts = doc.parts.filter(p => p.scene)
-      if (blocks.length !== parts.length) return
+      if (blocks.length !== parts.length)
+        throw Error(`Nombre de blocs différent entre l’aperçu (${blocks.length}) et le Markdown (${parts.length}).`)
+      document.querySelector('.architecture-intellij-error')?.remove()
       if (key === previous && blocks.every(b => b.parentElement.nextElementSibling?.classList.contains('architecture-intellij'))) return
       document.querySelectorAll('.architecture-intellij').forEach(e => e.remove())
       blocks.forEach((block, i) => {
@@ -49,14 +51,19 @@
         block.parentElement.after(host)
         ArchitectureMarkdown.attach(host, parts[i], parts[i].type === 'c4' ? C4 : ArchiMate)
       })
-      document.querySelector('.architecture-intellij-error')?.remove()
       previous = key
     } catch (error) {
       console.error('Architecture :', error)
-      const block = document.querySelector('code.language-c4, code.language-archimate')
-      if (block) {
+      const pre = document.querySelector('pre > code.language-c4, pre > code.language-archimate')?.parentElement
+      const host = pre?.parentElement || document.body
+      if (host) {
         let notice = document.querySelector('.architecture-intellij-error')
-        if (!notice) { notice = document.createElement('p'); notice.className = 'architecture-intellij-error'; block.closest('pre').after(notice) }
+        if (!notice) {
+          notice = document.createElement('p')
+          notice.className = 'architecture-intellij-error'
+          if (pre) pre.after(notice)
+          else host.append(notice)
+        }
         notice.textContent = 'Architecture : ' + error.message
       }
     }
