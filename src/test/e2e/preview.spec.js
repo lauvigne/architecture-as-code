@@ -299,3 +299,17 @@ test('REN-02 à REN-04 · le lecteur C4 et ArchiMate fonctionne hors ligne avec 
   expect(external).toEqual([])
   expect((await fs.readdir(project.root, { recursive: true })).sort()).toEqual(before)
 })
+
+test('Skill ArchiMate · le ZIP installé ouvre le projet et imprime une vue native', async ({ page, project, skillCli }) => {
+  await fs.cp(path.join(project.repo, 'docs', 'examples'), path.join(project.root, 'examples'), { recursive: true })
+  await project.put('README.md', '# Dossier de travail\n\n[Architecture](examples/mixed/architecture.md)')
+  const { url } = await project.launch(skillCli)
+  await page.goto(url)
+  await expect(article(page).getByRole('heading', { name: 'Dossier de travail' })).toBeVisible()
+  await article(page).getByRole('link', { name: 'Architecture' }).click()
+  await expect(article(page).locator('.aac svg')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Imprimer', exact: true }).click()
+  await page.getByRole('button', { name: 'Fermer' }).click()
+  const pages = await readPdf(await page.pdf({ preferCSSPageSize: true }))
+  expect(pages.map(({ text }) => text).join('\n')).toContain('Layered View')
+})

@@ -102,6 +102,7 @@ es.buildSync({
   legalComments: 'inline',
 })
 
+const preview = require('./build-preview')(dist)
 const skill = 'target/skills/architecture-archimate'
 fs.rmSync(skill, { recursive: true, force: true })
 function copySkillFile(source, relative) {
@@ -112,21 +113,15 @@ function copySkillFile(source, relative) {
 
 fs.mkdirSync(skill, { recursive: true })
 fs.writeFileSync(path.join(skill, 'SKILL.md'), skillDescriptor)
-for (const file of [
-  'architecture-cli.js',
-  'architecture-markdown.js',
-  'archimate-renderer.js',
-  'archimate-import.js',
-  'c4-renderer.js',
-  'open-exchange.js',
-]) copySkillFile(path.join(dist, file), 'scripts/' + file)
-copySkillFile(path.join(dist, 'LICENSE'), 'LICENSE')
-copySkillFile(path.join(dist, 'NOTICES.txt'), 'NOTICES.txt')
+for (const file of preview.runtimeFiles) copySkillFile(path.join(preview.output, file), 'scripts/' + file)
+copySkillFile(path.join(preview.output, 'LICENSE'), 'LICENSE')
+copySkillFile(path.join(preview.output, 'NOTICES.txt'), 'NOTICES.txt')
 
 // Conserver les chemins relatifs des guides et les notices des exemples repris.
 for (const file of [
   'docs/guides/markdown.md',
   'docs/specifications/archimate.md',
+  'docs/specifications/preview.md',
   'docs/examples/archimate/services.json',
   'docs/examples/archimate/Archisurance.archimate',
   'docs/examples/c4/bigbank.json',
@@ -137,5 +132,3 @@ for (const file of [
   'src/main/resources/archimate/model/data/viewpoints.js',
   'src/main/resources/archimate/model/data/relations-matrix.js',
 ]) copySkillFile(file, 'references/' + file)
-
-require('./build-preview')(dist)

@@ -37,7 +37,9 @@ test('Distribution · assemble quatre archives utilisables de la version commune
     const files = unzipSync(fs.readFileSync(archive))
     const descriptor = strFromU8(files[base + '/SKILL.md'])
     assert.ok(descriptor.includes('  version: "' + version + '"'))
-    for (const path of ['LICENSE', 'NOTICES.txt', 'scripts/architecture-cli.js'])
+    for (const path of ['LICENSE', 'NOTICES.txt', 'scripts/architecture-cli.js', 'scripts/preview-server.js',
+      'scripts/preview.js', 'scripts/preview-worker.js', 'scripts/index.html', 'scripts/preview.css', 'scripts/viewer.css',
+      'references/docs/specifications/preview.md'])
       assert.ok(files[base + '/' + path], channel + ' : ' + path)
     for (const file of Object.keys(files)) {
       const local = join(cwd, channel, file)
@@ -45,8 +47,10 @@ test('Distribution · assemble quatre archives utilisables de la version commune
       fs.writeFileSync(local, files[file])
     }
     const root = join(cwd, channel, base)
+    const cli = join(root, 'scripts/architecture-cli.js')
+    assert.match(execFileSync(process.execPath, [cli, '--help'], { encoding: 'utf8', cwd }), /\| preview/)
     const result = execFileSync(process.execPath, [
-      join(root, 'scripts/architecture-cli.js'), 'validate',
+      cli, 'validate',
       join(root, 'references/docs/examples/mixed/architecture.md'), '--json',
     ], { encoding: 'utf8', cwd })
     assert.deepEqual(JSON.parse(result), [], channel)

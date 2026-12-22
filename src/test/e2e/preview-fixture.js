@@ -4,6 +4,7 @@ const { spawn, execFileSync } = require('node:child_process')
 const fs = require('node:fs/promises')
 const os = require('node:os')
 const path = require('node:path')
+const { unzipSync } = require('fflate')
 const { name, version } = require('../../../package.json')
 
 const repo = path.resolve(__dirname, '../../..')
@@ -24,6 +25,27 @@ module.exports = test.extend({
     }
   }, { scope: 'worker' }],
 
+  skillCli: [async ({}, use) => {
+    const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'aac-preview-skill-'))
+    try {
+      const skill = 'architecture-archimate'
+      const source = path.join('target', 'skills', skill)
+      await fs.cp(path.join(repo, source), path.join(temp, source), { recursive: true })
+      execFileSync(process.execPath, [path.join(repo, 'src/build/package-skill.js')], { cwd: temp })
+      const tag = 'v' + version
+      const archive = path.join(temp, 'target', 'releases', tag, `architecture-as-code-skill-plugin-codex-${tag}.zip`)
+      const root = path.join(temp, 'installé')
+      for (const [file, bytes] of Object.entries(unzipSync(await fs.readFile(archive)))) {
+        const destination = path.join(root, file)
+        await fs.mkdir(path.dirname(destination), { recursive: true })
+        await fs.writeFile(destination, bytes)
+      }
+      await use(path.join(root, 'skills', skill, 'scripts', 'architecture-cli.js'))
+    } finally {
+      await fs.rm(temp, { recursive: true, force: true })
+    }
+  }, { scope: 'worker' }],
+
   project: async ({ installedCli }, use) => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aac-preview-project-'))
     const children = new Set()
@@ -32,8 +54,8 @@ module.exports = test.extend({
       await fs.mkdir(path.dirname(destination), { recursive: true })
       await fs.writeFile(destination, content)
     }
-    async function launch() {
-      const processCli = spawn(process.execPath, [installedCli, 'preview'], {
+    async function launch(cli = installedCli) {
+      const processCli = spawn(process.execPath, [cli, 'preview'], {
         cwd: root,
         env: { ...process.env, BROWSER: 'none' },
         stdio: ['ignore', 'pipe', 'pipe'],

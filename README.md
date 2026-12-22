@@ -68,7 +68,7 @@ L’export Open Exchange écrit le modèle ArchiMate et ses vues calculées dans
 
 ## Utiliser la skill ArchiMate
 
-`npm run build` assemble `target/skills/architecture-archimate/`. Copiez ce dossier dans l’emplacement des skills de votre agent. Les références et la CLI sont incluses. Une fois la skill copiée, un environnement Node.js suffit pour valider des modèles, rendre des vues ou exporter vers Archi.
+`npm run build` assemble `target/skills/architecture-archimate/`. Copiez ce dossier dans l’emplacement des skills de votre agent. Les références et la CLI sont incluses. Une fois la skill copiée, un environnement Node.js suffit pour valider des modèles, rendre des vues ou exporter vers Archi. Depuis le projet à consulter, `node "$AAC_SKILL_DIR/scripts/architecture-cli.js" preview` ouvre l’aperçu imprimable en PDF, avec `AAC_SKILL_DIR` défini comme le chemin absolu de la skill.
 
 ```text
 architecture-archimate/

@@ -5,15 +5,18 @@ const { name, version, license, engines } = require('../../package.json')
 
 module.exports = function buildPreview(dist) {
   const output = 'target/cli'
+  const shared = [
+    'architecture-cli.js', 'open-exchange.js', 'architecture-markdown.js', 'archimate-renderer.js',
+    'archimate-import.js', 'c4-renderer.js', 'viewer.css',
+  ]
+  const staticAssets = ['index.html', 'preview.css']
   fs.mkdirSync(output, { recursive: true })
   fs.writeFileSync(path.join(output, 'package.json'), JSON.stringify({
     name, version, license, engines, bin: { [name]: 'architecture-cli.js' },
   }, null, 2) + '\n')
-  for (const file of [
-    'architecture-cli.js', 'open-exchange.js', 'architecture-markdown.js', 'archimate-renderer.js',
-    'archimate-import.js', 'c4-renderer.js', 'viewer.css', 'LICENSE', 'NOTICES.txt',
-  ]) fs.copyFileSync(path.join(dist, file), path.join(output, file))
-  for (const file of ['index.html', 'preview.css'])
+  for (const file of [...shared, 'LICENSE', 'NOTICES.txt'])
+    fs.copyFileSync(path.join(dist, file), path.join(output, file))
+  for (const file of staticAssets)
     fs.copyFileSync(path.join('src/main/preview', file), path.join(output, file))
   const server = esbuild.buildSync({
     entryPoints: ['src/main/preview/server.js'],
@@ -42,4 +45,6 @@ module.exports = function buildPreview(dist) {
     return dependency + '\n' + fs.readFileSync(path.join(directory, file), 'utf8')
   })
   fs.appendFileSync(path.join(output, 'NOTICES.txt'), '\n\n' + notices.join('\n\n'))
+  const bundles = [server, browser].flatMap(({ metafile }) => Object.keys(metafile.outputs).map((file) => path.basename(file)))
+  return { output, runtimeFiles: [...shared, ...staticAssets, ...bundles] }
 }
