@@ -364,6 +364,18 @@ test('Références, sélection, relations hors vue et historique local', () => {
   assert.equal(b.markup(), part.svg)
 })
 
+test('Explorateur C4 · ignore une vue déclarée invalide', async () => {
+  const doc = await M.compile(`~~~c4-model
+{"nodes":[{"id":"alice","type":"person"}],"views":{"invalide":{"include":["absent"]},"contexte":{"include":["alice"]}}}
+~~~
+~~~c4
+{"include":["alice"]}
+~~~`, { engines: { c4: C } })
+  const session = M.createSession(doc.parts.find((part) => part.scene), C)
+  session.select('alice')
+  assert.deepEqual(session.info().views, [{ id: 'contexte', name: 'contexte' }])
+})
+
 function validateFile(file) {
   return spawnSync(process.execPath, ['target/dist/architecture-cli.js', 'validate', file, '--json'], {
     encoding: 'utf8',

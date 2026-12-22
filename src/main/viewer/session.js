@@ -51,10 +51,17 @@ export function createSession(part, engine) {
     const views = arch
       ? engine.viewsFor(model, id).filter((v) => v.id !== scene.viewId)
       : Object.entries(model.views || {})
-          .filter(
-            ([k, v]) => k !== scene.viewId && engine.computeView(model, v).nodes.some((n) => n.id === id),
-          )
-          .map(([id, v]) => ({ id, name: v.title || id }))
+          .flatMap(([viewId, view]) => {
+            if (viewId === scene.viewId) return []
+            try {
+              return engine.computeView(model, view).nodes.some((n) => n.id === id)
+                ? [{ id: viewId, name: view.title || viewId }]
+                : []
+            } catch {
+              // Une vue invalide ne doit pas bloquer les autres.
+              return []
+            }
+          })
     const p = concept.properties || {}
     const properties = Array.isArray(p) ? [...p] : Object.entries(p).map(([key, value]) => ({ key, value }))
     if (edges.includes(concept)) {
