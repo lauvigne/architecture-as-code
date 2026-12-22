@@ -1,6 +1,6 @@
 # Plan de remédiation
 
-*Proposition du 22 décembre 2026, à challenger. Analyse menée sur `f8edfd1` et les modifications locales, commitées depuis dans `7e2e97a`.*
+*Plan du 22 décembre 2026, complété par les décisions validées. Analyse menée sur `f8edfd1` et les modifications locales, commitées depuis dans `7e2e97a`.*
 
 ## Synthèse
 
@@ -8,7 +8,7 @@ Le socle est sain : `npm ci` et `npm run verify` réussissent dans une copie iso
 
 1. **La CLI reconnaît les modèles C4 chargés par inclusion.** La validation et le rendu déterminent la notation après résolution de `$include`.
 2. **La vérification entre deux releases est en place.** La CI s’exécute sur chaque push vers `main` et sur chaque pull request.
-3. **La version commune ne correspond pas à ce qui est publié.** Elle couvre quatre livrables, la release n’en publie qu’un.
+3. **La publication des extensions reste à intégrer à la release.** Le workflow joint les quatre archives de la skill. À partir de la 1.0.0, il doit aussi joindre les trois extensions.
 4. **C4 est moins bien traité qu’ArchiMate** dans le lecteur web, les diagnostics et le schéma.
 
 ## Critères de priorisation
@@ -40,8 +40,8 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 | [T11](#t11) Tester l’extension VS Code | P1 | M | L | T02 |
 | [T12](#t12) Tester la distribution de la skill | P1 | M | L | T02 |
 | [T13](#t13) Préparer la release 1.0.0 | P1 | M | L | D2 |
-| [T14](#t14) Traiter les pertes de l’export Open Exchange | P1 | M | R | D3 |
 | [T05](#t05) Ajouter la licence du projet | P2 | S | L | D1 |
+| [T14](#t14) Documenter les pertes de l’export Open Exchange | P2 | S | R | D3 |
 | [T15](#t15) Ajouter VS Code et la skill aux documents de référence | P2 | S | L | — |
 | [T16](#t16) Produire de vrais diagnostics C4 | P2 | M | R | T04, T08 |
 | [T17](#t17) Documenter les écarts entre sélecteurs C4 et ArchiMate | P2 | S | L | D4 |
@@ -60,15 +60,15 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 | [T30](#t30) Épingler les actions GitHub | P3 | S | L | T02 |
 | [T31](#t31) Nettoyer les reliquats | P3 | S | L | — |
 
-## Décisions à prendre
+## Décisions validées
 
-| Décision | Question | Proposition |
+| Décision | Question | Choix validé |
 | --- | --- | --- |
-| **D1** | Sous quelle licence publier le code propre au projet ? | MIT, comme les composants `archi-online` et LikeC4 repris. Choix à confirmer par le titulaire des droits. |
-| **D2** | La version commune engage-t-elle les quatre livrables ? | Oui, et la release joint aussi les paquets VS Code et OpenCode. IntelliJ reste joint seulement après T29, car il est décrit comme expérimental et passerait de 0.1.4 à 1.0.0. |
-| **D3** | Que doit conserver l’export Open Exchange ? | Exporter la documentation du modèle et le point de vue. Documenter les autres pertes. |
-| **D4** | Faut-il unifier les sélecteurs C4 et ArchiMate ? | Non à court terme : ce serait une rupture de format. Documenter l’écart. |
-| **D5** | La phase de reprise du prototype est-elle terminée ? | Oui, au vu de l’historique. Remplacer la consigne par des règles de maintenance. |
+| **D1** | Sous quelle licence publier le code propre au projet ? | Publier le code propre à `architecture-as-code` sous licence MIT et conserver les licences et notices tierces. |
+| **D2** | Que publie chaque release sous la version commune ? | Dès la 1.0.0, joindre les extensions VS Code, OpenCode Desktop et IntelliJ ainsi que les quatre archives de la skill pour Codex, Claude Code, IBM Bob et OpenCode. Mettre à jour la branche `skill-distribution`. L’extension IntelliJ est prête à être publiée dès la 1.0.0. |
+| **D3** | Que doit conserver l’export Open Exchange ? | Conserver le comportement actuel et documenter toutes les pertes constatées. Les capacités d’Archi et celles du format Open Exchange diffèrent. |
+| **D4** | Faut-il unifier les sélecteurs C4 et ArchiMate ? | Conserver les comportements actuels et documenter les écarts dans un tableau comparatif. |
+| **D5** | La phase de reprise du prototype est-elle terminée ? | Clore la reprise et remplacer la consigne de reconstruction par des règles de maintenance dans `AGENTS.md`. |
 
 ## P0 — Avant le prochain tag
 
@@ -163,17 +163,9 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 
 **Préparer la release 1.0.0**
 
-- **Constat.** Le README annonce une version commune à quatre livrables. Le workflow ne joint que les archives de la skill. L’entrée `0.2.0` du changelog mentionne la version commune.
-- **Action.** Après D2, préciser le périmètre de la version dans le README, compléter le workflow et préparer une entrée datée pour la future version `1.0.0` dans le changelog.
-- **Fait quand.** Chaque livrable couvert par la version est joint à la release ou explicitement exclu.
-
-### T14
-
-**Traiter les pertes de l’export Open Exchange**
-
-- **Constat.** La documentation du modèle, le point de vue des vues et les étiquettes disparaissent sans avertissement. L’export natif d’Archisurance ne contient aucun point de vue, alors que la source en déclare. L’arborescence des dossiers n’est pas exportée non plus. Un élément sans nom est exporté sans balise `name`. Aucun test ne valide le XML contre le schéma officiel.
-- **Action.** Après D3, exporter les champs retenus, documenter les autres dans la spécification et valider le résultat contre le XSD d’Open Exchange. Vérifier à cette occasion si `name` est obligatoire.
-- **Fait quand.** Un test contrôle les champs conservés et la conformité au XSD.
+- **Constat.** Le README annonce une version commune à la skill et aux trois extensions. Le workflow joint seulement les quatre archives de la skill.
+- **Action.** Préciser le périmètre dans le README, ajouter au workflow la construction et la publication des trois extensions, dont le ZIP IntelliJ produit par Gradle, et préparer une entrée datée pour `1.0.0` dans le changelog. T29 reste un travail de vérification complémentaire.
+- **Fait quand.** La release joint sept paquets à la version du `package.json` racine, soit les trois extensions et les quatre archives de la skill indiquées en D2. La branche `skill-distribution` fournit les fichiers d’installation de la même version.
 
 ## P2 — Documentation et contrats
 
@@ -182,8 +174,16 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 **Ajouter la licence du projet**
 
 - **Constat.** Aucun fichier `LICENSE` à la racine ni champ `license` dans `package.json`. Les notices des composants tiers sont présentes, mais les droits sur le code propre au projet ne sont pas précisés, alors que la skill est prévue pour être distribuée. Le VSIX est construit avec `--skip-license`.
-- **Action.** Avant l’ouverture du dépôt et après D1, ajouter `LICENSE`, renseigner les manifestes et joindre la licence aux paquets.
+- **Action.** Avant l’ouverture du dépôt, ajouter la licence MIT dans `LICENSE`, renseigner les manifestes et joindre la licence aux paquets.
 - **Fait quand.** Chaque archive contient la licence du projet et les notices tierces.
+
+### T14
+
+**Documenter les pertes de l’export Open Exchange**
+
+- **Constat.** La documentation du modèle, les points de vue, les étiquettes et l’arborescence des dossiers sont absents de l’export. L’export d’Archisurance illustre la perte des points de vue déclarés dans la source. Un élément sans nom est exporté sans balise `name`.
+- **Action.** Recenser et documenter les pertes de l’export actuel dans la spécification ArchiMate. Expliquer les écarts à prendre en compte lors d’un aller-retour entre Archi et Open Exchange. Conserver le comportement de l’exporteur.
+- **Fait quand.** La spécification indique ce que le XML conserve et répertorie toutes les pertes constatées avec l’export actuel.
 
 ### T15
 
@@ -206,7 +206,7 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 **Documenter les écarts entre sélecteurs C4 et ArchiMate**
 
 - **Constat.** `*` désigne les racines en C4 et tous les éléments en ArchiMate. Le routage par défaut est `spline` en C4 et `ortho` en ArchiMate. Chaque spécification décrit son comportement sans signaler l’autre.
-- **Action.** Ajouter un tableau comparatif dans `specifications/index.md`. Donner à `c4.md` le même en-tête que `archimate.md`.
+- **Action.** Conserver la sémantique actuelle des sélecteurs. Ajouter un tableau comparatif dans `specifications/index.md`. Donner à `c4.md` le même en-tête que `archimate.md`.
 - **Fait quand.** Les différences de sélecteurs et de valeurs par défaut se lisent au même endroit.
 
 ### T18
@@ -214,8 +214,8 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 **Corriger l’état décrit dans le README IntelliJ**
 
 - **Constat.** Le README indique que les erreurs sont visibles dans la console du navigateur embarqué. `intellij-adapter.js` affiche aussi un message sous le premier bloc.
-- **Action.** Décrire le comportement actuel.
-- **Fait quand.** Le README et le code concordent.
+- **Action.** Décrire l’affichage actuel des erreurs et actualiser les mentions du statut expérimental ou de prototype dans le README de l’extension et le README racine.
+- **Fait quand.** Les README décrivent l’extension IntelliJ prête à être distribuée et indiquent où ses erreurs s’affichent.
 
 ### T19
 
@@ -230,7 +230,7 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 **Actualiser `AGENTS.md`**
 
 - **Constat.** La première consigne demande encore de reconstruire progressivement le projet depuis le prototype. Les commandes de contrôle n’y figurent pas.
-- **Action.** Après D5, la remplacer par les règles de maintenance : `verify`, `sync:c4`, `schema`, `examples`, et la version à la racine.
+- **Action.** Remplacer la consigne de reconstruction par les règles de maintenance. Indiquer quand lancer `npm run verify`, `npm run sync:c4`, `npm run schema` et `npm run examples`, et rappeler que la version est définie dans le `package.json` racine. Conserver le lien vers la provenance ainsi que les consignes sur les licences et notices.
 - **Fait quand.** Un agent peut contribuer sans consulter l’historique.
 
 ### T21
@@ -298,9 +298,8 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 
 ## Points à challenger
 
-- **T05 en P2** doit être terminée avant l’ouverture du dépôt. Le choix de la licence reste à confirmer dans D1.
+- **T05 en P2** doit être terminée avant l’ouverture du dépôt.
 - **T11 et T12 en P1** pourraient passer en P0 si une nouvelle version des extensions est prévue rapidement.
-- **T14** dépend de l’usage réel : P0 si l’export sert à réimporter régulièrement dans Archi, P3 s’il reste occasionnel.
 - **T16** peut être traitée avec T08 pour regrouper les travaux restants sur la validation C4.
 
 ## Limites de l’analyse
