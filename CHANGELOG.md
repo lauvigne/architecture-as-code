@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.2.3
+
+- La commande `preview` ouvre un navigateur pour consulter les documents Markdown d’un projet et leurs diagrammes C4 et ArchiMate. L’aperçu se met à jour lorsque les fichiers changent et permet d’imprimer les vues en PDF.
+- Les paquets de la skill ArchiMate embarquent la commande d’aperçu.
+- Le code de rendu et de lecture des diagrammes a été simplifié. Les SVG de référence sont identiques.
+
 ## 0.2.2
 
 - Les noms des sept paquets indiquent l’hôte et distinguent les extensions d’aperçu Markdown des paquets pour agents.

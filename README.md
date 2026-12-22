@@ -30,15 +30,15 @@ Pour vérifier l’aperçu de bout en bout, installez Chromium pour Playwright a
 
 Le suffixe `vX.Y.Z` reprend le tag de la [release GitHub](https://github.com/lauvigne/architecture-as-code/releases/latest).
 
-| Hôte et usage | Nom de fichier à la publication | Télécharger la v0.2.2 |
+| Hôte et usage | Nom de fichier à la publication | Télécharger la v0.2.3 |
 | --- | --- | --- |
-| VS Code · aperçu Markdown | `architecture-markdown-preview-vscode-vX.Y.Z.vsix` | [Extension VS Code](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.2/architecture-markdown-preview-vscode-v0.2.2.vsix) |
-| IntelliJ IDEA · aperçu Markdown | `architecture-markdown-preview-intellij-vX.Y.Z.zip` | [Extension IntelliJ](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.2/architecture-markdown-preview-intellij-v0.2.2.zip) |
-| OpenCode Desktop · aperçu Markdown | `architecture-markdown-preview-opencode-desktop-vX.Y.Z.zip` | [Extension OpenCode Desktop](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.2/architecture-markdown-preview-opencode-desktop-v0.2.2.zip) |
-| Claude Code · plugin avec skill ArchiMate | `architecture-as-code-skill-plugin-claude-code-vX.Y.Z.zip` | [Plugin Claude Code](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.2/architecture-as-code-skill-plugin-claude-code-v0.2.2.zip) |
-| Codex · plugin avec skill ArchiMate | `architecture-as-code-skill-plugin-codex-vX.Y.Z.zip` | [Plugin Codex](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.2/architecture-as-code-skill-plugin-codex-v0.2.2.zip) |
-| IBM Bob · dossier de la skill ArchiMate | `architecture-as-code-skill-ibm-bob-vX.Y.Z.zip` | [Skill IBM Bob](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.2/architecture-as-code-skill-ibm-bob-v0.2.2.zip) |
-| OpenCode · catalogue HTTP de la skill ArchiMate | `architecture-as-code-skill-opencode-vX.Y.Z.zip` | [Skill OpenCode](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.2/architecture-as-code-skill-opencode-v0.2.2.zip) |
+| VS Code · aperçu Markdown | `architecture-markdown-preview-vscode-vX.Y.Z.vsix` | [Extension VS Code](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.3/architecture-markdown-preview-vscode-v0.2.3.vsix) |
+| IntelliJ IDEA · aperçu Markdown | `architecture-markdown-preview-intellij-vX.Y.Z.zip` | [Extension IntelliJ](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.3/architecture-markdown-preview-intellij-v0.2.3.zip) |
+| OpenCode Desktop · aperçu Markdown | `architecture-markdown-preview-opencode-desktop-vX.Y.Z.zip` | [Extension OpenCode Desktop](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.3/architecture-markdown-preview-opencode-desktop-v0.2.3.zip) |
+| Claude Code · plugin avec skill ArchiMate | `architecture-as-code-skill-plugin-claude-code-vX.Y.Z.zip` | [Plugin Claude Code](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.3/architecture-as-code-skill-plugin-claude-code-v0.2.3.zip) |
+| Codex · plugin avec skill ArchiMate | `architecture-as-code-skill-plugin-codex-vX.Y.Z.zip` | [Plugin Codex](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.3/architecture-as-code-skill-plugin-codex-v0.2.3.zip) |
+| IBM Bob · dossier de la skill ArchiMate | `architecture-as-code-skill-ibm-bob-vX.Y.Z.zip` | [Skill IBM Bob](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.3/architecture-as-code-skill-ibm-bob-v0.2.3.zip) |
+| OpenCode · catalogue HTTP de la skill ArchiMate | `architecture-as-code-skill-opencode-vX.Y.Z.zip` | [Skill OpenCode](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.3/architecture-as-code-skill-opencode-v0.2.3.zip) |
 
 ## Utiliser le moteur
 
@@ -85,7 +85,7 @@ Le [`package.json` racine](package.json) définit la version commune de la skill
 
 ### Distribuer une version
 
-`npm run package -- v0.2.2` construit les quatre archives ZIP de la skill et leurs fichiers de distribution dans `target/releases/v0.2.2/`. Avec Java 21, Gradle et `zip` disponibles, `npm run package:release -- v0.2.2` ajoute le VSIX de VS Code et les ZIP d’OpenCode Desktop et d’IntelliJ. Le tag passé à la commande doit correspondre à la version du `package.json` racine.
+`npm run package -- v0.2.3` construit les quatre archives ZIP de la skill et leurs fichiers de distribution dans `target/releases/v0.2.3/`. Avec Java 21, Gradle et `zip` disponibles, `npm run package:release -- v0.2.3` ajoute le VSIX de VS Code et les ZIP d’OpenCode Desktop et d’IntelliJ. Le tag passé à la commande doit correspondre à la version du `package.json` racine.
 
 Pour préparer une version, utilisez `npm version <version> --no-git-tag-version` à la racine pour mettre à jour le manifeste et son fichier de verrouillage. Commitez la modification, puis poussez le tag correspondant. Le [workflow de release](.github/workflows/release-skill.yml) vérifie le dépôt, joint les sept paquets à la release GitHub et met à jour la branche `skill-distribution`. Cette branche fournit une URL stable aux agents et conserve la version la plus récente déjà publiée.
 
