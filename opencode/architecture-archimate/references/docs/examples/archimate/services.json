@@ -1,0 +1,77 @@
+{
+  "name": "Gestion des contrats",
+  "elements": [
+    {
+      "id": "client",
+      "name": "Assuré",
+      "type": "BusinessActor"
+    },
+    {
+      "id": "service",
+      "name": "Souscription",
+      "type": "BusinessService"
+    },
+    {
+      "id": "process",
+      "name": "Créer un contrat",
+      "type": "BusinessProcess"
+    },
+    {
+      "id": "api",
+      "name": "API Contrats",
+      "type": "ApplicationService"
+    },
+    {
+      "id": "app",
+      "name": "Gestion des contrats",
+      "type": "ApplicationComponent"
+    },
+    {
+      "id": "data",
+      "name": "Contrat",
+      "type": "DataObject"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r0",
+      "from": "service",
+      "to": "client",
+      "type": "Serving"
+    },
+    {
+      "id": "r1",
+      "from": "process",
+      "to": "service",
+      "type": "Realization"
+    },
+    {
+      "id": "r2",
+      "from": "api",
+      "to": "process",
+      "type": "Serving"
+    },
+    {
+      "id": "r3",
+      "from": "app",
+      "to": "api",
+      "type": "Realization"
+    },
+    {
+      "id": "r4",
+      "from": "app",
+      "to": "data",
+      "type": "Access"
+    }
+  ],
+  "views": {
+    "services": {
+      "name": "Services",
+      "direction": "LR",
+      "include": [
+        "*"
+      ],
+      "routing": "ortho"
+    }
+  }
+}

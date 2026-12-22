@@ -1,0 +1,264 @@
+{
+  "nodes": [
+    {
+      "id": "customer",
+      "type": "person",
+      "label": "Client"
+    },
+    {
+      "id": "bank",
+      "type": "enterprise",
+      "label": "Big Bank"
+    },
+    {
+      "id": "banking",
+      "type": "softwaresystem",
+      "label": "Banque en ligne",
+      "parent": "bank"
+    },
+    {
+      "id": "mainframe",
+      "type": "existingsystem",
+      "label": "Système central",
+      "parent": "bank"
+    },
+    {
+      "id": "email",
+      "type": "existingsystem",
+      "label": "Messagerie",
+      "parent": "bank"
+    },
+    {
+      "id": "web",
+      "type": "container",
+      "label": "Serveur web",
+      "parent": "banking",
+      "technology": "Java · Spring MVC"
+    },
+    {
+      "id": "spa",
+      "type": "spa",
+      "label": "Portail client",
+      "parent": "banking",
+      "technology": "Angular"
+    },
+    {
+      "id": "mobile",
+      "type": "mobileApp",
+      "label": "Appli mobile",
+      "parent": "banking",
+      "technology": "Xamarin"
+    },
+    {
+      "id": "api",
+      "type": "container",
+      "label": "API bancaire",
+      "parent": "banking",
+      "technology": "Spring MVC"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Comptes clients",
+      "parent": "banking",
+      "technology": "Oracle"
+    },
+    {
+      "id": "login",
+      "type": "component",
+      "label": "Connexion",
+      "parent": "api",
+      "technology": "Spring MVC",
+      "tags": [
+        "security"
+      ]
+    },
+    {
+      "id": "reset",
+      "type": "component",
+      "label": "Mot de passe oublié",
+      "parent": "api",
+      "technology": "Spring MVC",
+      "tags": [
+        "security"
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "component",
+      "label": "Solde des comptes",
+      "parent": "api",
+      "technology": "Spring MVC"
+    },
+    {
+      "id": "security",
+      "type": "component",
+      "label": "Authentification",
+      "parent": "api",
+      "technology": "Spring Bean",
+      "tags": [
+        "security"
+      ]
+    },
+    {
+      "id": "facade",
+      "type": "component",
+      "label": "Accès aux comptes",
+      "parent": "api",
+      "technology": "Spring Bean"
+    },
+    {
+      "id": "mail",
+      "type": "component",
+      "label": "Envoi de courriels",
+      "parent": "api",
+      "technology": "Spring Bean"
+    }
+  ],
+  "edges": [
+    {
+      "from": "customer",
+      "to": "web",
+      "label": "Visite",
+      "id": "customer-web"
+    },
+    {
+      "from": "customer",
+      "to": "spa",
+      "label": "Consulte",
+      "id": "customer-spa"
+    },
+    {
+      "from": "customer",
+      "to": "mobile",
+      "label": "Consulte",
+      "id": "customer-mobile"
+    },
+    {
+      "from": "web",
+      "to": "spa",
+      "label": "Distribue",
+      "id": "web-spa"
+    },
+    {
+      "from": "spa",
+      "to": "login",
+      "label": "HTTPS",
+      "id": "spa-login"
+    },
+    {
+      "from": "spa",
+      "to": "reset",
+      "label": "HTTPS",
+      "id": "spa-reset"
+    },
+    {
+      "from": "spa",
+      "to": "summary",
+      "label": "HTTPS",
+      "id": "spa-summary"
+    },
+    {
+      "from": "mobile",
+      "to": "login",
+      "label": "HTTPS",
+      "id": "mobile-login"
+    },
+    {
+      "from": "mobile",
+      "to": "reset",
+      "label": "HTTPS",
+      "id": "mobile-reset"
+    },
+    {
+      "from": "mobile",
+      "to": "summary",
+      "label": "HTTPS",
+      "id": "mobile-summary"
+    },
+    {
+      "from": "login",
+      "to": "security",
+      "label": "Vérifie",
+      "id": "login-security"
+    },
+    {
+      "from": "reset",
+      "to": "security",
+      "label": "Modifie",
+      "id": "reset-security"
+    },
+    {
+      "from": "reset",
+      "to": "mail",
+      "label": "Informe",
+      "id": "reset-mail"
+    },
+    {
+      "from": "summary",
+      "to": "facade",
+      "label": "Interroge",
+      "id": "summary-facade"
+    },
+    {
+      "from": "security",
+      "to": "db",
+      "label": "SQL",
+      "id": "security-db"
+    },
+    {
+      "from": "mail",
+      "to": "email",
+      "label": "SMTP",
+      "id": "mail-email"
+    },
+    {
+      "from": "facade",
+      "to": "mainframe",
+      "label": "API",
+      "id": "facade-mainframe"
+    },
+    {
+      "from": "email",
+      "to": "customer",
+      "label": "Notifie",
+      "id": "email-customer"
+    }
+  ],
+  "views": {
+    "context": {
+      "title": "Contexte",
+      "include": [
+        "customer",
+        "banking",
+        "mainframe",
+        "email"
+      ],
+      "labels": {
+        "customer->banking": "Utilise",
+        "banking->mainframe": "Consulte",
+        "banking->email": "Envoie"
+      }
+    },
+    "containers": {
+      "title": "Conteneurs",
+      "include": [
+        "customer",
+        "banking.*",
+        "mainframe",
+        "email"
+      ],
+      "hierarchy": "parent"
+    },
+    "components": {
+      "title": "Composants",
+      "include": [
+        "api.*",
+        "db",
+        "email",
+        "mainframe"
+      ],
+      "hierarchy": "parent"
+    }
+  }
+}

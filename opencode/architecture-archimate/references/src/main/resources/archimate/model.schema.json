@@ -1,0 +1,357 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Modèle ArchiMate déclaratif",
+  "type": "object",
+  "anyOf": [
+    {
+      "required": [
+        "elements"
+      ]
+    },
+    {
+      "required": [
+        "$include"
+      ]
+    }
+  ],
+  "properties": {
+    "$include": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "elements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "documentation": {
+            "type": "string"
+          },
+          "properties": {
+            "type": [
+              "object",
+              "array"
+            ]
+          },
+          "type": {
+            "enum": [
+              "Resource",
+              "Capability",
+              "CourseOfAction",
+              "ValueStream",
+              "BusinessActor",
+              "BusinessRole",
+              "BusinessCollaboration",
+              "BusinessInterface",
+              "BusinessProcess",
+              "BusinessFunction",
+              "BusinessInteraction",
+              "BusinessEvent",
+              "BusinessService",
+              "BusinessObject",
+              "Contract",
+              "Representation",
+              "Product",
+              "ApplicationComponent",
+              "ApplicationCollaboration",
+              "ApplicationInterface",
+              "ApplicationFunction",
+              "ApplicationInteraction",
+              "ApplicationProcess",
+              "ApplicationEvent",
+              "ApplicationService",
+              "DataObject",
+              "Node",
+              "Device",
+              "SystemSoftware",
+              "TechnologyCollaboration",
+              "TechnologyInterface",
+              "Path",
+              "CommunicationNetwork",
+              "TechnologyFunction",
+              "TechnologyProcess",
+              "TechnologyInteraction",
+              "TechnologyEvent",
+              "TechnologyService",
+              "Artifact",
+              "Equipment",
+              "Facility",
+              "DistributionNetwork",
+              "Material",
+              "Stakeholder",
+              "Driver",
+              "Assessment",
+              "Goal",
+              "Outcome",
+              "Principle",
+              "Requirement",
+              "Constraint",
+              "Meaning",
+              "Value",
+              "WorkPackage",
+              "Deliverable",
+              "ImplementationEvent",
+              "Plateau",
+              "Gap",
+              "Location",
+              "Grouping",
+              "Junction"
+            ]
+          },
+          "parent": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "figureType": {
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "junctionType": {
+            "enum": [
+              "and",
+              "or"
+            ]
+          },
+          "style": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "documentation": {
+            "type": "string"
+          },
+          "properties": {
+            "type": [
+              "object",
+              "array"
+            ]
+          },
+          "type": {
+            "enum": [
+              "CompositionRelationship",
+              "Composition",
+              "AggregationRelationship",
+              "Aggregation",
+              "AssignmentRelationship",
+              "Assignment",
+              "RealizationRelationship",
+              "Realization",
+              "ServingRelationship",
+              "Serving",
+              "AccessRelationship",
+              "Access",
+              "InfluenceRelationship",
+              "Influence",
+              "TriggeringRelationship",
+              "Triggering",
+              "FlowRelationship",
+              "Flow",
+              "SpecializationRelationship",
+              "Specialization",
+              "AssociationRelationship",
+              "Association"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "accessType": {
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          "directed": {
+            "type": "boolean"
+          },
+          "strength": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "views": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "documentation": {
+            "type": "string"
+          },
+          "properties": {
+            "type": [
+              "object",
+              "array"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "view": {
+            "type": "string",
+            "minLength": 1
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "exclude": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "excludeEdges": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "direction": {
+            "enum": [
+              "TB",
+              "LR"
+            ]
+          },
+          "routing": {
+            "enum": [
+              "ortho",
+              "spline"
+            ]
+          },
+          "layout": {
+            "enum": [
+              "auto",
+              "native"
+            ]
+          },
+          "aggregate": {
+            "type": "boolean"
+          },
+          "showNestedRelationships": {
+            "type": "boolean",
+            "default": false
+          },
+          "expand": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "viewpoint": {
+            "enum": [
+              "organization",
+              "business_process_cooperation",
+              "product",
+              "application_cooperation",
+              "application_structure",
+              "application_usage",
+              "implementation_deployment",
+              "technology",
+              "technology_usage",
+              "information_structure",
+              "service_realization",
+              "physical",
+              "stakeholder",
+              "goal_realization",
+              "requirements_realization",
+              "motivation",
+              "strategy",
+              "capability",
+              "value_stream",
+              "outcome_realization",
+              "resource",
+              "project",
+              "migration",
+              "implementation_migration",
+              "layered"
+            ]
+          },
+          "viewpointMode": {
+            "enum": [
+              "filter",
+              "validate"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

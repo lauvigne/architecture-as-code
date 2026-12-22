@@ -1,0 +1,30 @@
+{
+  "skills": [
+    {
+      "name": "architecture-archimate",
+      "version": "0.2.1",
+      "files": [
+        "LICENSE",
+        "NOTICES.txt",
+        "SKILL.md",
+        "references/docs/examples/archimate/Archisurance.archimate",
+        "references/docs/examples/archimate/services.json",
+        "references/docs/examples/c4/LICENSE-LikeC4.txt",
+        "references/docs/examples/c4/bigbank.json",
+        "references/docs/examples/c4/context.json",
+        "references/docs/examples/mixed/architecture.md",
+        "references/docs/guides/markdown.md",
+        "references/docs/specifications/archimate.md",
+        "references/src/main/resources/archimate/model.schema.json",
+        "references/src/main/resources/archimate/model/data/relations-matrix.js",
+        "references/src/main/resources/archimate/model/data/viewpoints.js",
+        "scripts/archimate-import.js",
+        "scripts/archimate-renderer.js",
+        "scripts/architecture-cli.js",
+        "scripts/architecture-markdown.js",
+        "scripts/c4-renderer.js",
+        "scripts/open-exchange.js"
+      ]
+    }
+  ]
+}

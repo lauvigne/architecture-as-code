@@ -1,0 +1,16 @@
+{
+  "name": "architecture-as-code",
+  "plugins": [
+    {
+      "name": "architecture-archimate",
+      "source": {
+        "source": "local",
+        "path": "./plugins/architecture-archimate-codex"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      }
+    }
+  ]
+}
