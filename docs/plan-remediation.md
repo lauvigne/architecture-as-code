@@ -7,7 +7,7 @@
 Le socle est sain : `npm ci` et `npm run verify` réussissent dans une copie isolée (58 tests, Node 22.24), et les liens relatifs de la documentation sont valides. Les incohérences se concentrent sur quatre points.
 
 1. **La validation peut donner un faux résultat.** `validate` accepte un document dont le modèle est invalide ou absent, et rejette un modèle C4 valide qui utilise `$include`.
-2. **Rien ne vérifie le dépôt entre deux releases.** Le seul workflow se déclenche sur un tag.
+2. **La vérification entre deux releases est en place.** La CI s’exécute sur chaque push vers `main` et sur chaque pull request.
 3. **La version commune ne correspond pas à ce qui est publié.** Elle couvre quatre livrables, la release n’en publie qu’un.
 4. **C4 est moins bien traité qu’ArchiMate** dans le lecteur web, les diagnostics et le schéma.
 
@@ -29,7 +29,7 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 | Tâche | Priorité | Taille | Preuve | Dépend de |
 | --- | --- | --- | --- | --- |
 | ~~[T01](#t01) Commiter la centralisation de la version~~ | Fait | S | R | — |
-| [T02](#t02) Vérifier chaque push et pull request | P0 | S | L | — |
+| ~~[T02](#t02) Vérifier chaque push et pull request~~ | Fait | S | R | — |
 | [T03](#t03) Valider les modèles d’un document sans vue | P0 | S | R | — |
 | [T04](#t04) Reconnaître un modèle C4 avec `$include` | P0 | S | R | — |
 | [T06](#t06) Sélectionner les relations C4 dans le lecteur web | P1 | S | R | — |
@@ -81,11 +81,11 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 
 ### T02
 
-**Vérifier chaque push et pull request**
+**Vérifier chaque push et pull request** — fait (`df7d50d`)
 
-- **Constat.** `.github/workflows/` ne contient que `release-skill.yml`, déclenché par un tag ou à la main. Une régression n’apparaît qu’au moment de publier.
-- **Action.** Ajouter `ci.yml` sur `push` vers `main` et `pull_request`, avec `npm ci`, `npm run verify`, `npm run package` et des permissions en lecture seule.
-- **Fait quand.** Un test volontairement cassé fait échouer une pull request.
+- Le workflow exécute `npm ci`, `npm run verify` et `npm run package` en lecture seule sur chaque push vers `main` et sur chaque pull request. [Workflow CI](../.github/workflows/ci.yml)
+- Les trois commandes ont réussi sur un push vers `main`. [Exécution sur main](https://github.com/lauvigne/architecture-as-code/actions/runs/51066593460)
+- Un test volontairement cassé a fait échouer `npm run verify` sur la PR de test, qui a ensuite été fermée sans fusion. [Exécution sur la PR](https://github.com/lauvigne/architecture-as-code/actions/runs/51067243282) · [PR de test](https://github.com/lauvigne/architecture-as-code/pull/1)
 
 ### T03
 
@@ -291,7 +291,7 @@ Preuve : **R** = reproduit par exécution, **L** = constaté à la lecture.
 
 ## Lots proposés
 
-1. **Fiabiliser** : T02 à T04, puis prochain tag.
+1. **Fiabiliser** : T03 et T04, puis prochain tag.
 2. **Mettre C4 à niveau** : T06 à T09, puis T16 et T27.
 3. **Sécuriser les livraisons** : T11 à T13, T25 et T30.
 4. **Aligner les contrats et la documentation** : T10, T14, T15, T17 à T22.
