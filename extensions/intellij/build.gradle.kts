@@ -4,7 +4,7 @@ plugins {
     id("org.jetbrains.kotlin.jvm") version "2.1.20"
     id("org.jetbrains.intellij.platform") version "2.10.2"
 }
-group = "org.example.architecture"
+group = "io.github.lauvigne.architectureascode"
 val rootPackageJson = layout.projectDirectory.file("../../package.json")
 val rootPackage = JsonSlurper().parseText(providers.fileContents(rootPackageJson).asText.get()) as Map<*, *>
 val releaseVersion = (rootPackage["version"] as? String).orEmpty()
