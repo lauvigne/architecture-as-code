@@ -17,9 +17,7 @@ let active = null
 let section = ''
 let dependencies = new Set()
 let worker
-let generation = 0
 let navigation = 0
-let buildRevision = 0
 let revision = 0
 let treeTimer
 let refreshTimer
@@ -109,8 +107,7 @@ function locateSection() {
 function waiting(message = 'Choisissez un document Markdown.') {
   navigation++
   awaitingNavigation = false
-  generation++
-  worker?.terminate()
+  stopRendering()
   active = null
   section = ''
   dependencies.clear()
@@ -129,15 +126,35 @@ function placeholder(message, error = false) {
   return paragraph
 }
 
-function replaceDiagram(record, content) {
+function replaceDiagram(record, content, session = null) {
   const top = viewer.scrollTop
+  record.session = session
   record.host.replaceChildren(content)
   viewer.scrollTop = top
 }
 
-function render(input, file, refresh) {
-  const id = ++generation
+function stopRendering() {
   worker?.terminate()
+  worker = undefined
+}
+
+function showDiagram(record, part) {
+  record.part = part
+  if (part.error) {
+    replaceDiagram(record, placeholder(part.error, true))
+    return
+  }
+  const panel = document.createElement('div')
+  try {
+    const session = globalThis.ArchitectureMarkdown.attach(panel, part, engines[part.type])
+    replaceDiagram(record, panel, session)
+  } catch (error) {
+    replaceDiagram(record, placeholder(error.message, true))
+  }
+}
+
+function render(input, file, refresh, startedAt) {
+  stopRendering()
   const top = viewer.scrollTop
   const { fragment, parts } = renderMarkdown(input, file, select, status)
   const previous = new Map(diagrams)
@@ -151,7 +168,7 @@ function render(input, file, refresh) {
     let key = JSON.stringify([part.type, part.value?.id || ordinal])
     if (diagrams.has(key)) key = JSON.stringify([part.type, part.value.id, ordinal])
     ordinal++
-    const record = { key, host, session: null, part: null }
+    const record = { host, session: null, part: null }
     const old = refresh && previous.get(key)
     if (old?.session) {
       host.append(...old.host.childNodes)
@@ -168,49 +185,30 @@ function render(input, file, refresh) {
 
   const computing = new Worker('/preview-worker.js')
   worker = computing
-  const used = new Set(dependencies)
-  const started = buildRevision
   function fail(message) {
-    for (const record of records.values()) {
-      record.session = null
-      replaceDiagram(record, placeholder(message, true))
-    }
-    computing.terminate()
+    for (const record of records.values()) replaceDiagram(record, placeholder(message, true))
+    stopRendering()
   }
   computing.onerror = () => {
-    if (generation === id) fail('Impossible de générer les diagrammes.')
+    if (worker === computing) fail('Impossible de générer les diagrammes.')
   }
   computing.onmessage = ({ data }) => {
-    if (generation !== id) return
+    if (worker !== computing) return
     if (data.dependency) {
-      used.add(data.dependency)
       dependencies.add(data.dependency)
-      if ([...changed].some(([file, time]) => time > started && affects(file, data.dependency)))
+      if ([...changed].some(([file, time]) => time > startedAt && affects(file, data.dependency)))
         scheduleRefresh()
       return
     }
-    dependencies = used
     if (data.error) {
       fail(data.error)
       return
     }
     for (const part of data.parts) {
       const record = records.get(part.line)
-      if (!record) continue
-      record.part = part
-      record.session = null
-      if (part.error) replaceDiagram(record, placeholder(part.error, true))
-      else {
-        const panel = document.createElement('div')
-        try {
-          record.session = globalThis.ArchitectureMarkdown.attach(panel, part, engines[part.type])
-          replaceDiagram(record, panel)
-        } catch (error) {
-          replaceDiagram(record, placeholder(error.message, true))
-        }
-      }
+      if (record) showDiagram(record, part)
     }
-    computing.terminate()
+    stopRendering()
   }
   computing.postMessage({ input, file })
 }
@@ -227,7 +225,7 @@ async function select(file, anchor = '', { historyMode = 'push', refresh = false
     return
   }
   awaitingNavigation = !refresh
-  buildRevision = revision
+  const startedAt = revision
   try {
     const response = await fetch(endpoint('document', file))
     if (!response.ok) throw Error(await response.text())
@@ -243,7 +241,7 @@ async function select(file, anchor = '', { historyMode = 'push', refresh = false
     dependencies = new Set([file, canonical])
     status()
     showSelection()
-    render(body, file, refresh)
+    render(body, file, refresh, startedAt)
   } catch (error) {
     if (id === navigation) status(error.message)
   } finally {
@@ -257,9 +255,8 @@ function affects(file, dependency) {
 
 function scheduleRefresh() {
   if (!active) return
-  generation++
+  stopRendering()
   if (!awaitingNavigation) navigation++
-  worker?.terminate()
   clearTimeout(refreshTimer)
   refreshTimer = setTimeout(() => select(active, section, { refresh: true }), 65)
 }

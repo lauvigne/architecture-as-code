@@ -13,17 +13,22 @@ class ProjectError extends Error {
   }
 }
 
-function inside(root, file) {
+function projectPath(root, file) {
   const relative = path.relative(root, file)
-  return relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)
-}
-
-function portable(file) {
-  return file.split(path.sep).join('/')
+  if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative))
+    throw new ProjectError(403, outside)
+  const portable = relative.split(path.sep).join('/')
+  if (portable.split('/').some((part) => part.toLowerCase() === '.git'))
+    throw new ProjectError(403, 'Ressource indisponible.')
+  return portable
 }
 
 function version(stats) {
   return `${stats.dev}:${stats.ino}:${stats.mtimeNs}:${stats.size}`
+}
+
+function unavailable(error) {
+  return error.status || ['ENOENT', 'ENOTDIR', 'EACCES'].includes(error.code)
 }
 
 async function openProject(directory) {
@@ -48,17 +53,9 @@ async function openProject(directory) {
         (process.platform === 'win32' && file.includes(':')))
       throw new ProjectError(403, outside)
     const target = path.resolve(root, file)
-    if (!inside(root, target)) throw new ProjectError(403, outside)
-    const relative = portable(path.relative(root, target))
-    function reserved(relativePath) {
-      return relativePath.split('/').some((part) => part.toLowerCase() === '.git')
-    }
-    if (reserved(relative)) throw new ProjectError(403, 'Ressource indisponible.')
+    const relative = projectPath(root, target)
     const real = await fs.realpath(target)
-    if (!inside(root, real)) throw new ProjectError(403, outside)
-    const canonical = portable(path.relative(root, real))
-    if (reserved(canonical)) throw new ProjectError(403, 'Ressource indisponible.')
-    return { real, relative, canonical }
+    return { real, relative, canonical: projectPath(root, real) }
   }
 
   async function tree() {
@@ -70,7 +67,7 @@ async function openProject(directory) {
           if ((await fs.stat(config.real)).isFile())
             rules.set(relative, ignore({ ignorecase: false }).add(await fs.readFile(config.real, 'utf8')))
         } catch (error) {
-          if (!['ENOENT', 'ENOTDIR', 'EACCES'].includes(error.code) && !error.status) throw error
+          if (!unavailable(error)) throw error
         }
       }
       const entries = await fs.readdir(directory, { withFileTypes: true })
@@ -93,12 +90,12 @@ async function openProject(directory) {
           stats ??= await fs.stat(location.real, { bigint: true })
           if (stats.isFile()) files.push({ path: name, id: stats.ino ? `${stats.dev}:${stats.ino}` : null, version: version(stats) })
         } catch (error) {
-          if (!['ENOENT', 'ENOTDIR', 'EACCES'].includes(error.code) && !error.status) throw error
+          if (!unavailable(error)) throw error
         }
       }
     }
     await walk(root, '', new Set([root]))
-    return { files }
+    return files
   }
 
   function documentIgnored(file) {
@@ -123,7 +120,7 @@ async function openProject(directory) {
       const { real } = await resolve(file)
       return version(await fs.stat(real, { bigint: true }))
     } catch (error) {
-      if (error.status || ['ENOENT', 'ENOTDIR', 'EACCES'].includes(error.code)) return null
+      if (unavailable(error)) return null
       throw error
     }
   }

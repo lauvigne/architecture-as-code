@@ -47,14 +47,13 @@ export function preparePrinting(diagrams, article) {
     const availableHeight = (pageHeight - 2 * margin - 1) * pixelsPerMillimetre
     pageStyle.textContent = `@page { size: ${pageWidth}mm ${pageHeight}mm; margin: ${margin}mm; }`
     const copy = article.cloneNode(true)
-    const byPosition = [...article.querySelectorAll('[data-aac-slot]')]
-    const records = new Map([...diagrams.values()].map((record) => [record.host, record]))
+    const records = new Map([...diagrams.values()].map((record) => [record.host.dataset.aacSlot, record]))
     output.style.setProperty('--print-width', (pageWidth - 2 * margin) + 'mm')
     output.classList.add('measure-print')
     output.replaceChildren(...copy.childNodes)
     let tooSmall = false
     for (const [index, slot] of [...output.querySelectorAll('[data-aac-slot]')].entries()) {
-      const record = records.get(byPosition[index])
+      const record = records.get(slot.dataset.aacSlot)
       if (!record?.session) continue
       const svg = fullSvg(record.session, `print-${index}-`)
       if (!svg) continue

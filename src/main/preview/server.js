@@ -52,9 +52,9 @@ async function startPreview(root) {
     if (closing || polling) return
     polling = true
     try {
-      const old = new Map(files.files.map((file) => [file.path, file.version]))
+      const old = new Map(files.map((file) => [file.path, file.version]))
       const next = await project.tree()
-      for (const { path, version } of next.files) {
+      for (const { path, version } of next) {
         if (old.get(path) !== version) notify(path, !old.has(path))
         old.delete(path)
       }
@@ -114,15 +114,16 @@ async function startPreview(root) {
         return
       }
       if (pathname === '/api/tree') {
+        let currentFiles = files
         if (dirty) {
           const current = revision
-          const scanned = await project.tree()
+          currentFiles = await project.tree()
           if (revision === current) {
-            files = scanned
+            files = currentFiles
             dirty = false
           }
-          send(response, 200, 'application/json', JSON.stringify(scanned))
-        } else send(response, 200, 'application/json', JSON.stringify(files))
+        }
+        send(response, 200, 'application/json', JSON.stringify({ files: currentFiles }))
         return
       }
       const kind = { '/api/document': 'document', '/api/image': 'image', '/api/model': 'model' }[pathname]
