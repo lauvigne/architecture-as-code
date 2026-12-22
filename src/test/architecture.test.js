@@ -432,6 +432,23 @@ c4:
   assert.match(issue.message, /modele-absent\.json.*ENOENT/)
 })
 
+test('CLI · valide les vues C4 déclarées dans le JSON et depuis Markdown', (t) => {
+  const directory = fs.mkdtempSync(join(tmpdir(), 'architecture-vues-'))
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
+  const file = join(directory, 'modele.json')
+  const source = JSON.stringify({
+    nodes: [{ id: 'alice', type: 'person' }],
+    views: { invalide: { include: ['absent'] } },
+  })
+  fs.writeFileSync(file, source)
+  const block = '~~~c4-model\n' + source + '\n~~~\n'
+  for (const result of [validateFile(file), validateMarkdown(t, block),
+    validateMarkdown(t, block + '~~~c4\n{"include":["alice"]}\n~~~')]) {
+    assert.equal(result.status, 1, result.stdout)
+    assert.match(JSON.parse(result.stdout)[0].message, /Sélecteur inconnu : absent/)
+  }
+})
+
 test('CLI · valide et rend un modèle C4 chargé par inclusion', (t) => {
   const directory = fs.mkdtempSync(join(tmpdir(), 'architecture-inclusion-'))
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }))

@@ -13,6 +13,10 @@ function report(list) {
   else for (const d of issues) console.error(d.severity, d.id, d.message)
   if (issues.some((d) => d.severity === 'error')) process.exitCode = 1
 }
+function validateC4(model) {
+  engines.c4.computeView(model, { include: [] })
+  for (const view of Object.values(model.views || {})) engines.c4.computeView(model, view)
+}
 async function run() {
   if (!file || !['render', 'validate', 'export-open-exchange'].includes(cmd))
     throw Error('Usage : validate fichier [--json] | render modèle [vue ou vue.json] | export-open-exchange modèle.json')
@@ -31,8 +35,7 @@ async function run() {
     } else {
       const issues = parts.flatMap((p) => p.scene.issues || [])
       if (doc.models.archimate) issues.push(...engines.archimate.validate(doc.models.archimate))
-      if (doc.models.c4 && !parts.some((p) => p.type === 'c4'))
-        engines.c4.computeView(doc.models.c4, { include: [] })
+      if (doc.models.c4) validateC4(doc.models.c4)
       report(issues)
     }
     return
@@ -56,7 +59,7 @@ async function run() {
     console.log(engine.render(model, request))
   } else if (arch) report(engine.validate(model))
   else {
-    for (const v of Object.values(model.views || {}).concat({ include: [] })) engine.computeView(model, v)
+    validateC4(model)
     report([])
   }
 }
