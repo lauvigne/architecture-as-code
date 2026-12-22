@@ -1,0 +1,23 @@
+{
+  "name": "architecture-preview",
+  "displayName": "Architecture · C4 et ArchiMate",
+  "description": "Affiche les diagrammes C4 et ArchiMate dans l’aperçu Markdown intégré.",
+  "publisher": "architectureascode",
+  "version": "1.0.0",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onLanguage:markdown"],
+  "main": "./extension.js",
+  "files": ["*.js", "viewer.css", "NOTICES.txt"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "contributes": {
+    "markdown.markdownItPlugins": true,
+    "markdown.previewScripts": ["./preview.js"],
+    "markdown.previewStyles": ["./viewer.css"]
+  }
+}

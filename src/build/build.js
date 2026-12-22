@@ -65,3 +65,19 @@ for (const [before, after] of [
   guiXml = guiXml.replaceAll(before, after)
 }
 fs.writeFileSync(xmlFile, guiXml)
+
+const vscode = 'target/extensions/architecture-preview-vscode'
+fs.mkdirSync(vscode, { recursive: true })
+for (const file of ['package.json', 'extension.js', 'README.md'])
+  fs.copyFileSync('extensions/vscode/' + file, vscode + '/' + file)
+for (const file of ['c4-renderer.js', 'archimate-renderer.js', 'archimate-import.js',
+  'architecture-markdown.js', 'viewer.css', 'NOTICES.txt'])
+  fs.copyFileSync(dist + '/' + file, vscode + '/' + file)
+es.buildSync({
+  entryPoints: ['extensions/vscode/preview.js'],
+  outfile: vscode + '/preview.js',
+  bundle: true,
+  platform: 'browser',
+  target: 'es2022',
+  legalComments: 'inline',
+})

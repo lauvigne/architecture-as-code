@@ -1,6 +1,6 @@
 # Architecture as Code
 
-Décrire les concepts une fois, puis placer des vues C4 et ArchiMate dans le Markdown. Le navigateur et le plugin OpenCode calculent le SVG à la lecture. La navigation, la sélection et le zoom restent en mémoire.
+Décrire les concepts une fois, puis placer des vues C4 et ArchiMate dans le Markdown. Le navigateur et les intégrations OpenCode et VS Code calculent le SVG à la lecture. Chaque diagramme propose la navigation, la sélection et le zoom.
 
 ## Essayer la galerie
 
@@ -14,7 +14,7 @@ python3 -m http.server 8417 --bind 127.0.0.1
 
 Ouvrir [la galerie locale](http://127.0.0.1:8417/docs/examples/). Dans le [document mixte](docs/examples/mixed/architecture.md), sélectionner **CIS**, ouvrir **Business Cooperation View** puis revenir avec **Layered View**. Le second diagramme reste en place. Le menu donne aussi accès aux 17 vues Archisurance et à leur recomposition.
 
-[Guide Markdown](docs/guides/markdown.md) · [Installation OpenCode](extensions/opencode/README.md) · [Prototype IntelliJ](extensions/intellij/README.md) · [Spécification JSON](docs/specifications/archimate.md) · [Architecture](docs/architecture.md) · [Vision produit](docs/vision-produit.md) · [Carte des capacités](docs/capacites-produit.md)
+[Guide Markdown](docs/guides/markdown.md) · [Installation OpenCode](extensions/opencode/README.md) · [Installation VS Code](extensions/vscode/README.md) · [Prototype IntelliJ](extensions/intellij/README.md) · [Spécification JSON](docs/specifications/archimate.md) · [Architecture](docs/architecture.md) · [Vision produit](docs/vision-produit.md) · [Carte des capacités](docs/capacites-produit.md)
 
 ## Utiliser le moteur
 
