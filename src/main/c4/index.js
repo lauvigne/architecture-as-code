@@ -33,32 +33,42 @@ function measure(n, spec) {
 function assert(ok, message) {
   if (!ok) throw new Error(message)
 }
-function index(model) {
-  assert(Array.isArray(model?.nodes) && Array.isArray(model.edges ?? []), 'Modèle nodes/edges invalide')
+function index(model, issue = (_id, message) => { throw Error(message) }) {
+  if (!Array.isArray(model?.nodes) || !Array.isArray(model.edges ?? [])) {
+    issue('model', 'Modèle nodes/edges invalide')
+    return
+  }
   const nodes = new Map(),
     ids = new Set()
   for (const n of model.nodes) {
-    assert(
-      typeof n?.id === 'string' && n.id.trim() && !nodes.has(n.id),
-      'Concept invalide ou dupliqué : ' + n?.id,
-    )
+    if (typeof n?.id !== 'string' || !n.id.trim() || nodes.has(n.id)) {
+      issue(n?.id || 'model', 'Concept invalide ou dupliqué : ' + n?.id)
+      continue
+    }
     nodes.set(n.id, n)
   }
   const ancestors = new Map()
   for (const n of nodes.values()) {
     const path = []
     for (let p = n.parent; p != null; p = nodes.get(p).parent) {
-      assert(nodes.has(p), 'Parent absent : ' + p + ' (' + n.id + ')')
-      assert(!path.includes(p), 'Cycle de parenté : ' + p)
+      if (!nodes.has(p)) {
+        issue(n.id, 'Parent absent : ' + p + ' (' + n.id + ')')
+        break
+      }
+      if (path.includes(p)) {
+        issue(n.id, 'Cycle de parenté : ' + p)
+        break
+      }
       path.push(p)
     }
     ancestors.set(n.id, path)
   }
   const edges = (model.edges || []).map((e, i) => {
-    const id = e.id ?? 'edge-' + (i + 1)
-    assert(id && !ids.has(id), 'Relation dupliquée : ' + id)
+    const id = e?.id ?? 'edge-' + (i + 1)
+    if (!id || ids.has(id)) issue(id || 'model', 'Relation dupliquée : ' + id)
     ids.add(id)
-    for (const k of [e.from, e.to]) assert(nodes.has(k), 'Référence absente : ' + k + ' (' + id + ')')
+    for (const k of [e?.from, e?.to])
+      if (!nodes.has(k)) issue(id, 'Référence absente : ' + k + ' (' + id + ')')
     return { ...e, id }
   })
   return { nodes, edges, ancestors }
@@ -69,8 +79,10 @@ function computeView(model, view = {}) {
     assert(Object.hasOwn(model.views || {}, view), 'Vue absente : ' + view)
     view = model.views[view]
   }
+  return selectView(index(model), view)
+}
+function selectView({ nodes, edges, ancestors }, view) {
   assert(view && typeof view === 'object' && !Array.isArray(view), 'Vue invalide')
-  const { nodes, edges, ancestors } = index(model)
   const { include = ['*'], exclude = [], hierarchy = 'full', direction = 'TB', routing = 'spline' } = view
   assert(['full', 'parent', 'flat'].includes(hierarchy), 'Hiérarchie inconnue : ' + hierarchy)
   assert(
@@ -147,6 +159,25 @@ function computeView(model, view = {}) {
       .filter((id) => visible.has(id))
       .map((id) => ({ ...nodes.get(id), parent: ancestors.get(id).find((p) => visible.has(p)) })),
   }
+}
+
+function validate(model, specification = {}) {
+  const issues = []
+  const graph = index(model, (id, message) => issues.push({ id, severity: 'error', message }))
+  if (!graph) return issues
+  const valid = issues.length === 0
+  for (const { id, type } of graph.nodes.values())
+    if (type && !Object.hasOwn(defaults.types, type) && !Object.hasOwn(specification.types ?? {}, type))
+      issues.push({ id, severity: 'warning', message: 'Type inconnu : ' + type })
+  if (valid)
+    for (const [id, view] of Object.entries(model.views || {})) {
+      try {
+        selectView(graph, view)
+      } catch (error) {
+        issues.push({ id, severity: 'error', message: error.message })
+      }
+    }
+  return issues
 }
 
 function rect(x, y, w, h, r, fill, attr = '') {
@@ -282,4 +313,4 @@ function toSVG(g) {
 function render(model, view, spec) {
   return toSVG(layout(computeView(model, view), spec))
 }
-export { render, computeView, layout, toSVG, isotonic }
+export { render, computeView, validate, layout, toSVG, isotonic }

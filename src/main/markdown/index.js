@@ -118,6 +118,7 @@ export async function compile(input, { engines, resolveModels = false, ...option
   }
   const names = new Set()
   const views = []
+  const issues = []
   for (const part of doc.parts) {
     if (!['archimate', 'c4'].includes(part.type)) continue
     try {
@@ -140,7 +141,9 @@ export async function compile(input, { engines, resolveModels = false, ...option
       })
       views.push(part)
     } catch (e) {
-      throw Error('Vue ligne ' + part.line + ' : ' + e.message)
+      const message = 'Vue ligne ' + part.line + ' : ' + e.message
+      if (!resolveModels || part.type !== 'c4') throw Error(message)
+      issues.push({ id: part.value.id || 'ligne ' + part.line, severity: 'error', message })
     }
   }
   for (const [index, part] of views.entries()) {
@@ -156,11 +159,15 @@ export async function compile(input, { engines, resolveModels = false, ...option
   }
   if (resolveModels) {
     doc.models = {}
+    doc.issues = issues
     for (const type of ['archimate', 'c4']) {
       const block = type + '-model'
       if (resources.has(type) || doc.paths[type] || doc.parts.some((part) => part.type === block))
         doc.models[type] = await get(type, block)
     }
+    if (doc.models.c4 && (resources.has('specification') || doc.paths.specification ||
+        doc.parts.some((part) => part.type === 'c4-spec')))
+      doc.specification = await get('specification', 'c4-spec')
   }
   return doc
 }

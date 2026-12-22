@@ -504,6 +504,37 @@ test('CLI · valide les vues C4 déclarées dans le JSON et depuis Markdown', (t
   }
 })
 
+test('CLI · réunit les défauts C4 et identifie chaque objet', (t) => {
+  const result = validateMarkdown(t, `~~~c4-model
+{"nodes":[{"id":"a","type":"inconnu","parent":"absent"},{"id":"b","type":"person"}],"edges":[{"id":"lien","from":"a","to":"introuvable"}]}
+~~~`)
+  assert.equal(result.status, 1, result.stdout)
+  assert.deepEqual(JSON.parse(result.stdout), [
+    { id: 'a', severity: 'error', message: 'Parent absent : absent (a)' },
+    { id: 'lien', severity: 'error', message: 'Référence absente : introuvable (lien)' },
+    { id: 'a', severity: 'warning', message: 'Type inconnu : inconnu' },
+  ])
+  const custom = validateMarkdown(t, `~~~c4-model
+{"nodes":[{"id":"a","type":"personnalise"},{"id":"b","type":"inconnu"}]}
+~~~
+~~~c4-spec
+{"types":{"personnalise":{"label":"Personnalisé"}}}
+~~~`)
+  assert.equal(custom.status, 0, custom.stdout)
+  assert.deepEqual(JSON.parse(custom.stdout), [{ id: 'b', severity: 'warning', message: 'Type inconnu : inconnu' }])
+  const views = validateMarkdown(t, `~~~c4-model
+{"nodes":[{"id":"a","type":"person"}],"views":{"troisieme":{"include":["absent"]}}}
+~~~
+~~~c4
+{"id":"premiere","include":["autre"]}
+~~~
+~~~c4
+{"id":"deuxieme","routing":"inconnu"}
+~~~`)
+  assert.equal(views.status, 1, views.stdout)
+  assert.deepEqual(JSON.parse(views.stdout).map(({ id }) => id), ['premiere', 'deuxieme', 'troisieme'])
+})
+
 test('CLI · valide et rend un modèle C4 chargé par inclusion', (t) => {
   const directory = fs.mkdtempSync(join(tmpdir(), 'architecture-inclusion-'))
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }))

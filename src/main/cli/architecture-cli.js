@@ -14,10 +14,6 @@ function report(list) {
   else for (const d of issues) console.error([d.severity, d.id, d.message].filter(Boolean).join(' '))
   if (issues.some((d) => d.severity === 'error')) process.exitCode = 1
 }
-function validateC4(model) {
-  engines.c4.computeView(model, { include: [] })
-  for (const view of Object.values(model.views || {})) engines.c4.computeView(model, view)
-}
 async function run() {
   if (['--help', '-h'].includes(cmd)) {
     console.log(usage)
@@ -38,9 +34,9 @@ async function run() {
       if (!part) throw Error('Bloc introuvable')
       console.log(part.svg)
     } else {
-      const issues = parts.flatMap((p) => p.scene.issues || [])
+      const issues = doc.issues.concat(parts.flatMap((p) => p.scene.issues || []))
       if (doc.models.archimate) issues.push(...engines.archimate.validate(doc.models.archimate))
-      if (doc.models.c4) validateC4(doc.models.c4)
+      if (doc.models.c4) issues.push(...engines.c4.validate(doc.models.c4, doc.specification))
       report(issues)
     }
     return
@@ -62,10 +58,6 @@ async function run() {
       ? JSON.parse(read(view))
       : (view ?? (typeof data === 'string' ? undefined : Object.keys(model.views)[0]))
     console.log(engine.render(model, request))
-  } else if (arch) report(engine.validate(model))
-  else {
-    validateC4(model)
-    report([])
-  }
+  } else report(engine.validate(model))
 }
 run().catch((e) => report([{ id: file, severity: 'error', message: e.message }]))
