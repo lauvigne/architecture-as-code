@@ -66,13 +66,11 @@ function parse(input, probe = false) {
   }
   return probe ? false : { paths, parts, length }
 }
-export async function compile(
-  input,
-  { engines, importer, base, read, resolvePath = (file, parent) => new URL(file, parent).href } = {},
+export function createResolver(
+  { importer, base, read, resolvePath = (file, parent) => new URL(file, parent).href } = {},
 ) {
-  const doc = parse(input),
-    cache = new Map()
-  async function resolve(obj, parent = base, stack = []) {
+  const cache = new Map()
+  return async function resolve(obj, parent = base, stack = [], native = false) {
     const { $include: file, ...local } = obj
     if (file === undefined) return merge({}, local)
     if (typeof file !== 'string' || !file || !parent || !read) throw Error('Inclusion invalide : ' + file)
@@ -83,6 +81,11 @@ export async function compile(
         url,
         Promise.resolve().then(() => read(url)),
       )
+    const isNative = native && /\.(archimate|xml)$/i.test(file)
+    if (isNative) {
+      const api = await importer()
+      return merge(api.load(await cache.get(url)), local)
+    }
     let source
     try {
       source = JSON.parse(await cache.get(url))
@@ -90,8 +93,13 @@ export async function compile(
       throw Error(file + ' : ' + e.message)
     }
     if (!source || typeof source !== 'object' || Array.isArray(source)) throw Error('Objet attendu : ' + file)
-    return merge(await resolve(source, url, [...stack, url]), local)
+    return merge(await resolve(source, url, [...stack, url], native), local)
   }
+}
+
+export async function compile(input, { engines, ...options } = {}) {
+  const doc = parse(input),
+    resolve = createResolver(options)
 
   const resources = new Map()
   async function get(key, block) {
@@ -100,19 +108,11 @@ export async function compile(
     if (list.length > 1) throw Error('Plusieurs blocs ' + block)
     const path = doc.paths[key],
       local = list[0]?.value || {}
-    let source = {}
-    if (key === 'archimate' && /\.(archimate|xml)$/i.test(path || local.$include || '')) {
-      const url = resolvePath(path || local.$include, base)
-      const api = await importer()
-      source = api.load(await read(url))
-      if (!path) {
-        const { $include, ...rest } = local
-        source = merge(source, rest)
-      } else source = merge(source, await resolve(local))
-    } else {
-      if (path) source = await resolve({ $include: path })
-      source = merge(source, await resolve(local))
-    }
+    const native = key === 'archimate'
+    const source = merge(
+      path ? await resolve({ $include: path }, undefined, [], native) : {},
+      await resolve(local, undefined, [], native),
+    )
     resources.set(key, source)
     return source
   }

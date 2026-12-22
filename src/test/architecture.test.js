@@ -177,6 +177,40 @@ test('Markdown autonome, inclusions relatives et cycles', async () => {
   await assert.rejects(M.compile(source, { ...opts, read: () => '{"$include":"one.json"}' }), /circulaire/)
 })
 
+test('Un modèle JSON peut ajouter des vues dynamiques à un fichier Archi natif', async () => {
+  const source = `---
+archimate:
+  model: definitions/vues.json
+---
+~~~archimate
+{"view":"Layered View"}
+~~~
+~~~archimate
+{"view":"services-dynamiques"}
+~~~`
+  const files = {
+    'https://test.local/definitions/vues.json': JSON.stringify({
+      $include: '../native/modele.archimate',
+      views: { 'services-dynamiques': { include: ['type:ApplicationService'] } },
+    }),
+    'https://test.local/native/modele.archimate': bytes,
+  }
+  const doc = await M.compile(source, {
+    base: 'https://test.local/index.md',
+    engines: { archimate: A },
+    importer: () => I,
+    read: (path) => {
+      assert.ok(Object.hasOwn(files, path), path)
+      return files[path]
+    },
+  })
+  const [fixed, dynamic] = doc.parts.map((part) => part.scene)
+  assert.equal(fixed.routing, 'native')
+  assert.equal(fixed.nodes.length, 37)
+  assert.ok(dynamic.nodes.length > 0)
+  assert.ok(dynamic.nodes.every((node) => node.elementType === 'ApplicationService'))
+})
+
 test('UMD sans chargeur ni réseau dans une VM', () => {
   const ctx = vm.createContext({})
   for (const name of ['archimate-renderer', 'c4-renderer', 'architecture-markdown', 'archimate-import'])
@@ -230,4 +264,27 @@ test('CLI · diagnostic JSON, Markdown mixte et code de sortie', () => {
   const error = run('src/test/resources/error.json')
   assert.equal(error.status, 1)
   assert.equal(JSON.parse(error.stdout)[0].severity, 'error')
+})
+
+test('CLI · Open Exchange conserve les concepts et crée des occurrences reliées', () => {
+  const result = spawnSync(process.execPath, [
+    'target/dist/architecture-cli.js', 'export-open-exchange', 'docs/examples/archimate/services.json',
+  ], { encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stderr)
+  const root = new DOMParser({ onError: (_, message) => assert.fail(message) })
+    .parseFromString(result.stdout, 'application/xml').documentElement
+  const find = (tag) => Array.from(root.getElementsByTagName(tag))
+  assert.equal(root.namespaceURI, 'http://www.opengroup.org/xsd/archimate/3.0/')
+  assert.equal(find('element').length, small.elements.length)
+  assert.equal(find('relationship').length, small.relationships.length)
+  assert.equal(find('view')[0].getAttribute('identifier'), 'services')
+  const nodes = new Map(find('node').map((node) => [node.getAttribute('identifier'), node]))
+  assert.equal(nodes.size, small.elements.length)
+  const relationships = new Map(small.relationships.map((r) => [r.id, r]))
+  for (const connection of find('connection')) {
+    const relation = relationships.get(connection.getAttribute('relationshipRef'))
+    assert.equal(nodes.get(connection.getAttribute('source')).getAttribute('elementRef'), relation.from)
+    assert.equal(nodes.get(connection.getAttribute('target')).getAttribute('elementRef'), relation.to)
+  }
+  assert.equal(find('connection').length, relationships.size)
 })

@@ -40,12 +40,13 @@ fs.writeFileSync(dist + '/NOTICES.txt', [license, ...notices].join('\n\n'))
 bundle("viewer/web.js", "architecture-markdown", "ArchitectureMarkdown")
 fs.copyFileSync('src/main/viewer/viewer.css', dist + '/viewer.css')
 fs.copyFileSync('src/main/cli/architecture-cli.js', dist + '/architecture-cli.js')
+fs.copyFileSync('src/main/cli/open-exchange.js', dist + '/open-exchange.js')
 const plugin = 'target/extensions/architecture-preview'
 fs.mkdirSync(plugin, { recursive: true })
 for (const file of fs.readdirSync('extensions/opencode'))
   if (/\.(js|toml|txt)$/.test(file)) fs.copyFileSync('extensions/opencode/' + file, plugin + '/' + file)
 for (const file of fs.readdirSync(dist))
-  if (file !== 'architecture-cli.js' && !file.endsWith('.css'))
+  if (!['architecture-cli.js', 'open-exchange.js'].includes(file) && !file.endsWith('.css'))
     fs.copyFileSync(dist + '/' + file, plugin + '/' + file)
 
 // Le moteur GUI refuse les cycles des prototypes d’erreur, les constructeurs

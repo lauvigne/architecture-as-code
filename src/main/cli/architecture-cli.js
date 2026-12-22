@@ -14,16 +14,15 @@ function report(list) {
   if (issues.some((d) => d.severity === 'error')) process.exitCode = 1
 }
 async function run() {
-  if (!file || !['render', 'validate'].includes(cmd))
-    throw Error('Usage : validate fichier [--json] | render modèle [vue ou vue.json]')
+  if (!file || !['render', 'validate', 'export-open-exchange'].includes(cmd))
+    throw Error('Usage : validate fichier [--json] | render modèle [vue ou vue.json] | export-open-exchange modèle.json')
   const data = read(file)
+  const markdown = require('./architecture-markdown')
+  const options = { base: pathToFileURL(file), read: (url) => read(fileURLToPath(url)), importer }
+  if (cmd === 'export-open-exchange' && (!/\.json$/i.test(file) || view))
+    throw Error('L’export Open Exchange attend un fichier de modèle ArchiMate JSON')
   if (/\.md$/i.test(file)) {
-    const doc = await require('./architecture-markdown').compile(data, {
-      engines,
-      base: pathToFileURL(file),
-      read: (url) => read(fileURLToPath(url)),
-      importer,
-    })
+    const doc = await markdown.compile(data, { engines, ...options })
     const parts = doc.parts.filter((p) => p.scene)
     if (cmd === 'render') {
       const part = view ? parts.find((p) => p.id === view) : parts[0]
@@ -41,8 +40,16 @@ async function run() {
     }
     return
   }
-  const model = typeof data === 'string' ? JSON.parse(data) : importer().load(data)
-  const arch = !!model.elements || !!model.relationships || !model.nodes
+  const input = typeof data === 'string' ? JSON.parse(data) : importer().load(data)
+  const arch = !!input.elements || !!input.relationships || !input.nodes
+  const model = input && Object.hasOwn(input, '$include')
+    ? await markdown.createResolver(options)(input, undefined, [], arch)
+    : input
+  if (cmd === 'export-open-exchange') {
+    if (!arch || !model.elements) throw Error('Modèle ArchiMate attendu')
+    process.stdout.write(require('./open-exchange').exportOpenExchange(model, engines.archimate))
+    return
+  }
   const engine = arch ? engines.archimate : engines.c4
   if (cmd === 'render') {
     const request = view?.endsWith('.json')

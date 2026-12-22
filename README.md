@@ -35,9 +35,12 @@ node target/dist/architecture-cli.js validate docs/examples/mixed/architecture.m
 node target/dist/architecture-cli.js validate docs/examples/archimate/Archisurance.archimate
 node target/dist/architecture-cli.js render docs/examples/archimate/Archisurance.archimate "Layered View" > target/layers.svg
 node target/dist/architecture-cli.js render docs/examples/mixed/architecture.md banque > target/banque.svg
+node target/dist/architecture-cli.js export-open-exchange docs/examples/archimate/services.json > target/services.exchange.xml
 ```
 
 La commande `validate` renvoie un code non nul si elle trouve une erreur. Avec `--json`, elle écrit une liste de diagnostics sur la sortie standard. La commande `render` accepte un nom, un identifiant ou un chemin vers une vue JSON. Pour un document Markdown, indiquer l’identifiant du bloc. L’export SVG reste facultatif et indépendant du lecteur.
+
+L’export Open Exchange écrit le modèle ArchiMate et ses vues calculées dans un XML importable dans Archi. Après import, enregistrer le modèle en `.archimate` pour retoucher les vues. Le [guide Markdown](docs/guides/markdown.md) montre comment ajouter des vues dynamiques en JSON à partir du même fichier natif.
 
 ## Développement
 

@@ -31,3 +31,7 @@ Le regroupement respecte les extrémités, le sens, le type, les profils et les 
 ## Diagnostic
 
 `ArchiMateImport.load(octets)` renvoie un modèle natif. `ArchiMate.computeView(modèle, vue)` produit une scène avec les diagnostics dans `issues`. `ArchiMate.toSVG(scène)` produit le dessin. `ArchiMate.validate(modèle)` contrôle entre autres les références, les jonctions et la [matrice des relations](../../src/main/resources/archimate/model/data/relations-matrix.js). La lecture conserve les objets exploitables. Un fichier illisible ou une vue introuvable produit une erreur explicite.
+
+## Export Open Exchange
+
+`architecture-cli.js export-open-exchange modèle.json` écrit un modèle Open Exchange sur la sortie standard. Les vues déclarées deviennent des diagrammes avec leurs occurrences, dimensions, connexions et points de passage calculés. Les relations restent individuelles pour pouvoir être modifiées dans Archi. Le fichier transporte les éléments, relations, noms, documentations et propriétés. Archi applique ses styles lors de l’import.

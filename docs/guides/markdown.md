@@ -28,6 +28,24 @@ Pour une seule notation, employer aussi `archimate` ou `c4` à la racine de l’
 
 Un document autonome peut déclarer son JSON dans un bloc `archimate-model` ou `c4-model` et ses styles dans `c4-spec`. Un seul bloc de chaque sorte est accepté. Pour externaliser une partie de la déclaration, placer `"$include":"chemin.json"` à la racine de l’objet du bloc. Les objets locaux complètent ceux du fichier inclus et les tableaux locaux remplacent les tableaux inclus. Les inclusions imbriquées sont relatives à leur propre fichier.
 
+## Combiner vues Archi et vues dynamiques
+
+Enregistrer le modèle et les vues mises en page dans Archi dans un fichier `modele.archimate`. Ajouter les vues calculées dans un fichier JSON voisin, par exemple `vues.json`.
+
+```json
+{
+  "$include": "modele.archimate",
+  "views": {
+    "services-dynamiques": {
+      "include": ["type:ApplicationService"],
+      "direction": "LR"
+    }
+  }
+}
+```
+
+Référencer `vues.json` dans l’en-tête du document avec `archimate.model`. Dans un bloc `archimate`, utiliser `{"view":"services-dynamiques"}` pour calculer la sélection ou le nom unique d’une vue d’Archi pour reprendre son placement enregistré. Choisir des identifiants distincts de ceux du modèle natif. Le chargement du JSON et le rendu laissent le fichier natif intact.
+
 ## Intégrer le lecteur web
 
 Copier les distributions de `target/dist/` dans le même dossier que cette page et servir le tout en HTTP. Le lecteur charge `archimate-import.js` au premier modèle natif.
