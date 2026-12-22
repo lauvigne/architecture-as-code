@@ -22,5 +22,5 @@ dependencies {
 intellijPlatform { pluginConfiguration { ideaVersion { sinceBuild = "252" } } }
 kotlin { jvmToolchain(21) }
 tasks.processResources {
-    from("../../target/dist") { include("c4-renderer.js", "archimate-renderer.js", "archimate-import.js", "architecture-markdown.js", "viewer.css", "NOTICES.txt"); into("web") }
+    from("../../target/dist") { include("c4-renderer.js", "archimate-renderer.js", "archimate-import.js", "architecture-markdown.js", "viewer.css", "LICENSE", "NOTICES.txt"); into("web") }
 }

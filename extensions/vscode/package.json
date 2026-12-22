@@ -3,13 +3,14 @@
   "displayName": "Architecture · C4 et ArchiMate",
   "description": "Affiche les diagrammes C4 et ArchiMate dans l’aperçu Markdown intégré.",
   "publisher": "architectureascode",
+  "license": "MIT",
   "engines": {
     "vscode": "^1.100.0"
   },
   "categories": ["Other"],
   "activationEvents": ["onLanguage:markdown"],
   "main": "./extension.js",
-  "files": ["*.js", "viewer.css", "NOTICES.txt"],
+  "files": ["*.js", "viewer.css", "LICENSE", "NOTICES.txt"],
   "capabilities": {
     "untrustedWorkspaces": { "supported": false },
     "virtualWorkspaces": { "supported": false }

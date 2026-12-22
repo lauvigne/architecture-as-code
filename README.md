@@ -51,6 +51,7 @@ architecture-archimate/
 ├── SKILL.md      # Démarche et découverte des sources du projet
 ├── scripts/      # CLI Architecture as Code et modules embarqués
 ├── references/  # Guides, schéma, données du métamodèle et exemples
+├── LICENSE       # Licence MIT du projet
 └── NOTICES.txt   # Notices des composants distribués
 ```
 

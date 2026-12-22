@@ -50,7 +50,9 @@ bundle('importers/index.js', 'archimate-import', 'ArchiMateImport', license + '\
 const notices = ['utif', 'pako', 'fflate', '@xmldom/xmldom'].map(
   (name) => name + '\n' + fs.readFileSync('node_modules/' + name + '/LICENSE', 'utf8'),
 )
-fs.writeFileSync(dist + '/NOTICES.txt', [license, ...notices].join('\n\n'))
+const likeC4License = fs.readFileSync('docs/examples/c4/LICENSE-LikeC4.txt', 'utf8')
+fs.writeFileSync(dist + '/NOTICES.txt', [license, likeC4License, ...notices].join('\n\n'))
+fs.copyFileSync('LICENSE', dist + '/LICENSE')
 bundle("viewer/web.js", "architecture-markdown", "ArchitectureMarkdown")
 fs.copyFileSync('src/main/viewer/viewer.css', dist + '/viewer.css')
 fs.copyFileSync('src/main/cli/architecture-cli.js', dist + '/architecture-cli.js')
@@ -89,7 +91,7 @@ fs.writeFileSync(vscode + '/package.json', JSON.stringify({ ...vscodeManifest, v
 for (const file of ['extension.js', 'README.md'])
   fs.copyFileSync('extensions/vscode/' + file, vscode + '/' + file)
 for (const file of ['c4-renderer.js', 'archimate-renderer.js', 'archimate-import.js',
-  'architecture-markdown.js', 'viewer.css', 'NOTICES.txt'])
+  'architecture-markdown.js', 'viewer.css', 'LICENSE', 'NOTICES.txt'])
   fs.copyFileSync(dist + '/' + file, vscode + '/' + file)
 es.buildSync({
   entryPoints: ['extensions/vscode/preview.js'],
@@ -118,6 +120,7 @@ for (const file of [
   'c4-renderer.js',
   'open-exchange.js',
 ]) copySkillFile(path.join(dist, file), 'scripts/' + file)
+copySkillFile(path.join(dist, 'LICENSE'), 'LICENSE')
 copySkillFile(path.join(dist, 'NOTICES.txt'), 'NOTICES.txt')
 
 // Conserver les chemins relatifs des guides et les notices des exemples repris.

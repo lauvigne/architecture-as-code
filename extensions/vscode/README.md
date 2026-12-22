@@ -18,7 +18,7 @@ Pour une installation durable, créer un VSIX, puis l’installer avec **Extensi
 
 ```sh
 cd target/extensions/architecture-preview-vscode
-npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository --skip-license
+npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository
 code --install-extension "architecture-preview-$(node -p 'require("./package.json").version').vsix"
 ```
 
