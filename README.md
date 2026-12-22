@@ -61,7 +61,7 @@ Le [`package.json` racine](package.json) définit la version commune de la skill
 
 ### Distribuer une version
 
-`npm run package -- v0.2.0` construit les quatre archives ZIP de la skill et leurs fichiers de distribution dans `target/releases/v0.2.0/`. Avec Java 21, Gradle et `zip` disponibles, `npm run package:release -- v0.2.0` ajoute le VSIX de VS Code et les ZIP d’OpenCode Desktop et d’IntelliJ. Le tag passé à la commande doit correspondre à la version du `package.json` racine.
+`npm run package -- v0.2.1` construit les quatre archives ZIP de la skill et leurs fichiers de distribution dans `target/releases/v0.2.1/`. Avec Java 21, Gradle et `zip` disponibles, `npm run package:release -- v0.2.1` ajoute le VSIX de VS Code et les ZIP d’OpenCode Desktop et d’IntelliJ. Le tag passé à la commande doit correspondre à la version du `package.json` racine.
 
 Pour préparer une version, utilisez `npm version <version> --no-git-tag-version` à la racine pour mettre à jour le manifeste et son fichier de verrouillage. Commitez la modification, puis poussez le tag correspondant. Le [workflow de release](.github/workflows/release-skill.yml) vérifie le dépôt, joint les sept paquets à la release GitHub et met à jour la branche `skill-distribution`. Cette branche fournit une URL stable aux agents et conserve la version la plus récente déjà publiée.
 

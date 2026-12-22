@@ -8,7 +8,7 @@ Au moment de l’analyse, le socle est sain : `npm ci` et `npm run verify` réus
 
 1. **La CLI reconnaît les modèles C4 chargés par inclusion.** La validation et le rendu déterminent la notation après résolution de `$include`.
 2. **La vérification entre deux releases est en place.** La CI s’exécute sur chaque push vers `main` et sur chaque pull request.
-3. **La publication des extensions reste à intégrer à la release.** Le workflow joint les quatre archives de la skill. La release 0.2.0 doit aussi joindre les trois extensions.
+3. **La publication des extensions reste à intégrer à la release.** Le workflow joint les quatre archives de la skill. La release 0.2.1 doit aussi joindre les trois extensions.
 4. **C4 est moins bien traité qu’ArchiMate** dans le lecteur web, les diagnostics et le schéma.
 
 ## Critères de priorisation
@@ -41,7 +41,7 @@ Le statut reflète l’avancement après les décisions D1 à D5. Les constats d
 | ~~[T10](#t10) Aligner le schéma JSON sur le format documenté~~ | Fait | S | R | — |
 | ~~[T11](#t11) Tester l’extension VS Code~~ | Fait | M | L | T02 |
 | ~~[T12](#t12) Tester la distribution de la skill~~ | Fait | M | L | T02 |
-| [T13](#t13) Préparer la release 0.2.0 | Prêt localement | M | L | D2 |
+| [T13](#t13) Préparer la release 0.2.1 | Prêt localement | M | L | D2 |
 | ~~[T05](#t05) Ajouter la licence du projet~~ | Fait | S | L | D1 |
 | ~~[T14](#t14) Documenter les pertes de l’export Open Exchange~~ | Fait | S | R | D3 |
 | ~~[T15](#t15) Ajouter VS Code et la skill aux documents de référence~~ | Fait | S | L | — |
@@ -65,7 +65,7 @@ Le statut reflète l’avancement après les décisions D1 à D5. Les constats d
 ## Bilan de vérification — 22 décembre 2026
 
 - `npm ci`, `npm run verify` (73 tests) et `npm run package` réussissent dans des copies propres sous Node.js 22.22.0 et 26.14.0.
-- T05 et T13. La procédure complète assemble sept paquets avec la version actuelle `0.2.0`. La licence MIT et les notices sont présentes dans chacun. La structure du ZIP IntelliJ est validée avec Java 21 et Gradle 9.8.2. La création et la reprise de release sont simulées localement. La publication GitHub reste à exécuter au moment de la livraison, sous la version actuelle `0.2.0`.
+- T05 et T13. La procédure complète assemble sept paquets avec la version `0.2.0` à sa première vérification. La licence MIT et les notices sont présentes dans chacun. La structure du ZIP IntelliJ est validée avec Java 21 et Gradle 9.8.2. La création et la reprise de release sont simulées localement. La publication GitHub reste à exécuter au moment de la livraison, sous la version `0.2.1`.
 - T06 et T27. Un clic sur le tracé ouvre l’explorateur de la relation et surligne le lien en C4 et en ArchiMate dans Chrome.
 - T11 et T12. Les tests exercent le paquet VS Code avec un hôte simulé, la CLI extraite de chacune des quatre archives et les relances de publication vers un dépôt Git local.
 - T24. L’audit compte 16 alertes (15 modérées, 1 élevée) dans l’arbre de développement du SDK OpenCode. `npm audit fix` et l’essai du SDK 2.6.7 dans une copie isolée ne réduisent pas le total. La mise à niveau signalée pour `tar` sort des plages majeures attendues par ses dépendants. Les alertes restent suivies avec la mise à jour du SDK.
@@ -76,7 +76,7 @@ Le statut reflète l’avancement après les décisions D1 à D5. Les constats d
 | Décision | Question | Choix validé |
 | --- | --- | --- |
 | **D1** | Sous quelle licence publier le code propre au projet ? | Publier le code propre à `architecture-as-code` sous licence MIT et conserver les licences et notices tierces. |
-| **D2** | Que publie chaque release sous la version commune ? | Dès la 0.2.0, joindre les extensions VS Code, OpenCode Desktop et IntelliJ ainsi que les quatre archives de la skill pour Codex, Claude Code, IBM Bob et OpenCode. Mettre à jour la branche `skill-distribution`. L’extension IntelliJ est prête à être publiée dès la 0.2.0. |
+| **D2** | Que publie chaque release sous la version commune ? | Dès la 0.2.1, joindre les extensions VS Code, OpenCode Desktop et IntelliJ ainsi que les quatre archives de la skill pour Codex, Claude Code, IBM Bob et OpenCode. Mettre à jour la branche `skill-distribution`. L’extension IntelliJ est prête à être publiée dès la 0.2.1. |
 | **D3** | Que doit conserver l’export Open Exchange ? | Conserver le comportement actuel et documenter toutes les pertes constatées. Les capacités d’Archi et celles du format Open Exchange diffèrent. |
 | **D4** | Faut-il unifier les sélecteurs C4 et ArchiMate ? | Conserver les comportements actuels et documenter les écarts dans un tableau comparatif. |
 | **D5** | La phase de reprise du prototype est-elle terminée ? | Clore la reprise et remplacer la consigne de reconstruction par des règles de maintenance dans `AGENTS.md`. |
@@ -87,7 +87,7 @@ Le statut reflète l’avancement après les décisions D1 à D5. Les constats d
 
 **Commiter la centralisation de la version** — fait le 22 décembre 2026 (`7e2e97a`)
 
-- **Résultat.** `package.json` est la seule source de version. La version courante est `0.2.0` pour les extensions et la skill.
+- **Résultat.** `package.json` est la seule source de version. La version au moment de la centralisation est `0.2.0` pour les extensions et la skill.
 - **Contrôle complémentaire.** `gradle -p extensions/intellij buildPlugin verifyPluginStructure` réussit et produit `architecture-intellij-0.2.0.zip`.
 
 ### T02
@@ -172,10 +172,10 @@ Le statut reflète l’avancement après les décisions D1 à D5. Les constats d
 
 ### T13
 
-**Préparer la release 0.2.0**
+**Préparer la release 0.2.1**
 
 - **Constat.** Le README annonce une version commune à la skill et aux trois extensions. Le workflow joint seulement les quatre archives de la skill.
-- **Action.** Préciser le périmètre dans le README, ajouter au workflow la construction et la publication des trois extensions, dont le ZIP IntelliJ produit par Gradle, et préparer l’entrée de la version `0.2.0` dans le changelog. T29 reste un travail de vérification complémentaire.
+- **Action.** Préciser le périmètre dans le README, ajouter au workflow la construction et la publication des trois extensions, dont le ZIP IntelliJ produit par Gradle, et préparer l’entrée de la version `0.2.1` dans le changelog. T29 reste un travail de vérification complémentaire.
 - **Fait quand.** La release joint sept paquets à la version du `package.json` racine, soit les trois extensions et les quatre archives de la skill indiquées en D2. La branche `skill-distribution` fournit les fichiers d’installation de la même version.
 
 ## P2 — Documentation et contrats
@@ -315,4 +315,4 @@ Le statut reflète l’avancement après les décisions D1 à D5. Les constats d
 
 ## Vérifications restantes
 
-La publication effective de la 0.2.0 dépend du tag de livraison. Les essais natifs dans OpenCode Desktop et IntelliJ restent suivis par T29.
+La publication effective de la 0.2.1 dépend du tag de livraison. Les essais natifs dans OpenCode Desktop et IntelliJ restent suivis par T29.
