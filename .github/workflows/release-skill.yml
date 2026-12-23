@@ -12,14 +12,42 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-architecture-archimate-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
+  preview:
+    name: Verify the installed preview · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    env:
+      AAC_RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: refs/tags/${{ env.AAC_RELEASE_TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.22.0'
+          cache: npm
+      - run: npm ci
+      - if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+      - if: runner.os != 'Linux'
+        run: npx playwright install chromium
+      - run: npm run test:preview
+
   release:
+    needs: preview
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     env:
       AAC_RELEASE_TAG: ${{ inputs.tag || github.ref_name }}

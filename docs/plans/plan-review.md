@@ -15,9 +15,12 @@ sources:
   - id: platform-ci
     resource: https://github.com/lauvigne/architecture-as-code/actions/runs/51197033344
     title: "Cross-platform preview jobs for v0.2.3"
+  - id: release-workflow
+    resource: "Architecture as Code release workflow .github/workflows/release-skill.yml"
+    title: "Release-only preview checks"
 generated:
   by: "codex/gpt-6"
-  at: "2026-12-23T00:05:21+00:00"
+  at: "2026-12-23T00:14:10+00:00"
 ---
 
 # Implementation plan for `architecture-as-code preview`
@@ -49,7 +52,8 @@ Implementation and test references.[^preview-implementation][^preview-tests]
 ## Verification results
 
 - The local run passes `npm run verify` with 77 tests and `npm run test:preview` with eight end-to-end scenarios on macOS with Chrome. The [Playwright suite](../../src/test/e2e/preview.spec.js) covers the installed npm archive and an extracted skill ZIP.[^preview-tests]
-- The [CI workflow](../../.github/workflows/ci.yml) runs the preview suite on macOS, Windows, and Linux. For the v0.2.3 commit, the [Windows and Linux preview jobs](https://github.com/lauvigne/architecture-as-code/actions/runs/51197033344) passed, and the macOS job was cancelled. The macOS result above is from a local run.[^platform-ci]
+- The [release workflow](../../.github/workflows/release-skill.yml) installs and tests the preview on macOS, Windows, and Linux before publishing the release artifacts. Pushes to `main` and pull requests run the [regular CI workflow](../../.github/workflows/ci.yml) with OKF validation and Node checks.[^release-workflow]
+- For the v0.2.3 commit, the [Windows and Linux preview jobs](https://github.com/lauvigne/architecture-as-code/actions/runs/51197033344) passed, and the macOS job was cancelled. The macOS result above is from a local run.[^platform-ci]
 
 ## Remaining manual checks
 
@@ -60,3 +64,4 @@ Implementation and test references.[^preview-implementation][^preview-tests]
 [^preview-implementation]: Installed CLI entry point and the preview browser, server, print, and packaging modules.
 [^preview-tests]: Playwright scenarios and the installed-package fixture.
 [^platform-ci]: GitHub Actions run 51197033344 for commit `e6d8f48`.
+[^release-workflow]: Release-tag workflow and the preview job required for publication.
