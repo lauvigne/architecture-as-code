@@ -19,5 +19,4 @@ license: MIT
 
 # Plans
 
-- [Remediation plan](plan-remediation.md) - Decisions, priorities, and verification from the prototype remediation.
-- [Implementation plans](plans/index.md) - Feature delivery and verification plans.
+- [Plans](plans/index.md) - Prototype remediation, feature delivery, and verification plans.

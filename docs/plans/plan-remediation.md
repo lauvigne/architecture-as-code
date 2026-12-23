@@ -104,7 +104,7 @@ The status reflects progress after decisions D1 to D5. The detailed findings und
 
 **Check each push and pull request** — done (`df7d50d`)
 
-- The workflow runs `npm ci`, `npm run verify`, and `npm run package` with read-only permissions on every push to `main` and every pull request. [CI workflow](../.github/workflows/ci.yml)
+- The workflow runs `npm ci`, `npm run verify`, and `npm run package` with read-only permissions on every push to `main` and every pull request. [CI workflow](../../.github/workflows/ci.yml)
 - All three commands were successful on a push to `main`. [Execution on hand](https://github.com/lauvigne/architecture-as-code/actions/runs/51066593460)
 - A deliberately broken test failed `npm run verify` on the test PR, which was then closed without fusion. [Execution on PR](https://github.com/lauvigne/architecture-as-code/actions/runs/51067243282) · [PR Test](https://github.com/lauvigne/architecture-as-code/pull/1)
 
