@@ -1,0 +1,9 @@
+{
+  "id": "architecture-as-code",
+  "name": "Architecture as Code",
+  "version": "@version@",
+  "minAppVersion": "1.5.7",
+  "description": "Render C4 and ArchiMate diagrams from vault files in Reading view.",
+  "author": "Architecture as Code contributors",
+  "isDesktopOnly": true
+}

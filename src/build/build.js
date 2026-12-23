@@ -103,6 +103,23 @@ es.buildSync({
 })
 
 const preview = require('./build-preview')(dist)
+const obsidian = 'target/extensions/obsidian/architecture-as-code'
+fs.mkdirSync(obsidian, { recursive: true })
+fs.writeFileSync(obsidian + '/manifest.json',
+  versioned('extensions/obsidian/manifest.json', '"version": "@version@"'))
+for (const file of ['LICENSE', 'NOTICES.txt'])
+  fs.copyFileSync(dist + '/' + file, obsidian + '/' + file)
+es.buildSync({
+  entryPoints: ['extensions/obsidian/main.js'],
+  outfile: obsidian + '/main.js',
+  bundle: true,
+  format: 'cjs',
+  platform: 'browser',
+  target: 'es2021',
+  external: ['obsidian', 'node:*'],
+  legalComments: 'inline',
+})
+
 const skill = 'target/skills/architecture-archimate'
 fs.rmSync(skill, { recursive: true, force: true })
 function copySkillFile(source, relative) {

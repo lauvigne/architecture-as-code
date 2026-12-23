@@ -76,8 +76,17 @@ jobs:
           shopt -s nullglob
           release="target/releases/$AAC_RELEASE_TAG"
           files=("$release/"*.zip "$release/"*.vsix)
-          if (( ${#files[@]} != 7 )); then
-            echo 'La release doit contenir exactement sept paquets.' >&2
+          expected=7
+          # A manually selected older tag can predate the Obsidian plugin.
+          if [[ -f extensions/obsidian/manifest.json ]]; then
+            expected=8
+            if [[ ! -f "$release/architecture-markdown-preview-obsidian-$AAC_RELEASE_TAG.zip" ]]; then
+              echo 'The Obsidian release archive is missing.' >&2
+              exit 1
+            fi
+          fi
+          if (( ${#files[@]} != expected )); then
+            echo "Expected exactly $expected release packages." >&2
             exit 1
           fi
           if uploaded=$(gh release view "$AAC_RELEASE_TAG" --json assets --jq '.assets[].name'); then

@@ -8,4 +8,3 @@ The [OKF v0.3 index](index.md) is the entry point for the documentation bundle.
 - [Integration Guides](guides/index.md)
 - [Formats of declarative models](specifications/index.md)
 - [Examples and Gallery](examples/index.md)
-- [Provenance](provenance.md)

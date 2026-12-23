@@ -14,11 +14,13 @@ python3 -m http.server 8417 --bind 127.0.0.1
 
 Open [the local gallery](http://127.0.0.1:8417/docs/examples/). In the [mixed document](docs/examples/mixed/architecture.md), select **CIS**, open **Business Cooperation View** and then return with **Layered View**. The second diagram stays in place. The menu also gives access to the 17 Archisurance views and lets you recompute their layouts.
 
-[Downloads](#downloads) · [Markdown Guide](docs/guides/markdown.md) · [OpenCode Installation](extensions/opencode/README.md) · [Installation VS Code](extensions/vscode/README.md) · [IntelliJ Installation](extensions/intellij/README.md) · [JSON Specification](docs/specifications/archimate.md) · [Architecture](docs/architecture.md) · [Product Vision](docs/vision-produit.md) · [Capability Map](docs/capacites-produit.md)
+[Downloads](#downloads) · [Markdown Guide](docs/guides/markdown.md) · [OpenCode Installation](extensions/opencode/README.md) · [Installation VS Code](extensions/vscode/README.md) · [IntelliJ Installation](extensions/intellij/README.md) · [Obsidian Installation](extensions/obsidian/README.md) · [JSON Specification](docs/specifications/archimate.md) · [Architecture](docs/architecture.md) · [Product Vision](docs/vision-produit.md) · [Capability Map](docs/capacites-produit.md)
 
 ## Downloads
 
 The preview extensions display the C4 and ArchiMate diagrams in the Markdown. The agent packages embed the CLI, which validates the C4 and ArchiMate models and renders their views. The skill instructions currently focus on ArchiMate modeling. Both OpenCode packages correspond to these two uses.
+
+Obsidian Desktop supports inline diagram images in Reading view. [Install the Obsidian plugin from a release ZIP or from source](extensions/obsidian/README.md).
 
 ## Markdown Preview in the browser
 
@@ -35,6 +37,7 @@ The `vX.Y.Z` suffix matches the tag of the [GitHub release](https://github.com/l
 | VS Code · Markdown Preview | `architecture-markdown-preview-vscode-vX.Y.Z.vsix` | [Extension VS Code](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.3/architecture-markdown-preview-vscode-v0.2.3.vsix) |
 | IntelliJ IDEA · Markdown preview | `architecture-markdown-preview-intellij-vX.Y.Z.zip` | [IntelliJ Extension](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.3/architecture-markdown-preview-intellij-v0.2.3.zip) |
 | OpenCode Desktop · Markdown preview | `architecture-markdown-preview-opencode-desktop-vX.Y.Z.zip` | [OpenCode Desktop Extension](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.3/architecture-markdown-preview-opencode-desktop-v0.2.3.zip) |
+| Obsidian Desktop · Reading view | `architecture-markdown-preview-obsidian-vX.Y.Z.zip` | — |
 | Claude Code · plugin with skill ArchiMate | `architecture-as-code-skill-plugin-claude-code-vX.Y.Z.zip` | [Plugin Claude Code](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.3/architecture-as-code-skill-plugin-claude-code-v0.2.3.zip) |
 | Codex · plugin with skill ArchiMate | `architecture-as-code-skill-plugin-codex-vX.Y.Z.zip` | [Codex Plugin](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.3/architecture-as-code-skill-plugin-codex-v0.2.3.zip) |
 | IBM Bob · ArchiMate Skill Folder | `architecture-as-code-skill-ibm-bob-vX.Y.Z.zip` | [IBM Bob Skill](https://github.com/lauvigne/architecture-as-code/releases/download/v0.2.3/architecture-as-code-skill-ibm-bob-v0.2.3.zip) |
@@ -81,11 +84,11 @@ architecture-archimate/
 
 Declare links to your project architecture in its `AGENTS.md` if you want to specify an entry point or reference model. Links from `SKILL.md` are relative to the skill folder. They tell the agent which files to open depending on the task.
 
-The [root `package.json`](package.json) defines the shared version for the skill and the VS Code, OpenCode Desktop, and IntelliJ extensions. `npm run build` injects this version into the generated manifests and into `metadata.version` of the distributed `SKILL.md`. Gradle reads the same version for the IntelliJ plugin. The CLI, references and skill instructions are distributed together.
+The [root `package.json`](package.json) defines the shared version for the skill and the VS Code, OpenCode Desktop, IntelliJ, and Obsidian extensions. `npm run build` injects this version into the generated manifests and into `metadata.version` of the distributed `SKILL.md`. Gradle reads the same version for the IntelliJ plugin. The CLI, references and skill instructions are distributed together.
 
 ### Distribute a version
 
-`npm run package -- v0.2.3` builds the skill’s four ZIP archives and their distribution files into `target/releases/v0.2.3/`. With Java 21, Gradle, and `zip` available, `npm run package:release -- v0.2.3` adds VS Code VSIX and OpenCode Desktop and IntelliJ ZIP. The tag passed to the command must match the version of the root `package.json`.
+`npm run package -- v0.2.3` builds the skill’s four ZIP archives and their distribution files into `target/releases/v0.2.3/`. With Java 21, Gradle, and `zip` available, `npm run package:release -- v0.2.3` adds the VS Code VSIX and the OpenCode Desktop, IntelliJ, and Obsidian ZIP archives. The tag passed to the command must match the version of the root `package.json`.
 
 To prepare a version, use `npm version <version> --no-git-tag-version` at the root to update the manifest and its lock file. Commit the change, then push the corresponding tag. The [release workflow](.github/workflows/release-skill.yml) checks the repository, attaches the seven packages to the GitHub release, and updates the `skill-distribution` branch. This branch provides a stable URL to agents and keeps the most recent version already released.
 
