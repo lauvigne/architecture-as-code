@@ -1,54 +1,66 @@
-# Aperçu Markdown en CLI — première version
+---
+type: "Specification"
+title: "CLI Markdown Preview"
+description: "Acceptance criteria for local navigation, interactive diagrams, and PDF printing."
+sources:
+  - id: previous-doc
+    resource: "Git revision e7ab8c5565135ae3bbce118919dbc73990f4cf1b, file docs/specifications/preview.md"
+    title: "Repository Markdown before the OKF migration"
+---
 
-## Objectif
+# CLI Markdown Preview
 
-Permettre à une personne qui travaille dans un éditeur sans extension compatible de parcourir les documents Markdown de son projet dans un navigateur. L’aperçu présente l’arborescence et le rendu HTML du document sélectionné. Il réutilise le [lecteur Web Architecture as Code](../guides/markdown.md#intégrer-le-lecteur-web) pour les diagrammes interactifs.
+## Objective
 
-## Commande
+Browse a project's Markdown documents in a browser when the editor has no compatible extension. The preview shows the file tree and renders the selected document as HTML. Interactive diagrams use the [Architecture as Code web viewer](../guides/lecteur-web.md).[^previous-doc]
 
-Depuis la racine du projet, lancer `architecture-as-code preview`. Les prérequis sont Node.js et un navigateur. L’aperçu est en lecture seule pour les fichiers du projet, qui restent modifiables depuis l’éditeur.
+## Command
 
-## Critères d’acceptation
+From the project root, launch `architecture-as-code preview`. The prerequisites are Node.js and a browser. The preview is read-only for the project files, which remain editable from the editor.
 
-### Lancement et distribution
+## Acceptance criteria
 
-- **CLI-01.** Avec Node.js et un navigateur déjà installés, le même paquet CLI lance l’aperçu sur macOS, Windows et Linux, sans extension d’éditeur ni outil de rendu installé séparément.
-- **CLI-02.** La commande prend le dossier de lancement comme racine, même sans dépôt Git ni exécutable `git`. Elle choisit un port local disponible, affiche toujours l’URL dans le terminal et tente d’ouvrir le navigateur. Si l’ouverture échoue, l’URL affichée permet d’accéder à l’aperçu.
-- **CLI-03.** Le serveur est accessible uniquement depuis la machine qui l’a lancé. Il reste actif après la fermeture de l’onglet et s’arrête avec `Ctrl+C`.
+### Launch and distribution
 
-### Arborescence et document d’accueil
+- **CLI-01.** With Node.js and a browser already installed, the same CLI package launches the preview on macOS, Windows, and Linux, with no editor extensions or rendering tools installed separately.
+- **CLI-02.** The command takes the launch folder as root, even without a Git repository or `git` executable. It chooses an available local port, always displays the URL in the terminal, and tries to open the browser. If the opening fails, the displayed URL allows access to the preview.
+- **CLI-03.** The server is only accessible from the machine that launched it. It remains active after closing the tab and stops with `Ctrl+C`.
 
-- **NAV-01.** L’arborescence affiche les fichiers `.md` et `.markdown` sans distinction de casse. Elle applique les règles des `.gitignore` présents au lancement, exclut `.git` et affiche les brouillons Markdown non suivis qui ne sont pas ignorés. Une modification du `.gitignore` est prise en compte au prochain lancement.
-- **NAV-02.** À chaque niveau, les dossiers apparaissent avant les fichiers et chaque groupe est trié par ordre alphabétique. Les dossiers parents du document sélectionné se déplient automatiquement pour que la sélection soit visible.
-- **NAV-03.** À l’ouverture initiale, l’aperçu sélectionne le `README.md` visible à la racine, puis `index.md` si le premier est absent ou ignoré. Si aucun des deux n’est visible, l’arborescence s’affiche et le panneau attend une sélection.
-- **NAV-04.** Les ajouts, renommages, déplacements et suppressions de Markdown mettent l’arborescence à jour automatiquement. Si le document ouvert est renommé ou déplacé et reste visible, il reste ouvert à son nouvel emplacement. La sélection et l’URL suivent ce déplacement sans ajouter d’entrée à l’historique. Si le document est supprimé, le panneau l’indique et attend une nouvelle sélection.
+### File tree and initial document
 
-### Liens, sections et images
+- **NAV-01.** The tree displays `.md` and `.markdown` files regardless of case. It applies the `.gitignore` rules present at launch, excludes `.git`, and displays untracked Markdown drafts that are not ignored. A `.gitignore` change is taken into account at the next launch.
+- **NAV-02.** At each level, folders appear before files and each group is sorted alphabetically. The parent folders of the selected document unfold automatically so that the selection is visible.
+- **NAV-03.** At the initial opening, the preview selects the `README.md` visible at the root, then `index.md` if the first one is absent or ignored. If neither is visible, the tree appears and the panel waits for a selection.
+- **NAV-04.** Markdown additions, renamings, moves, and deletions update the tree automatically. If the open document is renamed or moved and remains visible, it remains open at its new location. The selection and URL follow this move without adding an entry to the history. If the document is deleted, the panel indicates it and waits for a new selection.
 
-- **LIEN-01.** Un lien relatif vers un Markdown visible ouvre ce document dans la même interface et le sélectionne dans l’arborescence. Un lien `guide.md#installation` ouvre et sélectionne `guide.md`, puis défile jusqu’à la section. Un lien `#installation` défile dans le document courant. La navigation par liens relatifs est limitée aux documents Markdown.
-- **LIEN-02.** L’URL reflète le document et la section ciblée. Le rechargement de la page, **Précédent** et **Suivant** restaurent le document, la section et la sélection correspondante.
-- **LIEN-03.** Un lien vers un Markdown introuvable ou ignoré laisse le document courant ouvert et affiche la raison. Si un lien relatif ou une image cible une ressource hors du projet, y compris via un lien symbolique, l’interface indique que la ressource est hors du projet.
-- **LIEN-04.** Les chemins des images locales sont résolus depuis le dossier du document. Ces images s’affichent même si elles sont ignorées par Git. Les liens web s’ouvrent dans un nouvel onglet et laissent l’aperçu sur le document courant. Une image hébergée sur le Web affiche son texte alternatif et un lien pour l’ouvrir dans un nouvel onglet, sans chargement automatique.
+### Links, sections and images
 
-### Rendu et rafraîchissement
+- **LIEN-01.** A relative link to a visible Markdown file opens that document in the same interface and selects it in the tree. A `guide.md#installation` link opens and selects `guide.md`, then scrolls to the section. A `#installation` link scrolls to the section in the current document. The relative link navigation is limited to Markdown documents.
+- **LIEN-02.** The URL reflects the document and the targeted section. Reloading the page, **Back**, and **Forward** restore the corresponding document, section and selection.
+- **LIEN-03.** A link to a missing or ignored Markdown file leaves the current document open and displays the reason. If a relative link or image targets a resource outside of the project, including via a symbolic link, the interface indicates that the resource is outside of the project.
+- **LIEN-04.** Local image paths are resolved from the document folder. These images appear even if they are ignored by Git. Web links open in a new tab and leave the preview on the current document. A web-hosted image displays its alternate text and a link to open it in a new tab, without loading the image automatically.
 
-- **REN-01.** Le Markdown est rendu en HTML. Les balises de mise en forme comme `<details>` et `<summary>` fonctionnent. Les scripts et les iframes du document sont bloqués. L’aperçu ne modifie aucun fichier du projet.
-- **REN-02.** L’aperçu réutilise le lecteur Web Architecture as Code et retrouve le rendu et les interactions de l’extension pour les blocs pris en charge. La configuration du projet s’applique, avec les valeurs par défaut de l’extension pour les réglages absents. Les préférences personnelles de l’éditeur restent propres à l’éditeur.
-- **REN-03.** Après installation, le Markdown et les diagrammes Architecture as Code fonctionnent hors ligne, y compris la génération des SVG. Mermaid et PlantUML sont évalués séparément. Chacun est inclus s’il est déjà pris en charge par le moteur retenu et fonctionne hors ligne avec le paquet CLI, sans outil séparé. Sinon, ses blocs s’affichent sous forme de code source.
-- **REN-04.** Les SVG restent en mémoire quand c’est possible. Si un composant a besoin d’écrire un fichier, le CLI utilise un répertoire temporaire propre à la session et le nettoie à l’arrêt.
-- **REN-05.** Dès que le CLI détecte l’enregistrement du Markdown ouvert ou d’une dépendance de l’un de ses diagrammes, il relance le rendu. La position de lecture et les dossiers dépliés sont conservés. Les éléments interactifs rafraîchis reprennent leur état initial.
-- **REN-06.** À la première ouverture, le texte s’affiche pendant la génération des diagrammes et un indicateur apparaît à leur emplacement. Lors d’un rafraîchissement, le SVG déjà affiché reste visible jusqu’au nouveau rendu ou au message d’erreur. Lorsque plusieurs calculs se chevauchent, seul le résultat du dernier enregistrement peut remplacer le SVG affiché. Les résultats des calculs plus anciens sont ignorés.
-- **REN-07.** Si un bloc Architecture as Code échoue, l’erreur s’affiche à son emplacement et le reste du document reste lisible. L’enregistrement suivant relance le rendu.
+### Rendering and refresh
 
-## Vérification
+- **REN-01.** The Markdown is rendered in HTML. Formatting tags like `<details>` and `<summary>` work. The scripts and iframes of the document are blocked. The preview does not modify any project files.
+- **REN-02.** The preview reuses the Architecture as Code web viewer to render and interact with supported blocks as the extension does. The project configuration applies, with the extension defaults for missing settings. Personal editor preferences apply within the editor.
+- **REN-03.** After installation, the Markdown and Architecture as Code diagrams work offline, including SVG generation. Mermaid and PlantUML are evaluated separately. Each is included if it is already supported by the selected engine and works offline with the CLI package, without a separate tool. Otherwise, its blocks are displayed as source code.
+- **REN-04.** SVGs remain in memory when possible. If a component needs to write a file, the CLI uses a session-specific temporary directory and cleans it when it stops.
+- **REN-05.** The CLI rerenders when it detects a save to the open Markdown file or a diagram dependency. The reading position and expanded folders are preserved. Refreshed interactive elements reset to their initial state.
+- **REN-06.** On first open, text is visible while diagrams render and a progress indicator appears in place of each diagram. During a refresh, the SVG already displayed remains visible until the new rendering or error message. When several calculations overlap, only the result of the latest save can replace the SVG displayed. The results of older calculations are ignored.
+- **REN-07.** If an Architecture as Code block fails, the error is displayed in its location and the rest of the document remains readable. The next save triggers another render.
 
-Les critères de lancement et de surveillance des fichiers se vérifient avec le paquet installé sur macOS, Windows et Linux. Les exemples [C4](../examples/c4/) et [ArchiMate](../examples/archimate/) permettent de comparer le rendu et les interactions à ceux de l’extension. Les scénarios hors ligne se vérifient après installation, réseau coupé. Pour le rafraîchissement concurrent, effectuer deux enregistrements successifs et vérifier que le premier résultat ne remplace jamais celui attendu après le second.
+## Verification
 
-## Impression PDF
+Verify launch and file monitoring with the package installed on macOS, Windows, and Linux. The [C4](../examples/c4/) and [ArchiMate](../examples/archimate/) examples compare rendering and interactions with those of the extension. Verify offline scenarios after installation with the network disconnected. For concurrent refresh, save twice in succession and check that the first result never replaces the one expected after the second.
 
-L’impression PDF est la première sortie prévue pour l’aperçu. Une vue d’impression dédiée permet d’enregistrer le document en PDF depuis la boîte de dialogue du navigateur. Un même format et une même orientation s’appliquent à l’ensemble du document imprimé.
+## PDF Printing
 
-- **PDF-01.** La vue d’impression affiche le document et le SVG complet de chaque vue sélectionnée, quel que soit le zoom ou le déplacement à l’écran. L’arborescence et les commandes interactives sont masquées.
-- **PDF-02.** Si un diagramme et sa légende tiennent dans l’espace restant, ils restent à leur place dans le document. S’ils tiennent sur une page entière mais que l’espace restant est insuffisant, ils passent ensemble à la page suivante, à la même échelle.
-- **PDF-03.** Le SVG est d’abord ajusté proportionnellement à la largeur imprimable si nécessaire. Si sa hauteur et celle de sa légende tiennent alors sur une page entière, le bloc suit la pagination normale. Si le bloc reste trop haut, il est placé sur une page dédiée et le SVG est réduit proportionnellement pour tenir dans la hauteur disponible après déduction des marges et de l’espace réservé à la légende. Le diagramme reste entier, avec sa légende sur la même page.
-- **PDF-04.** Si la réduction rend les libellés difficiles à lire, la vue d’impression le signale et propose de relancer l’impression avec un réglage plus adapté, par exemple A4 paysage pour un diagramme large ou A3 pour disposer d’une zone imprimable plus grande.
+PDF printing is the first output intended for the preview. A dedicated print view allows you to save the document as a PDF from the browser dialog box. The same format and orientation apply to the entire printed document.
+
+- **PDF-01.** The print view displays the document and the full SVG of each selected view, regardless of zoom or screen movement. The tree and interactive controls are hidden.
+- **PDF-02.** If a diagram and its caption fit in the remaining space, they remain in their place in the document. If they fit on an entire page but the remaining space is insufficient, they move together to the next page, at the same scale.
+- **PDF-03.** The SVG is first adjusted proportionally to the printable width if necessary. If its height and that of its caption then fit on an entire page, the block follows the normal pagination. If the block remains too high, it is placed on a dedicated page and the SVG is reduced proportionally to fit in the available height after deducting the margins and space reserved for the caption. The diagram remains whole, with its caption on the same page.
+- **PDF-04.** If the reduction makes the labels difficult to read, the print view signals it and proposes to re-print with a more suitable setting, for example A4 landscape for a wide diagram or A3 to have a larger printable area.
+
+[^previous-doc]: Previous Markdown at `e7ab8c5:docs/specifications/preview.md`.

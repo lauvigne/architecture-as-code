@@ -5333,7 +5333,7 @@ function layout(graph, spec = {}) {
       used.push(...segments(points));
     }
     if (failure) {
-      if (extra === 160) throw new Error("Routage impossible : " + failure.from + " \u2192 " + failure.to);
+      if (extra === 160) throw new Error("Could not route: " + failure.from + " \u2192 " + failure.to);
       continue;
     }
     for (const e of edges) e.caption = caption(e, blocks, used);
@@ -5382,7 +5382,7 @@ function error(state, id, message, severity = "error") {
   state.issues.push({ severity, id, message });
 }
 function normalize(input) {
-  if (!input || typeof input !== "object") throw Error("Mod\xE8le invalide");
+  if (!input || typeof input !== "object") throw Error("Invalid model");
   const state = {
     info: input.info || { name: input.name || "", id: "model" },
     folders: input.folders || {},
@@ -5394,13 +5394,13 @@ function normalize(input) {
   function table(key, list, defaults = {}) {
     const out = state[key] = /* @__PURE__ */ Object.create(null);
     if (list != null && typeof list !== "object") {
-      error(state, key, "Liste ou dictionnaire attendu");
+      error(state, key, "Expected an array or object");
       return out;
     }
     for (const entry of rows(list)) {
       const id = entry?.id;
       if (typeof id !== "string" || !id || ids.has(id)) {
-        error(state, id, "Identifiant manquant ou dupliqu\xE9");
+        error(state, id, "Missing or duplicate identifier");
         continue;
       }
       ids.add(id);
@@ -5415,32 +5415,32 @@ function normalize(input) {
     }
     return out;
   }
-  if (!input.elements && !input.nodes) error(state, "model", "Liste elements manquante");
+  if (!input.elements && !input.nodes) error(state, "model", "Missing elements collection");
   const elements = table("elements", input.elements ?? input.nodes, { kind: "element" });
   const rels = table("relationships", input.relationships ?? input.edges, { kind: "relationship" });
   const views = table("views", input.views, { kind: "view" });
   const nodes = table("nodes", input.elements ? input.nodes : [], { nodeType: "element" });
   const connections = table("connections", input.connections);
   for (const v of values(views)) {
-    if (v.layout != null && !["native", "auto"].includes(v.layout)) error(state, v.id, "Placement invalide");
+    if (v.layout != null && !["native", "auto"].includes(v.layout)) error(state, v.id, "Invalid layout");
     if (v.showNestedRelationships != null && typeof v.showNestedRelationships !== "boolean")
-      error(state, v.id, "showNestedRelationships attend un bool\xE9en");
+      error(state, v.id, "showNestedRelationships must be a boolean");
     if (v.view && !views[v.view] && values(views).filter((w) => w.name === v.view).length !== 1)
-      error(state, v.id, "Vue absente ou ambigu\xEB");
+      error(state, v.id, "Missing or ambiguous view");
     if (v.childIds && v.viewpoint && !VIEWPOINTS.some((p) => p.id === v.viewpoint))
-      error(state, v.id, "Point de vue inconnu", "warning");
+      error(state, v.id, "Unknown viewpoint", "warning");
   }
   const concept = (id) => elements[id] || rels[id];
   const endpoint = (e) => ({ conceptId: e.id, conceptType: e.type });
   for (const n of values(elements)) {
     if (n.type === "Junction" && !["or", "and"].includes(n.junctionType ?? "and"))
-      error(state, n.id, "Jonction inconnue");
+      error(state, n.id, "Unknown junction");
     if (typeof n.type !== "string" || !Object.hasOwn(ELEMENT_TYPE_MAP, n.type))
-      error(state, n.id, "Type inconnu : " + n.type);
+      error(state, n.id, "Unknown type: " + n.type);
     const seen = /* @__PURE__ */ new Set([n.id]);
     for (let id = n.parent; id; id = elements[id].parent) {
       if (!elements[id] || seen.has(id)) {
-        error(state, n.id, "Parent absent ou cyclique : " + id);
+        error(state, n.id, "Missing parent or parent cycle: " + id);
         delete n.parent;
         break;
       }
@@ -5455,23 +5455,23 @@ function normalize(input) {
   for (const r of values(rels)) {
     const a = concept(r.sourceId), b = concept(r.targetId);
     if (!a || !b) {
-      error(state, r.id, "Extr\xE9mit\xE9 absente : " + (!a ? r.sourceId : r.targetId));
+      error(state, r.id, "Missing endpoint: " + (!a ? r.sourceId : r.targetId));
       continue;
     }
     if (!RELATIONSHIP_TYPE_NAMES.includes(r.type) || ![a, b].every(
       (e) => Object.hasOwn(ELEMENT_TYPE_MAP, e.type) || RELATIONSHIP_TYPE_NAMES.includes(e.type)
     ) || !enumerateRelationshipCandidates(endpoint(a), endpoint(b), void 0, [r.type], state).length)
-      error(state, r.id, "Relation interdite : " + a.type + " \u2192 " + r.type + " \u2192 " + b.type);
+      error(state, r.id, "Disallowed relationship: " + a.type + " \u2192 " + r.type + " \u2192 " + b.type);
     if (r.type === "AccessRelationship" && ![0, 1, 2, 3].includes(r.accessType ?? 0))
-      error(state, r.id, "Mode d\u2019acc\xE8s invalide");
-    if (r.directed != null && typeof r.directed !== "boolean") error(state, r.id, "Orientation invalide");
-    if (r.strength != null && typeof r.strength !== "string") error(state, r.id, "Force invalide");
+      error(state, r.id, "Invalid access mode");
+    if (r.directed != null && typeof r.directed !== "boolean") error(state, r.id, "Invalid direction flag");
+    if (r.strength != null && typeof r.strength !== "string") error(state, r.id, "Invalid strength");
   }
   const done = /* @__PURE__ */ new Set(), active = /* @__PURE__ */ new Set();
   function visit(r) {
     if (!r || done.has(r.id)) return;
     if (active.has(r.id)) {
-      error(state, r.id, "Cycle de r\xE9f\xE9rences entre relations");
+      error(state, r.id, "Circular relationship references");
       return;
     }
     active.add(r.id);
@@ -5486,7 +5486,7 @@ function normalize(input) {
   function checkGraph(entry, table2, links) {
     if (!entry || done.has(entry.id)) return;
     if (active.has(entry.id)) {
-      error(state, entry.id, "Cycle de r\xE9f\xE9rences graphiques");
+      error(state, entry.id, "Circular diagram references");
       return;
     }
     active.add(entry.id);
@@ -5499,7 +5499,7 @@ function normalize(input) {
     let target = v;
     while (target?.view) {
       if (seen.has(target.id)) {
-        error(state, v.id, "R\xE9f\xE9rence circulaire de vue");
+        error(state, v.id, "Circular view reference");
         break;
       }
       seen.add(target.id);
@@ -5514,30 +5514,30 @@ function normalize(input) {
   for (const n of values(nodes)) {
     checkGraph(n, nodes, ["parentId"]);
     if (n.parentId && n.parentId !== n.viewId && nodes[n.parentId]?.viewId !== n.viewId)
-      error(state, n.id, "Parent graphique absent");
+      error(state, n.id, "Missing diagram parent");
   }
   for (const n of values(nodes)) {
-    if (!views[n.viewId]) error(state, n.id, "Vue absente");
+    if (!views[n.viewId]) error(state, n.id, "Missing view");
     if (n.bounds && (!Number.isFinite(n.bounds.width) || !Number.isFinite(n.bounds.height) || n.bounds.width <= 0 || n.bounds.height <= 0 || !Number.isFinite(n.bounds.x ?? 0) || !Number.isFinite(n.bounds.y ?? 0))) {
-      error(state, n.id, "Dimensions invalides");
+      error(state, n.id, "Invalid dimensions");
       delete n.bounds;
     }
-    if (n.nodeType === "ref" && !views[n.refViewId]) error(state, n.id, "Vue cible absente : " + n.refViewId);
+    if (n.nodeType === "ref" && !views[n.refViewId]) error(state, n.id, "Missing target view: " + n.refViewId);
     if (n.nodeType === "element" && !elements[n.elementId])
-      error(state, n.id, "Concept absent : " + n.elementId);
+      error(state, n.id, "Missing concept: " + n.elementId);
     if (n.imagePath && !Object.hasOwn(state.assets, n.imagePath))
-      error(state, n.id, "Image absente : " + n.imagePath, "warning");
+      error(state, n.id, "Missing image: " + n.imagePath, "warning");
     if (elements[n.elementId] && !isAllowedElementInViewpoint(views[n.viewId]?.viewpoint, elements[n.elementId].type))
-      error(state, n.id, "Hors point de vue", "warning");
+      error(state, n.id, "Outside the viewpoint", "warning");
   }
   for (const e of values(connections)) {
     if (e.relationshipId && !rels[e.relationshipId])
-      error(state, e.id, "Relation absente : " + e.relationshipId);
+      error(state, e.id, "Missing relationship: " + e.relationshipId);
     for (const key of ["sourceId", "targetId"]) {
       const target = nodes[e[key]] || connections[e[key]];
-      if (!target || target.viewId !== e.viewId) error(state, e.id, "Extr\xE9mit\xE9 graphique absente : " + e[key]);
+      if (!target || target.viewId !== e.viewId) error(state, e.id, "Missing diagram endpoint: " + e[key]);
       else if (rels[e.relationshipId] && rels[e.relationshipId][key] !== (target.elementId || target.relationshipId))
-        error(state, e.id, "Extr\xE9mit\xE9 graphique incoh\xE9rente : " + e[key]);
+        error(state, e.id, "Inconsistent diagram endpoint: " + e[key]);
     }
   }
   for (const entry of [...values(nodes), ...values(connections)])
@@ -5565,24 +5565,24 @@ function isDiagram(state, v) {
 function findView(state, name) {
   if (state.views[name]) return state.views[name];
   const matches = values(state.views).filter((v) => v.name === name);
-  if (matches.length !== 1) throw Error("Vue inconnue ou ambigu\xEB : " + name);
+  if (matches.length !== 1) throw Error("Unknown or ambiguous view: " + name);
   return matches[0];
 }
 function select(state, v) {
   const all = values(state.elements), rels = values(state.relationships), issues = [];
   for (const field of ["include", "exclude", "expand", "excludeEdges"])
     if (v[field] != null && !(field === "expand" && typeof v[field] === "boolean") && (!Array.isArray(v[field]) || !v[field].every((s) => typeof s === "string")))
-      throw Error(field + " attend une liste de cha\xEEnes");
+      throw Error(field + " must be an array of strings");
   const issue = (id, message, severity = "warning") => issues.push({ id, message, severity });
   for (const [key, allowed] of Object.entries({
     direction: ["LR", "TB"],
     routing: ["ortho", "spline"],
     viewpointMode: ["filter", "validate"]
   })) {
-    if (v[key] != null && !allowed.includes(v[key])) issue(v.id || "view", key + " invalide", "error");
+    if (v[key] != null && !allowed.includes(v[key])) issue(v.id || "view", key + " is invalid", "error");
   }
   const vp = v.viewpoint;
-  if (vp && !VIEWPOINTS.some((p) => p.id === vp)) issue(vp, "Point de vue inconnu");
+  if (vp && !VIEWPOINTS.some((p) => p.id === vp)) issue(vp, "Unknown viewpoint");
   function match(s) {
     if (s === "*") return all.map((e) => e.id);
     for (const key of ["type", "tag", "layer"])
@@ -5595,7 +5595,7 @@ function select(state, v) {
     const ref = s.replace(/^->|->$/g, "").trim().replace(/\.\*\*?$/, "");
     const candidates = state.elements[ref] ? [state.elements[ref]] : all.filter((e) => e.name === ref);
     if (candidates.length !== 1) {
-      issue(ref, "S\xE9lecteur inconnu ou ambigu", "error");
+      issue(ref, "Unknown or ambiguous selector", "error");
       return [];
     }
     const id = candidates[0].id;
@@ -5621,7 +5621,7 @@ function select(state, v) {
     if (ids.has(e.id)) {
       if (!isAllowedElementInViewpoint(vp, e.type)) {
         if (v.viewpointMode !== "validate") continue;
-        issue(e.id, "\xC9l\xE9ment hors du point de vue " + vp);
+        issue(e.id, "Element outside viewpoint " + vp);
       }
       nodes.push({
         ...e.style,
@@ -7352,14 +7352,14 @@ function diagram(model, request = {}) {
   let saved = view.view ? findView(model, view.view) : null;
   const seen = /* @__PURE__ */ new Set(), requested = saved;
   while (saved && !isDiagram(model, saved)) {
-    if (seen.has(saved.id)) throw Error("R\xE9f\xE9rence circulaire de vue : " + saved.id);
+    if (seen.has(saved.id)) throw Error("Circular view reference : " + saved.id);
     seen.add(saved.id);
     view = { ...saved, ...view, view: saved.view };
     saved = view.view ? findView(model, view.view) : null;
   }
-  if (view.layout != null && !["native", "auto"].includes(view.layout)) throw Error("Placement invalide");
+  if (view.layout != null && !["native", "auto"].includes(view.layout)) throw Error("Invalid layout");
   if (view.showNestedRelationships != null && typeof view.showNestedRelationships !== "boolean")
-    throw Error("showNestedRelationships attend un bool\xE9en");
+    throw Error("showNestedRelationships must be a boolean");
   const fixed = !!saved && view.layout !== "auto";
   const direction = view.direction || "TB", routing = fixed ? "native" : view.routing || "ortho";
   const selection = saved ? {
@@ -7374,7 +7374,7 @@ function diagram(model, request = {}) {
   } : select(model, view);
   const issues = [...model.issues, ...selection.issues];
   if (!["TB", "LR"].includes(direction) || !["ortho", "spline", "native"].includes(routing))
-    throw Error("Direction ou routage invalide");
+    throw Error("Invalid direction or routing");
   const nodes = selection.nodes.map((n) => {
     const element = model.elements[n.elementId], ref = model.views[n.refViewId];
     const title = resolveTitle(
@@ -7389,7 +7389,7 @@ function diagram(model, request = {}) {
     const chain = /* @__PURE__ */ new Set([n.id]);
     for (let p = n.parent; p; p = byId2.get(p)?.parent) {
       if (chain.has(p) || !byId2.has(p)) {
-        issues.push({ severity: "error", id: n.id, message: "Hi\xE9rarchie invalide" });
+        issues.push({ severity: "error", id: n.id, message: "Invalid hierarchy" });
         delete n.parent;
         break;
       }
@@ -7442,7 +7442,7 @@ function diagram(model, request = {}) {
           direction === "LR",
           [0, 0]
         );
-        if (!points) issues.push({ severity: "warning", id: e.id, message: "Trac\xE9 de secours" });
+        if (!points) issues.push({ severity: "warning", id: e.id, message: "Fallback route" });
       }
       points ??= connectionPolyline(a, b, fixed ? e.bendpoints || [] : []);
       if (!fixed && routing === "ortho" && points.length === 2 && points[0].x !== points[1].x && points[0].y !== points[1].y)
@@ -7456,7 +7456,7 @@ function diagram(model, request = {}) {
   for (const e of edges) {
     const link = routes.get(e.id);
     if (!link) {
-      issues.push({ id: e.id, severity: "error", message: "Connexion non r\xE9solue" });
+      issues.push({ id: e.id, severity: "error", message: "Unresolved connection" });
       continue;
     }
     if (fixed && link.label) {

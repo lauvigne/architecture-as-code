@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aperçu Markdown</title>
+  <title>Markdown Preview</title>
   <link rel="stylesheet" href="/viewer.css">
   <link rel="stylesheet" href="/preview.css">
   <script defer src="/c4-renderer.js"></script>
@@ -14,29 +14,29 @@
 <body>
   <aside class="explorer">
     <h1>Architecture as Code</h1>
-    <nav id="tree" aria-label="Documents Markdown"></nav>
+    <nav id="tree" aria-label="Markdown documents"></nav>
   </aside>
   <main id="viewer">
     <header class="toolbar">
       <span id="file-path"></span>
-      <button id="print-open" type="button" disabled>Imprimer</button>
+      <button id="print-open" type="button" disabled>Print</button>
     </header>
     <p id="status" role="status" hidden></p>
-    <article id="document"><p>Choisissez un document Markdown.</p></article>
+    <article id="document"><p>Choose a Markdown document.</p></article>
   </main>
   <dialog id="print-options">
     <form method="dialog">
-      <label for="paper">Format du PDF</label>
+      <label for="paper">PDF paper size</label>
       <select id="paper">
         <option value="a4">A4 portrait</option>
-        <option value="a4-wide">A4 paysage</option>
+        <option value="a4-wide">A4 landscape</option>
         <option value="a3">A3 portrait</option>
-        <option value="a3-wide">A3 paysage</option>
+        <option value="a3-wide">A3 landscape</option>
       </select>
       <p id="print-warning" role="status" hidden></p>
       <div class="print-actions">
-        <button type="submit">Fermer</button>
-        <button id="print-start" type="button">Imprimer ou enregistrer en PDF</button>
+        <button type="submit">Close</button>
+        <button id="print-start" type="button">Print or save as PDF</button>
       </div>
     </form>
   </dialog>

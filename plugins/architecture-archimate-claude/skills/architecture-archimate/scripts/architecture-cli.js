@@ -7,7 +7,7 @@ const args = process.argv.slice(2),
   json = args.includes('--json')
 const [cmd, file, view] = args.filter((a) => a !== '--json')
 const preview = fs.existsSync(require('node:path').join(__dirname, 'preview-server.js'))
-const usage = 'Usage : validate fichier [--json] | render modèle [vue ou vue.json] | export-open-exchange modèle.json' +
+const usage = 'Usage: validate file [--json] | render model [view or view.json] | export-open-exchange model.json' +
   (preview ? ' | preview' : '')
 const read = (path) => fs.readFileSync(path, /\.(archimate|xml)$/i.test(path) ? null : 'utf8')
 function report(list) {
@@ -31,13 +31,13 @@ async function run() {
   const markdown = require('./architecture-markdown')
   const options = { base: pathToFileURL(file), read: (url) => read(fileURLToPath(url)), importer }
   if (cmd === 'export-open-exchange' && (!/\.json$/i.test(file) || view))
-    throw Error('L’export Open Exchange attend un fichier de modèle ArchiMate JSON')
+    throw Error('Open Exchange export requires an ArchiMate JSON model file')
   if (/\.md$/i.test(file)) {
     const doc = await markdown.compile(data, { engines, ...options, resolveModels: cmd === 'validate' })
     const parts = doc.parts.filter((p) => p.scene)
     if (cmd === 'render') {
       const part = view ? parts.find((p) => p.id === view) : parts[0]
-      if (!part) throw Error('Bloc introuvable')
+      if (!part) throw Error('Block not found')
       console.log(part.svg)
     } else {
       const issues = doc.issues.concat(parts.flatMap((p) => p.scene.issues || []))
@@ -48,13 +48,13 @@ async function run() {
     return
   }
   const input = typeof data === 'string' ? JSON.parse(data) : importer().load(data)
-  // Les inclusions natives doivent être chargées avant de choisir la notation.
+  // Load native inclusions before choosing the notation.
   const model = input && Object.hasOwn(input, '$include')
     ? await markdown.createResolver(options)(input, undefined, [], true)
     : input
   const arch = !!model.elements || !!model.relationships || !model.nodes
   if (cmd === 'export-open-exchange') {
-    if (!arch || !model.elements) throw Error('Modèle ArchiMate attendu')
+    if (!arch || !model.elements) throw Error('Expected an ArchiMate model')
     process.stdout.write(require('./open-exchange').exportOpenExchange(model, engines.archimate))
     return
   }

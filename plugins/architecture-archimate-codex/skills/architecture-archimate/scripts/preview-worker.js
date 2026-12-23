@@ -5,7 +5,7 @@
   }
   function localFile(documentPath, reference) {
     const name = decodeURIComponent(reference);
-    const outside = () => Error("La ressource est hors du projet.");
+    const outside = () => Error("The resource is outside the project.");
     if (/^(?:[/\\]|[a-z][a-z0-9+.-]*:)/i.test(name) || /[\\\0]/.test(name)) throw outside();
     const parts = documentPath.split("/").slice(0, -1);
     for (const part of name.split("/")) {

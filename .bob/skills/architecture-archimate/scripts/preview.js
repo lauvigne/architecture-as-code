@@ -7615,7 +7615,7 @@
   }
   function localFile(documentPath, reference2) {
     const name = decodeURIComponent(reference2);
-    const outside = () => Error("La ressource est hors du projet.");
+    const outside = () => Error("The resource is outside the project.");
     if (/^(?:[/\\]|[a-z][a-z0-9+.-]*:)/i.test(name) || /[\\\0]/.test(name)) throw outside();
     const parts = documentPath.split("/").slice(0, -1);
     for (const part of name.split("/")) {
@@ -7722,20 +7722,20 @@
         link2.href = external;
         link2.target = "_blank";
         link2.rel = "noopener noreferrer";
-        link2.textContent = "Ouvrir l\u2019image";
+        link2.textContent = "Open image";
         image2.replaceWith(document.createTextNode(label + " "), link2);
         continue;
       }
       const showError = (reason) => image2.replaceWith(document.createTextNode(label + " \xB7 " + reason));
       try {
-        if (!raw) throw Error("Image introuvable.");
+        if (!raw) throw Error("Image not found.");
         const url = endpoint("image", localFile(file, raw.split(/[?#]/)[0]));
         image2.addEventListener("error", async () => {
           try {
             const response = await fetch(url);
-            showError(response.ok ? "Image illisible." : await response.text());
+            showError(response.ok ? "Could not read the image." : await response.text());
           } catch {
-            showError("Image introuvable.");
+            showError("Image not found.");
           }
         }, { once: true });
         image2.src = url;
@@ -7847,7 +7847,7 @@
       }
       output.classList.remove("measure-print");
       warning.hidden = !tooSmall;
-      warning.textContent = tooSmall ? "Les libell\xE9s de certains diagrammes peuvent \xEAtre trop petits. Essayez le format paysage ou A3." : "";
+      warning.textContent = tooSmall ? "Some diagram labels may be too small. Try landscape orientation or A3 paper." : "";
     }
     document.querySelector("#print-open").onclick = () => {
       prepare();
@@ -7958,7 +7958,7 @@
     if (!section) viewer.scrollTop = 0;
     else document.getElementById(section)?.scrollIntoView();
   }
-  function waiting(message = "Choisissez un document Markdown.") {
+  function waiting(message = "Choose a Markdown document.") {
     navigation++;
     awaitingNavigation = false;
     stopRendering();
@@ -8023,7 +8023,7 @@
         host.append(...old.host.childNodes);
         record.session = old.session;
         record.part = old.part;
-      } else host.append(placeholder("G\xE9n\xE9ration du diagramme\u2026"));
+      } else host.append(placeholder("Generating diagram\u2026"));
       records.set(part.line, record);
       diagrams.set(key, record);
     }
@@ -8038,7 +8038,7 @@
       stopRendering();
     }
     computing.onerror = () => {
-      if (worker === computing) fail("Impossible de g\xE9n\xE9rer les diagrammes.");
+      if (worker === computing) fail("Could not generate diagrams.");
     };
     computing.onmessage = ({ data }) => {
       if (worker !== computing) return;
@@ -8125,7 +8125,7 @@
         await select(next, section, { refresh: true });
         return;
       }
-      waiting("Le document ouvert a \xE9t\xE9 supprim\xE9 ou n\u2019est plus visible. Choisissez un autre document.");
+      waiting("The open document was deleted or is no longer visible. Choose another document.");
       history.replaceState(null, "", "/");
     } catch (error2) {
       if (request === treeRequest) status(error2.message);

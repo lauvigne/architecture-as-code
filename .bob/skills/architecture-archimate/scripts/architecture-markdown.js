@@ -91,7 +91,7 @@ function createSession(part, engine) {
         id: k,
         name: name(k),
         visible: visible.has(e.id),
-        type: e.type?.replace(/Relationship$/, "") || e.label || "Lien"
+        type: e.type?.replace(/Relationship$/, "") || e.label || "Link"
       });
       if (b === id) incoming.push(item(a));
       if (a === id) outgoing.push(item(b));
@@ -108,16 +108,16 @@ function createSession(part, engine) {
     const properties = Array.isArray(p) ? [...p] : Object.entries(p).map(([key, value]) => ({ key, value }));
     if (edges.includes(concept)) {
       const source = concept.sourceId ?? concept.from, target = concept.targetId ?? concept.to;
-      properties.unshift({ key: "Source", value: name(source) }, { key: "Cible", value: name(target) });
+      properties.unshift({ key: "Source", value: name(source) }, { key: "Target", value: name(target) });
       if (concept.type === "AccessRelationship")
         properties.push({
-          key: "Acc\xE8s",
-          value: ["\xC9criture", "Lecture", "Non sp\xE9cifi\xE9", "Lecture et \xE9criture"][concept.accessType ?? 0]
+          key: "Access",
+          value: ["Write", "Read", "Unspecified", "Read and write"][concept.accessType ?? 0]
         });
       if (concept.type === "InfluenceRelationship" && concept.strength)
-        properties.push({ key: "Force", value: concept.strength });
+        properties.push({ key: "Strength", value: concept.strength });
       if (concept.type === "AssociationRelationship")
-        properties.push({ key: "Orient\xE9e", value: concept.directed ? "Oui" : "Non" });
+        properties.push({ key: "Directed", value: concept.directed ? "Yes" : "No" });
     }
     const rel = scene.edges.find((e) => e.relations.includes(id));
     return {
@@ -228,7 +228,7 @@ function createSession(part, engine) {
 function merge(a, b) {
   const out = { ...a };
   for (const [k, v] of Object.entries(b)) {
-    if (["__proto__", "constructor", "prototype"].includes(k)) throw Error("Cl\xE9 interdite : " + k);
+    if (["__proto__", "constructor", "prototype"].includes(k)) throw Error("Disallowed key: " + k);
     out[k] = v && typeof v === "object" && !Array.isArray(v) ? merge(out[k], v) : v;
   }
   return out;
@@ -271,7 +271,7 @@ function parse(input, mode) {
     }
     const line = input.slice(0, start).split("\n").length;
     if (!end?.[0]) {
-      const error2 = "Bloc " + type + " non ferm\xE9, ligne " + line;
+      const error2 = "Unclosed " + type + " block on line " + line;
       if (!preview) throw Error(error2);
       parts.push({ type, start, stop: input.length, line, error: error2 });
       break;
@@ -280,9 +280,9 @@ function parse(input, mode) {
     let value, error;
     try {
       value = JSON.parse(raw);
-      if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("Objet attendu");
+      if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("Expected an object");
     } catch (e) {
-      error = "Ligne " + line + " : " + e.message;
+      error = "Line " + line + ": " + e.message;
       if (!preview) throw Error(error);
     }
     let stop = end.index + end[1].length;
@@ -302,9 +302,9 @@ function createResolver({ importer: importer2, base, read, resolvePath = (file, 
   return async function resolve(obj, parent = base, stack = [], native = false) {
     const { $include: file, ...local } = obj;
     if (file === void 0) return merge({}, local);
-    if (typeof file !== "string" || !file || !parent || !read) throw Error("Inclusion invalide : " + file);
+    if (typeof file !== "string" || !file || !parent || !read) throw Error("Invalid inclusion: " + file);
     const url = resolvePath(file, parent);
-    if (stack.includes(url)) throw Error("Inclusion circulaire : " + file);
+    if (stack.includes(url)) throw Error("Circular inclusion: " + file);
     if (!cache.has(url))
       cache.set(
         url,
@@ -319,9 +319,9 @@ function createResolver({ importer: importer2, base, read, resolvePath = (file, 
     try {
       source = JSON.parse(await cache.get(url));
     } catch (e) {
-      throw Error(file + " : " + e.message);
+      throw Error(file + ": " + e.message);
     }
-    if (!source || typeof source !== "object" || Array.isArray(source)) throw Error("Objet attendu : " + file);
+    if (!source || typeof source !== "object" || Array.isArray(source)) throw Error("Expected an object: " + file);
     return merge(await resolve(source, url, [...stack, url], native), local);
   };
 }
@@ -337,7 +337,7 @@ async function compile(input, { engines, resolveModels = false, preview = false,
   async function getResource(key, block) {
     if (resources.has(key)) return resources.get(key);
     const list = doc.parts.filter((p) => p.type === block);
-    if (list.length > 1) throw Error("Plusieurs blocs " + block);
+    if (list.length > 1) throw Error("Multiple blocks: " + block);
     if (list[0]?.error) throw Error(list[0].error);
     const path = doc.paths[key], local = list[0]?.value || {};
     const native = key === "archimate";
@@ -358,7 +358,7 @@ async function compile(input, { engines, resolveModels = false, preview = false,
       const spec = part.type === "c4" ? await getResource("specification", "c4-spec") : void 0;
       const view = await resolve(part.value);
       if (view.id) {
-        if (names.has(view.id)) throw Error("Vue dupliqu\xE9e : " + view.id);
+        if (names.has(view.id)) throw Error("Duplicate view: " + view.id);
         names.add(view.id);
       }
       const engine = engines[part.type];
@@ -373,7 +373,7 @@ async function compile(input, { engines, resolveModels = false, preview = false,
       });
       views.push(part);
     } catch (e) {
-      const message = "Vue ligne " + part.line + " : " + e.message;
+      const message = "View on line " + part.line + ": " + e.message;
       if (preview) {
         part.error = message;
         continue;
@@ -428,7 +428,7 @@ function loadImporter() {
       s.onload = () => resolve(globalThis.ArchiMateImport);
       s.onerror = () => {
         importer = null;
-        reject(Error("Importateur Archi indisponible"));
+        reject(Error("Archi importer unavailable"));
       };
       document.head.append(s);
     });
@@ -459,7 +459,7 @@ function attach(container, part, engine) {
   }
   function paint() {
     const svg = new DOMParser().parseFromString(session.markup(), "image/svg+xml").documentElement;
-    if (svg.localName !== "svg") throw Error("SVG illisible");
+    if (svg.localName !== "svg") throw Error("Could not read the SVG");
     for (const node of svg.querySelectorAll("linearGradient[id]")) node.id = prefix + node.id;
     for (const node of svg.querySelectorAll('[fill^="url(#"]'))
       node.setAttribute("fill", node.getAttribute("fill").replace("#", "#" + prefix));
@@ -493,10 +493,10 @@ function attach(container, part, engine) {
     );
     nav.replaceChildren(
       crumbs,
-      button("\u2212", () => session.magnify(0.8), "R\xE9duire"),
-      button("+", () => session.magnify(1.25), "Agrandir"),
-      button("Ajuster", session.reset),
-      button(document.fullscreenElement === card ? "Quitter" : "Plein \xE9cran", () => {
+      button("\u2212", () => session.magnify(0.8), "Zoom out"),
+      button("+", () => session.magnify(1.25), "Zoom in"),
+      button("Fit", session.reset),
+      button(document.fullscreenElement === card ? "Exit full screen" : "Full screen", () => {
         const p = document.fullscreenElement === card ? document.exitFullscreen() : card.requestFullscreen();
         p.catch((e) => alert.textContent = e.message);
       })
@@ -508,7 +508,7 @@ function attach(container, part, engine) {
     aside.hidden = !info;
     if (!info) return;
     aside.append(
-      button("Fermer", () => session.select(null)),
+      button("Close", () => session.select(null)),
       elem("h3", info.name),
       elem("small", info.type + " \xB7 " + info.id),
       elem("p", info.documentation)
@@ -517,8 +517,8 @@ function attach(container, part, engine) {
       for (const id of info.sources) aside.append(button(id, () => session.select(id)));
     for (const p of info.properties) aside.append(elem("p", p.key + " \xB7 " + p.value));
     for (const [title, items] of [
-      ["Entrantes", info.incoming],
-      ["Sortantes", info.outgoing]
+      ["Incoming", info.incoming],
+      ["Outgoing", info.outgoing]
     ]) {
       if (items.length) aside.append(elem("h4", title));
       for (const x of items)
@@ -530,7 +530,7 @@ function attach(container, part, engine) {
           )
         );
     }
-    if (info.views.length) aside.append(elem("h4", "Autres vues"));
+    if (info.views.length) aside.append(elem("h4", "Other views"));
     for (const v of info.views) aside.append(button(v.name, () => session.open(v.id, info.id)));
   }
   function locationOf(e) {
@@ -591,9 +591,9 @@ async function mount(container, input, options = {}) {
   const base = new URL(options.base || document.baseURI, document.baseURI);
   const engines = options.engines || { c4: globalThis.C4, archimate: globalThis.ArchiMate };
   async function read(url) {
-    if (new URL(url).origin !== location.origin) throw Error("Origine externe refus\xE9e");
+    if (new URL(url).origin !== location.origin) throw Error("External origin is not allowed");
     const response = await fetch(url, { redirect: "error", cache: "no-store" });
-    if (!response.ok) throw Error("Lecture impossible : " + url);
+    if (!response.ok) throw Error("Could not read: " + url);
     return /\.(archimate|xml)$/i.test(url) ? new Uint8Array(await response.arrayBuffer()) : response.text();
   }
   const doc = await compile(input, {
@@ -622,7 +622,7 @@ async function watch(container, url, options = {}) {
       let changed = false;
       const next = /* @__PURE__ */ new Map();
       async function fetchFile(path) {
-        if (new URL(path).origin !== location.origin) throw Error("Origine externe refus\xE9e");
+        if (new URL(path).origin !== location.origin) throw Error("External origin is not allowed");
         const r = await fetch(path, { cache: "no-store", redirect: "error" });
         if (!r.ok) throw Error(path + " \xB7 " + r.status);
         const bytes = new Uint8Array(await r.arrayBuffer()), old = cache.get(path);

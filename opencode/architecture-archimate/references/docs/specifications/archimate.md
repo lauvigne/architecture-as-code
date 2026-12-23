@@ -1,55 +1,61 @@
 ---
-type: Spécification
-title: Modèles et vues ArchiMate
-description: Contrat JSON des modèles, des relations et des trois modes de rendu.
+type: Specification
+title: ArchiMate Models and Views
+description: JSON contract for models, relationships, and three rendering modes.
+sources:
+  - id: previous-doc
+    resource: "Git revision e7ab8c5565135ae3bbce118919dbc73990f4cf1b, file docs/specifications/archimate.md"
+    title: "Repository Markdown before the OKF migration"
 ---
 
-# Modèle ArchiMate
+# ArchiMate models and views
 
-Partir du [modèle de souscription](../examples/archimate/services.json). Le [schéma JSON](../../src/main/resources/archimate/model.schema.json) décrit la forme déclarative recommandée. Le moteur expose ses 61 types d’éléments, 11 relations et 25 points de vue dans `ArchiMate.catalog`.
+Start with the [policy enrollment model](../examples/archimate/services.json). The [JSON Schema](../../src/main/resources/archimate/model.schema.json) describes the recommended declarative format. The engine exposes its 61 types of elements, 11 relationships and 25 viewpoints in `ArchiMate.catalog`.[^previous-doc]
 
-Conserver des identifiants stables et uniques parmi les concepts, relations et vues. Décrire les éléments dans `elements` avec `id`, `type`, `name`, et éventuellement `documentation`, `properties`, `tags`, `parent` et `style`. Pour une figure alternative, utiliser `figureType: 1`. Une jonction de type `Junction` accepte `junctionType` égal à `and` ou `or`.
+Use stable IDs that are unique across concepts, relationships, and views. Describe items in `elements` with `id`, `type`, `name`, and optional `documentation`, `properties`, `tags`, `parent`, and `style`. Use `figureType: 1` for the alternative figure. A `Junction` accepts `and` or `or` as its `junctionType`.
 
-Les relations de `relationships` ont un `id`, un `type`, une source `from` et une cible `to`. Les extrémités peuvent référencer d’autres relations. Le suffixe `Relationship` est facultatif. Déclarer le mode d’accès dans `accessType` (0 écriture, 1 lecture, 2 non spécifié, 3 les deux), la force d’influence dans `strength` et l’orientation d’association dans `directed`.
+Each entry in `relationships` has an `id`, `type`, `from` source, and `to` target. Endpoints can reference other relationships. The `Relationship` suffix is optional. Declare the access mode in `accessType` (0 write, 1 read, 2 unspecified, 3 both), the influence strength in `strength`, and the association direction in `directed`.
 
-## Définir une vue
+## Define a view
 
-| Intention | Déclaration de bloc archimate |
+| Purpose | ArchiMate block |
 | --- | --- |
-| Conserver le placement d’une vue existante | `{"view":"Application Cooperation View"}` |
-| Recalculer les mêmes occurrences | `{"view":"Application Cooperation View","layout":"auto","direction":"LR"}` |
-| Générer une sélection dans le modèle | `{"include":["layer:application"],"viewpoint":"application_cooperation","routing":"ortho"}` |
+| Keep the saved layout of an existing view | `{"view":"Application Cooperation View"}` |
+| Recompute the layout of the same occurrences | `{"view":"Application Cooperation View","layout":"auto","direction":"LR"}` |
+| Generate a view from a selection of concepts | `{"include":["layer:application"],"viewpoint":"application_cooperation","routing":"ortho"}` |
 
-Une vue peut aussi être déclarée dans le dictionnaire `views` du modèle et référencée par sa clé. Pour une vue importée, utiliser son identifiant ou son nom unique. Le moteur accepte `TB` et `LR`, avec un routage `ortho` ou `spline`.
+A view can also be declared in the model's `views` dictionary and referenced by its key. For an imported view, use its unique ID or name. The engine accepts `TB` and `LR`, with `ortho` or `spline` routing.
 
-Les occurrences de concepts importées d’Archi placent leur libellé en haut lorsque `textPosition` est omis. Les positions explicites (haut, milieu ou bas) sont respectées, y compris si le placement est recalculé.
+Occurrences of concepts imported from Archi place their label at the top when `textPosition` is omitted. The renderer honors explicit positions (top, middle, or bottom) even when it recomputes the layout.
 
-Une expression de libellé fournit le texte avant la mise en page. Ses sauts de ligne explicites sont conservés. Le rendu ajoute un retour uniquement si la largeur estimée de la ligne dépasse l’espace disponible dans la figure, marges et emplacement de l’icône compris.
+The renderer evaluates label expressions before layout and preserves explicit line breaks. It wraps a line only when its estimated width exceeds the space available inside the figure after accounting for padding and the icon.
 
-Pour une vue générée, `include` vaut par défaut `["*"]`. La liste `exclude` retire des éléments. Les sélecteurs acceptent identifiant, nom unique, `type:ApplicationService`, `layer:business`, `tag:public`, `id.*` pour les enfants, `id.**` pour les descendants, `->id` pour le concept et ses sources et `id->` pour le concept et ses cibles. Le parent sert de groupe quand il figure dans la sélection.
+For a generated view, `include` defaults to `["*"]`. The `exclude` list removes items. Selectors accept ID, unique name, `type:ApplicationService`, `layer:business`, `tag:public`, `id.*` for children, `id.**` for descendants, `->id` for concept and its sources, and `id->` for concept and its targets. The parent serves as a group when it appears in the selection.
 
-Le point de vue filtre les concepts par défaut. Avec `"viewpointMode":"validate"`, les concepts incompatibles restent visibles et produisent un avertissement. Les [règles du catalogue](../../src/main/resources/archimate/model/data/viewpoints.js) laissent toujours passer les groupes et jonctions.
+The viewpoint filters concepts by default. With `"viewpointMode":"validate"`, incompatible concepts remain visible and produce a warning. The [catalog rules](../../src/main/resources/archimate/model/data/viewpoints.js) always let groups and junctions through.
 
-Le regroupement respecte les extrémités, le sens, le type, les profils et les attributs sémantiques. Une relation ciblée par une autre reste distincte. Utiliser `"aggregate":false` pour tout déplier ou `"expand":["r1"]` pour isoler une relation. Les clés de `labels` et les valeurs de `excludeEdges` sont des identifiants de relations. Les connexions des vues enregistrées restent individuelles.
+Aggregation respects endpoints, direction, type, profiles, and semantic attributes. A relationship targeted by another remains distinct. Use `"aggregate":false` to expand all relationships or `"expand":["r1"]` to isolate a relationship. `labels` keys and `excludeEdges` values are relationship identifiers. Connections of saved views remain individual.
 
-Dans une vue générée ou importée, l’imbrication d’un enfant direct dans son parent masque par défaut le trait d’agrégation ou de composition entre ces occurrences. Les liens qui servent d’extrémité à une autre connexion restent dessinés. Ajouter `"showNestedRelationships":true` à la vue pour réafficher les traits. Le modèle et l’export Open Exchange conservent les relations.
+In a generated or imported view, nesting a direct child in its parent hides the aggregation or composition line between these occurrences by default. Connections used as endpoints of another connection remain visible. Add `"showNestedRelationships":true` to the view to show those lines. The model and Open Exchange export retain the relationships.
 
-## Diagnostic
+## Diagnostics
 
-`ArchiMateImport.load(octets)` renvoie un modèle natif. `ArchiMate.computeView(modèle, vue)` produit une scène avec les diagnostics dans `issues`. `ArchiMate.toSVG(scène)` produit le dessin. `ArchiMate.validate(modèle)` contrôle entre autres les références, les jonctions et la [matrice des relations](../../src/main/resources/archimate/model/data/relations-matrix.js). La lecture conserve les objets exploitables. Un fichier illisible ou une vue introuvable produit une erreur explicite.
+`ArchiMateImport.load(bytes)` returns a native model. `ArchiMate.computeView(model, view)` produces a scene with diagnostics in `issues`. `ArchiMate.toSVG(scene)` renders the diagram. `ArchiMate.validate(model)` checks references, junctions, and allowed relationships in the [relationship matrix](../../src/main/resources/archimate/model/data/relations-matrix.js). When reading a model, the renderer retains objects it can use. An unreadable file or a view not found produces an explicit error.
 
-## Export Open Exchange
+## Open Exchange export
 
-`architecture-cli.js export-open-exchange modèle.json` écrit un modèle Open Exchange sur la sortie standard. Les vues déclarées deviennent des diagrammes avec leurs occurrences, dimensions, connexions et points de passage calculés. Les relations restent individuelles pour pouvoir être modifiées dans Archi. Le fichier transporte les éléments et les relations avec leurs noms, documentations et propriétés, ainsi que le nom du modèle et les métadonnées des vues prises en charge. Archi applique ses styles lors de l’import.
+`architecture-cli.js export-open-exchange model.json` writes an Open Exchange model to standard output. The declared views become diagrams with their occurrences, dimensions, connections, and computed waypoints. The relationships remain individual so that they can be changed in Archi. The file includes elements and relationships with their names, documentation, and properties, as well as the model name and metadata of the supported views. Archi applies its styles when importing.
 
-| Information | Comportement de l’export |
+| Information | Export behavior |
 | --- | --- |
-| Documentation et propriétés du modèle | Omises. |
-| Point de vue associé à un diagramme | Omis. |
-| Étiquettes déclaratives | Omises. Les libellés de relations personnalisés dans une vue n’ont pas de représentation dans l’export produit. |
-| Dossiers du modèle natif | Arborescence omise. Les éléments et relations sont exportés dans leurs collections respectives. |
-| Présentation et ressources natives | Position et dimensions des occurrences, connexions, points de passage et texte des notes sont exportés. Les styles, images et réglages de texte ne sont pas repris. Les coordonnées sont arrondies et peuvent être translatées. |
-| Identifiants et noms | Les identifiants incompatibles avec les règles XML ou en collision sont adaptés. Un élément sans nom est exporté sans balise `name`. |
-| Définitions de propriétés | Les propriétés avec une clé sont exportées. Leurs définitions sont déclarées comme chaînes. |
+| Model documentation and properties | Omitted. |
+| Viewpoint associated with a diagram | Omitted. |
+| Declarative tags | Omitted. Custom relationship labels in a view have no representation in the generated export. |
+| Native model folders | The folder hierarchy is omitted. Elements and relationships are exported to their respective collections. |
+| Presentation and native resources | Position and dimensions of occurrences, connections, waypoints and text of notes are exported. Styles, images and text settings are not included. Coordinates are rounded and can be translated. |
+| Identifiers and names | IDs are adjusted if they collide or violate XML identifier rules. An unnamed element is exported without a `name` tag. |
+| Property definitions | Properties with a key are exported. Their definitions are declared as strings. |
 
-Pour réintégrer des changements dans Archi, importer le XML dans un modèle de travail et reporter les changements retenus dans le modèle natif de référence.
+To re-integrate changes in Archi, import the XML into a working model and apply the accepted changes to the authoritative native model.
+
+[^previous-doc]: Previous Markdown at `e7ab8c5:docs/specifications/archimate.md`.

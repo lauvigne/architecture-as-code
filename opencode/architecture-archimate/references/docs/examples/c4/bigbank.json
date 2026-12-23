@@ -3,7 +3,7 @@
     {
       "id": "customer",
       "type": "person",
-      "label": "Client"
+      "label": "Customer"
     },
     {
       "id": "bank",
@@ -13,60 +13,60 @@
     {
       "id": "banking",
       "type": "softwaresystem",
-      "label": "Banque en ligne",
+      "label": "Online banking",
       "parent": "bank"
     },
     {
       "id": "mainframe",
       "type": "existingsystem",
-      "label": "Système central",
+      "label": "Mainframe",
       "parent": "bank"
     },
     {
       "id": "email",
       "type": "existingsystem",
-      "label": "Messagerie",
+      "label": "Email system",
       "parent": "bank"
     },
     {
       "id": "web",
       "type": "container",
-      "label": "Serveur web",
+      "label": "Web server",
       "parent": "banking",
       "technology": "Java · Spring MVC"
     },
     {
       "id": "spa",
       "type": "spa",
-      "label": "Portail client",
+      "label": "Customer portal",
       "parent": "banking",
       "technology": "Angular"
     },
     {
       "id": "mobile",
       "type": "mobileApp",
-      "label": "Appli mobile",
+      "label": "Mobile app",
       "parent": "banking",
       "technology": "Xamarin"
     },
     {
       "id": "api",
       "type": "container",
-      "label": "API bancaire",
+      "label": "Banking API",
       "parent": "banking",
       "technology": "Spring MVC"
     },
     {
       "id": "db",
       "type": "database",
-      "label": "Comptes clients",
+      "label": "Customer accounts",
       "parent": "banking",
       "technology": "Oracle"
     },
     {
       "id": "login",
       "type": "component",
-      "label": "Connexion",
+      "label": "Sign-in",
       "parent": "api",
       "technology": "Spring MVC",
       "tags": [
@@ -76,7 +76,7 @@
     {
       "id": "reset",
       "type": "component",
-      "label": "Mot de passe oublié",
+      "label": "Password reset",
       "parent": "api",
       "technology": "Spring MVC",
       "tags": [
@@ -86,14 +86,14 @@
     {
       "id": "summary",
       "type": "component",
-      "label": "Solde des comptes",
+      "label": "Account balances",
       "parent": "api",
       "technology": "Spring MVC"
     },
     {
       "id": "security",
       "type": "component",
-      "label": "Authentification",
+      "label": "Authentication",
       "parent": "api",
       "technology": "Spring Bean",
       "tags": [
@@ -103,14 +103,14 @@
     {
       "id": "facade",
       "type": "component",
-      "label": "Accès aux comptes",
+      "label": "Account access",
       "parent": "api",
       "technology": "Spring Bean"
     },
     {
       "id": "mail",
       "type": "component",
-      "label": "Envoi de courriels",
+      "label": "Email delivery",
       "parent": "api",
       "technology": "Spring Bean"
     }
@@ -119,25 +119,25 @@
     {
       "from": "customer",
       "to": "web",
-      "label": "Visite",
+      "label": "Visits",
       "id": "customer-web"
     },
     {
       "from": "customer",
       "to": "spa",
-      "label": "Consulte",
+      "label": "Queries",
       "id": "customer-spa"
     },
     {
       "from": "customer",
       "to": "mobile",
-      "label": "Consulte",
+      "label": "Queries",
       "id": "customer-mobile"
     },
     {
       "from": "web",
       "to": "spa",
-      "label": "Distribue",
+      "label": "Serves",
       "id": "web-spa"
     },
     {
@@ -179,25 +179,25 @@
     {
       "from": "login",
       "to": "security",
-      "label": "Vérifie",
+      "label": "Checks",
       "id": "login-security"
     },
     {
       "from": "reset",
       "to": "security",
-      "label": "Modifie",
+      "label": "Updates",
       "id": "reset-security"
     },
     {
       "from": "reset",
       "to": "mail",
-      "label": "Informe",
+      "label": "Informs",
       "id": "reset-mail"
     },
     {
       "from": "summary",
       "to": "facade",
-      "label": "Interroge",
+      "label": "Queries",
       "id": "summary-facade"
     },
     {
@@ -221,13 +221,13 @@
     {
       "from": "email",
       "to": "customer",
-      "label": "Notifie",
+      "label": "Notifies",
       "id": "email-customer"
     }
   ],
   "views": {
     "context": {
-      "title": "Contexte",
+      "title": "Context",
       "include": [
         "customer",
         "banking",
@@ -235,13 +235,13 @@
         "email"
       ],
       "labels": {
-        "customer->banking": "Utilise",
-        "banking->mainframe": "Consulte",
-        "banking->email": "Envoie"
+        "customer->banking": "Uses",
+        "banking->mainframe": "Queries",
+        "banking->email": "Sends"
       }
     },
     "containers": {
-      "title": "Conteneurs",
+      "title": "Containers",
       "include": [
         "customer",
         "banking.*",
@@ -251,7 +251,7 @@
       "hierarchy": "parent"
     },
     "components": {
-      "title": "Composants",
+      "title": "Components",
       "include": [
         "api.*",
         "db",

@@ -880,7 +880,7 @@ var require_project = __commonJS({
     var ignore = require_ignore();
     var markdown = /\.(?:md|markdown)$/i;
     var order = new Intl.Collator("fr", { sensitivity: "base" });
-    var outside = "La ressource est hors du projet.";
+    var outside = "The resource is outside the project.";
     var ProjectError2 = class extends Error {
       constructor(status, message) {
         super(message);
@@ -893,7 +893,7 @@ var require_project = __commonJS({
         throw new ProjectError2(403, outside);
       const portable = relative.split(path.sep).join("/");
       if (portable.split("/").some((part) => part.toLowerCase() === ".git"))
-        throw new ProjectError2(403, "Ressource indisponible.");
+        throw new ProjectError2(403, "Resource unavailable.");
       return portable;
     }
     function version(stats) {
@@ -969,12 +969,12 @@ var require_project = __commonJS({
       async function read(file, kind) {
         const location = await resolve(file);
         if (kind === "document") {
-          if (!markdown.test(location.relative)) throw new ProjectError2(415, "Document Markdown attendu.");
+          if (!markdown.test(location.relative)) throw new ProjectError2(415, "Expected a Markdown document.");
           if (documentIgnored(location.relative) || documentIgnored(location.canonical))
-            throw new ProjectError2(403, "Ce Markdown est ignor\xE9 par le .gitignore.");
+            throw new ProjectError2(403, "This Markdown document is ignored by .gitignore.");
         }
         const stats = await fs.stat(location.real, { bigint: true });
-        if (!stats.isFile()) throw new ProjectError2(404, "Ressource introuvable.");
+        if (!stats.isFile()) throw new ProjectError2(404, "Resource not found.");
         return { bytes: await fs.readFile(location.real), canonical: location.canonical, version: version(stats) };
       }
       async function fileVersion(file) {
@@ -1069,7 +1069,7 @@ async function startPreview(root) {
         }
       }
     } catch {
-      for (const client of clients) client.write("event: watch-error\ndata: Surveillance des fichiers indisponible.\n\n");
+      for (const client of clients) client.write("event: watch-error\ndata: File watching is unavailable.\n\n");
     } finally {
       polling = false;
     }
@@ -1091,7 +1091,7 @@ async function startPreview(root) {
   }
   const server = createServer(async (request, response) => {
     if (request.headers.host !== `${host}:${server.address().port}` || request.method !== "GET" || request.headers["sec-fetch-site"] === "cross-site") {
-      send(response, 403, plain, "Acc\xE8s refus\xE9.");
+      send(response, 403, plain, "Access denied.");
       return;
     }
     try {
@@ -1102,7 +1102,7 @@ async function startPreview(root) {
         return;
       }
       if (pathname === "/api/events") {
-        if (closing) throw new ProjectError(503, "Aper\xE7u en cours d\u2019arr\xEAt.");
+        if (closing) throw new ProjectError(503, "Preview is shutting down.");
         response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
         response.write(`event: ready
 data: ${revision}
@@ -1126,17 +1126,17 @@ data: ${revision}
         return;
       }
       const kind = { "/api/document": "document", "/api/image": "image", "/api/model": "model" }[pathname];
-      if (!kind) throw new ProjectError(404, "Ressource introuvable.");
+      if (!kind) throw new ProjectError(404, "Resource not found.");
       const file = searchParams.get("file") || "";
       const type = kind === "image" ? imageTypes.get(extname(file).toLowerCase()) : plain;
-      if (!type) throw new ProjectError(415, "Type de ressource indisponible.");
+      if (!type) throw new ProjectError(415, "Unsupported resource type.");
       if (kind === "model" && !dependencies.has(file)) dependencies.set(file, null);
       const { bytes, canonical, version } = await project.read(file, kind);
       if (kind === "model") dependencies.set(file, version);
       send(response, 200, type, bytes, { "X-Preview-Path": encodeURIComponent(canonical) });
     } catch (error) {
       const missing = ["ENOENT", "ENOTDIR"].includes(error.code);
-      const message = error.status ? error.message : missing ? "Ressource introuvable." : "Impossible de lire la ressource.";
+      const message = error.status ? error.message : missing ? "Resource not found." : "Could not read the resource.";
       send(response, error.status || (missing ? 404 : 500), plain, message);
     }
   });
@@ -1164,7 +1164,7 @@ async function launchPreview(root) {
   if (process.env.BROWSER === "none") return;
   const opener = { darwin: "open", win32: "explorer.exe" }[process.platform] || "xdg-open";
   const browser = spawn(opener, [url], { stdio: "ignore", windowsHide: true });
-  const failed = () => console.error("Ouverture automatique impossible. Ouvrez l\u2019URL dans votre navigateur.");
+  const failed = () => console.error("Could not open the preview automatically. Open the URL in your browser.");
   browser.on("error", failed);
   browser.on("exit", (code) => {
     if (code && process.platform !== "win32") failed();
