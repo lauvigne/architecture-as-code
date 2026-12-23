@@ -3,9 +3,6 @@ type: Guide
 title: Feature requests and architecture decisions
 description: Record a feature request, carry it through delivery, and document significant architecture decisions.
 sources:
-  - id: preview-plan
-    resource: /plans/plan-review.md
-    title: CLI Markdown preview implementation plan
   - id: adr-skill
     resource: https://github.com/addyosmani/agent-skills/blob/main/skills/documentation-and-adrs/SKILL.md
     title: Documentation and ADRs
@@ -14,7 +11,7 @@ sources:
     title: Planning and Task Breakdown
 generated:
   by: "codex/gpt-6"
-  at: "2026-12-23T08:23:15Z"
+  at: "2026-12-23T08:48:45Z"
 ---
 
 # Feature requests and architecture decisions
@@ -25,7 +22,7 @@ Start a feature by recording the problem and the outcome someone should be able 
 
 1. **Capture the request.** Start in `docs/plans/plan-<short-feature-name>.md`, or update the plan that already covers the request. Link the original request or discussion when available. Record who needs the change, how the workflow behaves today, and the outcome they want.
 2. **Investigate before editing code.** Check the [product goals](../vision-produit.md), [capability map](../capacites-produit.md), relevant [specifications](../specifications/index.md), implementation, and tests. Identify existing patterns, affected contracts, constraints, and unknowns. Agree on what is in scope and write observable acceptance criteria. Link an existing specification when it defines the detailed behavior.[^planning-skill]
-3. **Order the work by dependency.** For a small feature, a brief checklist can be enough. For larger work, break the plan into independently verifiable tasks that each deliver a working path through the affected components. Give each task a deliverable, prerequisites, and a focused check. Tackle risky assumptions early, and schedule checkpoints where several changes first need to work together. The [preview implementation plan](../plans/plan-review.md) shows how to connect criteria to delivery steps and verification.[^planning-skill][^preview-plan]
+3. **Order the work by dependency.** For a small feature, a brief checklist can be enough. For larger work, break the plan into independently verifiable tasks that each deliver a working path through the affected components. Give each task a deliverable, prerequisites, and a focused check. Tackle risky assumptions early, and schedule checkpoints where several changes first need to work together.[^planning-skill]
 4. **Resolve decisions as they become prerequisites.** Link any relevant ADR in the plan and mark the tasks that depend on the decision. Settle the choice before implementing those tasks. If implementation exposes a new constraint, update the plan and revisit the affected decision.[^planning-skill][^adr-skill]
 5. **Verify and close.** Run each task's checks, then verify the complete workflow against the feature's acceptance criteria. Record results, remaining checks, and any follow-up with the PR or commit link when available. Update the affected specifications, guides, and examples to match the delivered behavior.[^planning-skill][^adr-skill]
 
@@ -56,6 +53,8 @@ Link ADRs, note which tasks they affect, and state how to resolve key unknowns.
 Record results against the feature criteria, follow-up, and delivery links.
 ```
 
+For a proposed Markdown viewer, one acceptance criterion could be that a missing model produces an inline diagnostic and the next valid diagram still renders. The task to handle missing models depends on a working model-loading path. Verify it by opening a note with a missing model followed by a valid one and checking both blocks.
+
 ## Record an architecture decision
 
 Write an ADR when a choice affects a public model contract, a renderer or extension boundary, a major dependency, or another part of the system that would be costly to change. Describe the options while they are still open. One ADR should cover one decision.[^adr-skill]
@@ -83,6 +82,5 @@ Record benefits, costs, risks, compatibility or migration effects, and follow-up
 
 Change **Proposed** to **Accepted** when the choice is agreed. Record the reason when a proposal is **Rejected**. When a decision changes, write a new ADR, link both records, and mark the earlier one **Superseded**. Mark a retired decision with no replacement **Deprecated** and preserve its rationale.[^adr-skill]
 
-[^preview-plan]: CLI Markdown preview implementation plan.
 [^adr-skill]: [Documentation and ADRs](https://github.com/addyosmani/agent-skills/blob/main/skills/documentation-and-adrs/SKILL.md).
 [^planning-skill]: [Planning and Task Breakdown](https://github.com/addyosmani/agent-skills/blob/main/skills/planning-and-task-breakdown/SKILL.md).

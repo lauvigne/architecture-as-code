@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Replaced the preview plan reference in the [feature request and ADR workflow](guides/feature-requests-and-adrs.md) with a standalone example linking an acceptance criterion, a task dependency, and a verification step.
 - Updated the [feature request and ADR workflow](guides/feature-requests-and-adrs.md) with dependency ordering, verifiable tasks, checkpoints, and links between decisions and the work they affect.
 - Documented how to [record feature requests and architecture decisions](guides/feature-requests-and-adrs.md) and linked the workflow from the project guidelines.
 - Moved the [remediation plan](plans/plan-remediation.md) into the plans directory.
