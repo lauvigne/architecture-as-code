@@ -8,6 +8,10 @@
 - Write project documentation, code comments, and user-facing messages in English. Preserve proper names, original titles, and standard technical terms.
 - Use commit messages that conform to Conventional Commits.
 
+## Feature requests and architecture decisions
+
+- Follow the [feature request and ADR workflow](docs/guides/feature-requests-and-adrs.md) to record new requests, define acceptance criteria, and document significant architecture decisions.
+
 ## Documentation format
 
 - Use [Open Knowledge Format (OKF) v0.3](.agents/skills/okf-generate/SPEC.md) for Markdown documentation in `docs/`. Treat `docs/` as the bundle root.

@@ -2,6 +2,8 @@
 
 ## 2026-12-23
 
+- Updated the [feature request and ADR workflow](guides/feature-requests-and-adrs.md) with dependency ordering, verifiable tasks, checkpoints, and links between decisions and the work they affect.
+- Documented how to [record feature requests and architecture decisions](guides/feature-requests-and-adrs.md) and linked the workflow from the project guidelines.
 - Moved the [remediation plan](plans/plan-remediation.md) into the plans directory.
 - Removed the prototype provenance page and its navigation links.
 - Moved the macOS, Windows, and Ubuntu preview installation tests to the release workflow and updated the [preview plan](plans/plan-review.md).
