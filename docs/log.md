@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Added release installation checks to the [feature workflow](guides/feature-requests-and-adrs.md) and documented the Obsidian ZIP in the [plugin plan](plans/plan-obsidian.md).
 - Replaced the preview plan reference in the [feature request and ADR workflow](guides/feature-requests-and-adrs.md) with a standalone example linking an acceptance criterion, a task dependency, and a verification step.
 - Planned and verified the [Obsidian Reading view plugin](plans/plan-obsidian.md), including C4 and ArchiMate rendering in a local test vault.
 - Updated the [feature request and ADR workflow](guides/feature-requests-and-adrs.md) with dependency ordering, verifiable tasks, checkpoints, and links between decisions and the work they affect.

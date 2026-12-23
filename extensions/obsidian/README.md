@@ -2,6 +2,12 @@
 
 Render C4 and ArchiMate blocks as SVG images in Obsidian Desktop Reading view. The plugin works offline and uses the project's [Markdown syntax](../../docs/guides/markdown.md).
 
+## Install from a release ZIP
+
+1. Download `architecture-markdown-preview-obsidian-vX.Y.Z.zip` from a [GitHub release that includes the Obsidian plugin](https://github.com/lauvigne/architecture-as-code/releases).
+2. Extract it into your vault's `.obsidian/plugins/` directory. The archive contains the `architecture-as-code` folder, so the resulting manifest path is `.obsidian/plugins/architecture-as-code/manifest.json`.
+3. Reload Obsidian and enable **Architecture as Code** under **Settings → Community plugins**.
+
 ## Install from source
 
 1. Run `npm ci` and `npm run build` from the repository root.

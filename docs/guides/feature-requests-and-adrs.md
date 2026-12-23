@@ -11,7 +11,7 @@ sources:
     title: Planning and Task Breakdown
 generated:
   by: "codex/gpt-6"
-  at: "2026-12-23T08:48:45Z"
+  at: "2026-12-23T09:07:34Z"
 ---
 
 # Feature requests and architecture decisions
@@ -25,6 +25,8 @@ Start a feature by recording the problem and the outcome someone should be able 
 3. **Order the work by dependency.** For a small feature, a brief checklist can be enough. For larger work, break the plan into independently verifiable tasks that each deliver a working path through the affected components. Give each task a deliverable, prerequisites, and a focused check. Tackle risky assumptions early, and schedule checkpoints where several changes first need to work together.[^planning-skill]
 4. **Resolve decisions as they become prerequisites.** Link any relevant ADR in the plan and mark the tasks that depend on the decision. Settle the choice before implementing those tasks. If implementation exposes a new constraint, update the plan and revisit the affected decision.[^planning-skill][^adr-skill]
 5. **Verify and close.** Run each task's checks, then verify the complete workflow against the feature's acceptance criteria. Record results, remaining checks, and any follow-up with the PR or commit link when available. Update the affected specifications, guides, and examples to match the delivered behavior.[^planning-skill][^adr-skill]
+
+For a feature that ships to users, state the delivery channel in the plan. If it ships as an installable artifact, the delivery checkpoint is complete when the release build produces the versioned artifact, the release workflow includes it, and someone can install it in a clean environment and exercise the core workflow by following the linked installation instructions. Record which artifact and environment were tested.
 
 Use this outline for the body of a feature plan.
 
@@ -41,6 +43,7 @@ Link the original request or discussion when available.
 ## Scope and acceptance criteria
 Describe the affected behavior, boundaries, and observable checks.
 Link the specification if it defines the detailed criteria.
+For a distributed feature, state the delivery channel and what to verify from it.
 
 ## Decisions, risks, and open questions
 Link ADRs, note which tasks they affect, and state how to resolve key unknowns.
