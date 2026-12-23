@@ -20,6 +20,8 @@ Open [the local gallery](http://127.0.0.1:8417/docs/examples/). In the [mixed do
 
 The preview extensions display the C4 and ArchiMate diagrams in the Markdown. The agent packages embed the CLI, which validates the C4 and ArchiMate models and renders their views. The skill instructions currently focus on ArchiMate modeling. Both OpenCode packages correspond to these two uses.
 
+Obsidian Desktop supports inline diagram images in Reading view. [Build and install the Obsidian plugin from source](extensions/obsidian/README.md).
+
 ## Markdown Preview in the browser
 
 With Node.js installed, create the stand-alone package from this repository with `npm run package:cli`. Install the `target/architecture-as-code-<version>.tgz` archive with `npm install --global <path-to-archive>`. From the root of the project to view, launch `architecture-as-code preview`. The terminal displays the local URL and `Ctrl+C` stops the session.
