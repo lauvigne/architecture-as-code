@@ -1,5 +1,6 @@
 # Plans
 
+- [Release provenance and publishing controls](plan-release-security.md) - Audit v0.3.0 and verify a release pipeline that protects version tags and attests the published archives.
 - [Obsidian Reading view plugin](plan-obsidian.md) - Render existing C4 and ArchiMate diagrams from vault files in Obsidian Reading view.
 - [Repository security checks](plan-repository-security.md) - Require CI for merges and address known high-severity dependency findings.
 - [Remediation plan](plan-remediation.md) - Decisions, priorities, and verification from the prototype remediation.
