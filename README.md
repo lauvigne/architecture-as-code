@@ -90,7 +90,7 @@ The [root `package.json`](package.json) defines the shared version for the skill
 
 `npm run package -- v0.3.0` builds the skill’s four ZIP archives and their distribution files into `target/releases/v0.3.0/`. With Java 21, Gradle, and `zip` available, `npm run package:release -- v0.3.0` adds the VS Code VSIX and the OpenCode Desktop, IntelliJ, and Obsidian ZIP archives. The tag passed to the command must match the version of the root `package.json`.
 
-To prepare a version, use `npm version <version> --no-git-tag-version` at the root to update the manifest and its lock file. Commit the change, then push the corresponding tag. The [release workflow](.github/workflows/release-skill.yml) checks the repository, attaches the seven packages to the GitHub release, and updates the `skill-distribution` branch. This branch provides a stable URL to agents and keeps the most recent version already released.
+To prepare a version, use `npm version <version> --no-git-tag-version` at the root to update the manifest and its lock file. Merge the version change into `main`, then have the repository administrator push the matching `vX.Y.Z` tag. The [release workflow](.github/workflows/release-skill.yml) tests the installed preview, builds and attests the eight archives, publishes them with `SHA256SUMS`, and updates the `skill-distribution` branch. Pull requests affecting release inputs and manual workflow runs validate the build. If publication fails, rerun the failed job to reuse the attested build. This branch provides a stable URL to agents and keeps the most recent version already released.
 
 | Agent | Distribution channel |
 |---|---|

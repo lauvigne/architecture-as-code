@@ -1,29 +1,30 @@
-name: Publier Architecture as Code
+name: Release Architecture as Code
 
 on:
   push:
     tags:
       - 'v*'
+  pull_request:
+    paths:
+      - '.github/workflows/release-skill.yml'
+      - 'src/build/**'
+      - 'extensions/intellij/**'
+      - 'package.json'
+      - 'package-lock.json'
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Previously published Git tag
-        required: true
-        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-architecture-archimate-${{ inputs.tag || github.ref_name }}
+  group: release-architecture-as-code-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   preview:
     name: Verify the installed preview · ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    env:
-      AAC_RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -31,34 +32,43 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: refs/tags/${{ env.AAC_RELEASE_TAG }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22.22.0'
-          cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - if: runner.os == 'Linux'
-        run: npx playwright install --with-deps chromium
+        run: npx --no playwright install --with-deps chromium
       - if: runner.os != 'Linux'
-        run: npx playwright install chromium
+        run: npx --no playwright install chromium
       - run: npm run test:preview
 
-  release:
-    needs: preview
-    permissions:
-      contents: write
+  build:
+    name: Build and verify release archives
     runs-on: ubuntu-latest
-    env:
-      AAC_RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: refs/tags/${{ env.AAC_RELEASE_TAG }}
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '26'
-          cache: npm
+          node-version: '26.14.0'
+      - name: Validate release source
+        id: version
+        run: |
+          set -euo pipefail
+          tag="v$(node -p "require('./package.json').version")"
+          [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$GITHUB_REF" == "refs/tags/$tag" ]]
+            git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
@@ -66,43 +76,70 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
         with:
           gradle-version: '9.8.2'
-      - run: npm ci
+          cache-disabled: true
+      - run: npm ci --ignore-scripts
+      - run: npm audit --package-lock-only --audit-level=high
       - run: npm run verify
-      - run: bash src/build/package-release.sh "$AAC_RELEASE_TAG"
-      - name: Publish release archives
+      - name: Package and inspect the release
         env:
-          GH_TOKEN: ${{ github.token }}
+          AAC_RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
-          shopt -s nullglob
-          release="target/releases/$AAC_RELEASE_TAG"
-          files=("$release/"*.zip "$release/"*.vsix)
-          expected=7
-          # A manually selected older tag can predate the Obsidian plugin.
-          if [[ -f extensions/obsidian/manifest.json ]]; then
-            expected=8
-            if [[ ! -f "$release/architecture-markdown-preview-obsidian-$AAC_RELEASE_TAG.zip" ]]; then
-              echo 'The Obsidian release archive is missing.' >&2
-              exit 1
-            fi
-          fi
-          if (( ${#files[@]} != expected )); then
-            echo "Expected exactly $expected release packages." >&2
-            exit 1
-          fi
-          if uploaded=$(gh release view "$AAC_RELEASE_TAG" --json assets --jq '.assets[].name'); then
-            for file in "${files[@]}"; do
-              if ! grep -Fxq -- "${file##*/}" <<< "$uploaded"; then
-                gh release upload "$AAC_RELEASE_TAG" "$file"
-              fi
-            done
-          else
-            gh release create "$AAC_RELEASE_TAG" "${files[@]}" \
-              --verify-tag --generate-notes --title "Architecture as Code $AAC_RELEASE_TAG"
-          fi
-      - name: Update the Git and HTTP distribution channels
+          set -euo pipefail
+          bash src/build/package-release.sh "$AAC_RELEASE_TAG"
+          bash src/build/stage-release.sh "$AAC_RELEASE_TAG"
+      - name: Upload the verified build
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ steps.version.outputs.tag }}-${{ github.run_attempt }}
+          path: target/release-staging/
+          if-no-files-found: error
+
+  attest:
+    name: Attest the release archives
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [build, preview]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: release
+          digest-mismatch: error
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            release/assets/*
+            release/distribution.tar.gz
+
+  publish:
+    name: Publish the attested release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [build, attest]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      attestations: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: target/release-staging
+          digest-mismatch: error
+      - name: Verify and publish the release
         env:
+          AAC_RELEASE_TAG: ${{ needs.build.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-        run: bash src/build/publish-skill.sh "$AAC_RELEASE_TAG"
+        run: bash src/build/publish-release.sh "$AAC_RELEASE_TAG"
