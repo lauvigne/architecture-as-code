@@ -24,7 +24,7 @@ generated:
 
 ## Status
 
-In progress.
+Implemented and verified on [pull request #4](https://github.com/lauvigne/architecture-as-code/pull/4).
 
 ## Request
 
@@ -45,11 +45,13 @@ Replace the test-only SDK installation with the exact declaration file from `@op
 
 - [x] Enable the GitHub security features and require the existing CI jobs.
 - [x] Regenerate and audit the lockfile, then verify the clean install and packages.
-- [ ] Run dependency review on a pull request and add it to the required checks.
+- [x] Run dependency review on a pull request and add it to the required checks.
 
 ## Verification results
 
 The revised lockfile has no `tar` entries. The npm audit reported zero advisories. On Node 22.22.0 and 26.14.0, a clean script-free install was followed by 78 passing tests, matching example SVGs and schema, and a successful package build. The OKF bundle passed validation with the existing landing-page warning.
+
+The [pull request CI](https://github.com/lauvigne/architecture-as-code/actions/runs/51548424850) passed on both Node versions, including documentation validation and dependency review. The ruleset requires all four jobs. The repository has one maintainer, so review approval is not mandatory. The initial [CodeQL scan](https://github.com/lauvigne/architecture-as-code/security/code-scanning) reported two high-severity findings in existing Markdown filtering code for separate triage.
 
 [^request]: Maintainer request in the Codex conversation.
 [^ruleset]: [Main branch ruleset](https://github.com/lauvigne/architecture-as-code/rules/30306773).
