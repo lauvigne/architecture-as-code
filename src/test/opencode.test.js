@@ -363,7 +363,7 @@ test('OpenCode · ignores stale results', async (t) => {
   assert.equal(app.svg().length, 2)
 })
 test('OpenCode · package and local SDK surface contract', () => {
-  const sdk = fs.readFileSync('node_modules/@opencode/plugin/gui-experimental/opencode.d.ts', 'utf8')
+  const sdk = fs.readFileSync(path.join(__dirname, 'resources/opencode-sdk/opencode.d.ts'), 'utf8')
   for (const field of [
     'interface UiSurfaceProps',
     'surface(props: UiSurfaceProps',

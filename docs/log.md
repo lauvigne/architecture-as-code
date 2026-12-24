@@ -1,5 +1,9 @@
 # Documentation update log
 
+## 2026-12-24
+
+- Recorded the [repository security checks](plans/plan-repository-security.md) and their verification criteria.
+
 ## 2026-12-23
 
 - Added release installation checks to the [feature workflow](guides/feature-requests-and-adrs.md) and documented the Obsidian ZIP in the [plugin plan](plans/plan-obsidian.md).
