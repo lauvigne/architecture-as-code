@@ -40,11 +40,15 @@
         body = lines.lastIndex
       // During detection, skip JSON and examples inside an outer code fence.
       if (probe && type === 'c4') return true
-      const close = saved
-        ? /^-->[ \t]*$/
-        : new RegExp('^ {0,3}' + match[1][0] + '{' + match[1].length + ',}\\s*$')
+      const fenceClose = saved ? null : new RegExp('^ {0,3}' + match[1][0] + '{' + match[1].length + ',}\\s*$')
       let end
-      while ((end = lines.exec(input)) && end[0] && !close.test(end[1])) {}
+      while ((end = lines.exec(input)) && end[0]) {
+        const line = end[1]
+        const closesBlock = fenceClose
+          ? fenceClose.test(line)
+          : line.startsWith('-->') && /^[ \t]*$/.test(line.slice(3))
+        if (closesBlock) break
+      }
       if (probe || !/^c4(?:-model|-spec)?$/.test(type)) {
         if (!end?.[0]) break
         continue
