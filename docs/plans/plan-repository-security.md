@@ -15,9 +15,15 @@ sources:
   - id: opencode-sdk
     resource: https://registry.npmjs.org/@opencode/plugin/-/plugin-2.6.4.tgz
     title: OpenCode SDK 2.6.4 package
+  - id: markdown-alert
+    resource: https://github.com/lauvigne/architecture-as-code/security/code-scanning/1
+    title: CodeQL finding in the Markdown adapter
+  - id: c4-markdown-alert
+    resource: https://github.com/lauvigne/architecture-as-code/security/code-scanning/2
+    title: CodeQL finding in the C4 compatibility adapter
 generated:
   by: "codex/gpt-6"
-  at: "2026-12-24T08:40:35Z"
+  at: "2026-12-24T12:07:14Z"
 ---
 
 # Repository security checks
@@ -53,7 +59,15 @@ The revised lockfile has no `tar` entries. The npm audit reported zero advisorie
 
 The [pull request CI](https://github.com/lauvigne/architecture-as-code/actions/runs/51548424850) passed on both Node versions, including documentation validation and dependency review. The ruleset requires all four jobs. The repository has one maintainer, so review approval is not mandatory. The initial [CodeQL scan](https://github.com/lauvigne/architecture-as-code/security/code-scanning) reported two high-severity findings in existing Markdown filtering code for separate triage.
 
+## Markdown delimiter follow-up
+
+The maintainer requested a fix for both CodeQL findings and confirmation that GitHub closes them after a passing CI run.[^request] Both findings flag the closing line of a saved C4 metadata block.[^markdown-alert][^c4-markdown-alert] Compare the delimiter literally in both adapters and allow only trailing spaces and tabs. Check the same behavior on LF and CRLF input, preserve reference renders, and confirm GitHub marks both findings as fixed after scanning `main`.
+
+The local verification passed all 79 tests and preserved the reference SVGs and schema. The C4 compatibility renderer remained synchronized, the package build passed, and the OKF bundle passed validation with the existing landing-page warning.
+
 [^request]: Maintainer request in the Codex conversation.
 [^ruleset]: [Main branch ruleset](https://github.com/lauvigne/architecture-as-code/rules/30306773).
 [^tar-advisory]: [node-tar resource exhaustion advisory](https://github.com/advisories/GHSA-9239-v992-p74f).
 [^opencode-sdk]: [OpenCode SDK 2.6.4 package](https://registry.npmjs.org/@opencode/plugin/-/plugin-2.6.4.tgz).
+[^markdown-alert]: [CodeQL finding in the Markdown adapter](https://github.com/lauvigne/architecture-as-code/security/code-scanning/1).
+[^c4-markdown-alert]: [CodeQL finding in the C4 compatibility adapter](https://github.com/lauvigne/architecture-as-code/security/code-scanning/2).

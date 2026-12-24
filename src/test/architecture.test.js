@@ -297,6 +297,22 @@ test('Standalone Markdown, relative inclusions, and cycles', async () => {
   await assert.rejects(M.compile(source, { ...opts, read: () => '{"$include":"one.json"}' }), /Circular inclusion/)
 })
 
+test('Both Markdown adapters recognize the saved C4 block delimiter', async () => {
+  const legacy = require('./compat/c4/c4-markdown')
+  for (const newline of ['\n', '\r\n']) {
+    const source = ['<!-- c4-model', '{"nodes":[]}', '--> \t', '# Prose'].join(newline)
+    for (const doc of [M.scanPreview(source), await legacy.compile(source)]) {
+      const [part] = doc.parts
+      assert.deepEqual(part.value, { nodes: [] })
+      assert.equal(source.slice(part.stop), newline + '# Prose')
+    }
+
+    const missingDelimiter = ['<!-- c4-model', '{}', '--> extra'].join(newline)
+    assert.match(M.scanPreview(missingDelimiter).parts[0].error, /Unclosed c4-model/)
+    await assert.rejects(legacy.compile(missingDelimiter), /Unclosed c4-model/)
+  }
+})
+
 test('A JSON model can add computed views to a native Archi file', async () => {
   const source = `---
 archimate:

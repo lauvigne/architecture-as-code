@@ -2,6 +2,7 @@
 
 ## 2026-12-24
 
+- Added the Markdown delimiter follow-up to the [repository security plan](plans/plan-repository-security.md).
 - Recorded the [repository security checks](plans/plan-repository-security.md) and their verification criteria.
 
 ## 2026-12-23
