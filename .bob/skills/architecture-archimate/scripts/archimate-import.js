@@ -9063,9 +9063,17 @@ var DEFAULT_SIZES = {
   DiagramModelReference: { width: 200, height: 140 },
   DiagramModelImage: { width: 120, height: 80 }
 };
-function parseArchimate(xml) {
+function parseArchimate(xml, reservedIds) {
   let counter = 0;
-  const newId = () => "_auto" + ++counter;
+  function idOf(el) {
+    const explicit = el.getAttribute("id");
+    if (explicit) return explicit;
+    let id;
+    do {
+      id = "_auto" + ++counter;
+    } while (reservedIds.has(id));
+    return id;
+  }
   const doc = xml;
   const root = doc.documentElement;
   if (root.localName !== "model" || root.namespaceURI !== ARCHIMATE_NS) {
@@ -9073,7 +9081,7 @@ function parseArchimate(xml) {
   }
   const state = {
     info: {
-      id: root.getAttribute("id") ?? newId(),
+      id: idOf(root),
       name: root.getAttribute("name") ?? "Model",
       documentation: childText(root, "purpose"),
       properties: parseProperties(root),
@@ -9097,7 +9105,7 @@ function parseArchimate(xml) {
     if (value !== null) targetOrder.set(connectableId, value.split(/\s+/).filter(Boolean));
   }
   function parseConnection(el, ownerId, viewId) {
-    const id = el.getAttribute("id") ?? newId();
+    const id = idOf(el);
     if (state.connections[id] || state.nodes[id]) {
       throw new ArchimateParseError(`Duplicate diagram object id: ${id}`);
     }
@@ -9153,7 +9161,7 @@ function parseArchimate(xml) {
   }
   function parseViewNode(el, viewId, parentId) {
     const t = typeOf(el);
-    const id = el.getAttribute("id") ?? newId();
+    const id = idOf(el);
     const legendFeature = t === "Note" ? feature(el, "legend") : void 0;
     const base = {
       id,
@@ -9222,7 +9230,7 @@ function parseArchimate(xml) {
     return id;
   }
   function parseView(el, folderId) {
-    const id = el.getAttribute("id") ?? newId();
+    const id = idOf(el);
     const view = {
       id,
       kind: "view",
@@ -9243,7 +9251,7 @@ function parseArchimate(xml) {
     return view;
   }
   function parseFolder(el, parentId) {
-    const id = el.getAttribute("id") ?? newId();
+    const id = idOf(el);
     const folder = {
       id,
       kind: "folder",
@@ -9263,12 +9271,12 @@ function parseArchimate(xml) {
         folder.folderIds.push(sub.id);
       } else if (child.localName === "element") {
         const t = typeOf(child);
-        const cid = child.getAttribute("id") ?? newId();
         if (t === "ArchimateDiagramModel") {
           const view = parseView(child, id);
           state.views[view.id] = view;
           folder.itemIds.push(view.id);
         } else if (isRelationshipType(t)) {
+          const cid = idOf(child);
           const rel = {
             id: cid,
             kind: "relationship",
@@ -9287,6 +9295,7 @@ function parseArchimate(xml) {
           state.relationships[cid] = rel;
           folder.itemIds.push(cid);
         } else if (isElementType(t) || !/Model$/.test(t)) {
+          const cid = idOf(child);
           const element = {
             id: cid,
             kind: "element",
@@ -9309,7 +9318,7 @@ function parseArchimate(xml) {
     if (child.localName === "profile") {
       const conceptType = child.getAttribute("conceptType") ?? "";
       if (!isElementType(conceptType) && !isRelationshipType(conceptType)) continue;
-      const id = child.getAttribute("id") ?? newId();
+      const id = idOf(child);
       const profile = {
         id,
         name: child.getAttribute("name") ?? "",
@@ -9472,21 +9481,34 @@ function load(input) {
   if (xml.length > 32 * MB || /<!DOCTYPE|<!ENTITY/i.test(xml))
     throw Error("XML is too large or contains a disallowed DTD");
   const doc = step("XML", () => readXml(xml));
-  const ids = /* @__PURE__ */ new Set(), issues = [];
+  const ids = /* @__PURE__ */ new Set(), duplicates = [], issues = [];
   const pending = [doc.documentElement];
   while (pending.length) {
     const el = pending.pop();
     for (let i2 = el.children.length - 1; i2 >= 0; i2--) pending.push(el.children[i2]);
     const id = el.getAttribute("id");
-    if (!id) continue;
+    if (id === null) continue;
+    if (id === "") {
+      issues.push({ severity: "error", id, message: "Missing identifier on " + el.localName });
+      continue;
+    }
     if (Object.hasOwn(Object.prototype, id)) throw Error("Reserved identifier: " + id);
     if (ids.has(id)) {
       issues.push({ severity: "error", id, message: "Duplicate identifier" });
-      el.setAttribute("id", id + "-duplicate-" + ids.size);
+      duplicates.push(el);
     }
-    ids.add(el.getAttribute("id"));
+    ids.add(id);
   }
-  const model = step("Model", () => parseArchimate(doc));
+  let suffix = 0;
+  for (const el of duplicates) {
+    let replacement;
+    do {
+      replacement = el.getAttribute("id") + "-duplicate-" + ++suffix;
+    } while (ids.has(replacement));
+    ids.add(replacement);
+    el.setAttribute("id", replacement);
+  }
+  const model = step("Model", () => parseArchimate(doc, ids));
   for (const c of Object.values(model.connections)) {
     const target = model.nodes[c.targetId] || model.connections[c.targetId];
     if (target) (target.targetConnectionIds ??= []).push(c.id);

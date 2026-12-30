@@ -261,9 +261,12 @@ function parse(input, mode) {
     if (!match && !saved) continue;
     const type = (saved?.[1] || match[2]).trim(), start = m.index, body = lines.lastIndex;
     if (probe && ["c4", "archimate"].includes(type)) return true;
-    const close = saved ? /^-->[ \t]*$/ : new RegExp("^ {0,3}" + match[1][0] + "{" + match[1].length + ",}\\s*$");
+    const fenceClose = saved ? null : new RegExp("^ {0,3}" + match[1][0] + "{" + match[1].length + ",}\\s*$");
     let end;
-    while ((end = lines.exec(input)) && end[0] && !close.test(end[1])) {
+    while ((end = lines.exec(input)) && end[0]) {
+      const line2 = end[1];
+      const closesBlock = fenceClose ? fenceClose.test(line2) : line2.startsWith("-->") && /^[ \t]*$/.test(line2.slice(3));
+      if (closesBlock) break;
     }
     if (probe || !/^(?:c4(?:-model|-spec)?|archimate(?:-model)?)$/.test(type)) {
       if (!end?.[0]) break;

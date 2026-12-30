@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "architecture-archimate",
-  "version": "0.3.0",
-  "description": "Explore, document, and evolve ArchiMate architecture from project sources. Validate models, render SVG views, open a printable Markdown preview, and export Open Exchange XML for Archi."
+  "version": "0.4.0",
+  "description": "Use when asked to create, update, validate, render, export, or merge C4 or ArchiMate models and diagrams. When the notation is open, also use for requests to map a system's users and external dependencies or diagram its application services and components."
 }

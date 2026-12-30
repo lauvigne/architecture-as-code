@@ -2,11 +2,13 @@
   "skills": [
     {
       "name": "architecture-archimate",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "files": [
         "LICENSE",
         "NOTICES.txt",
         "SKILL.md",
+        "references/archimate.md",
+        "references/c4.md",
         "references/docs/examples/archimate/Archisurance.archimate",
         "references/docs/examples/archimate/services.json",
         "references/docs/examples/c4/LICENSE-LikeC4.txt",

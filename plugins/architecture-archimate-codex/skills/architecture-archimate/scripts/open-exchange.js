@@ -5,6 +5,7 @@ const inheritedAttributes = {
   Influence: (r) => ({ modifier: r.strength || undefined }),
 }
 const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }
+const compatibleIdentifier = /^[A-Za-z_][A-Za-z0-9_.-]*$/
 
 function escape(value) {
   const text = String(value)
@@ -32,15 +33,16 @@ function exportOpenExchange(input, engine) {
   const elements = Object.values(model.elements)
   const relations = Object.values(model.relationships)
   const views = Object.values(model.views)
-  const used = new Set()
+  const objects = [...elements, ...relations, ...views]
+  const used = new Set(objects.map(({ id }) => id).filter((id) => compatibleIdentifier.test(id)))
   function identifier(preferred) {
-    const base = /^[A-Za-z_][A-Za-z0-9_.-]*$/.test(preferred) ? preferred : 'id'
+    const base = compatibleIdentifier.test(preferred) ? preferred : 'id'
     let id = base
     for (let n = 2; used.has(id); n++) id = base + '-' + n
     used.add(id)
     return id
   }
-  const ids = new Map([...elements, ...relations, ...views].map(({ id }) => [id, identifier(id)]))
+  const ids = new Map(objects.map(({ id }) => [id, compatibleIdentifier.test(id) ? id : identifier(id)]))
   const modelId = identifier(model.info.id || 'model')
   const propertyIds = new Map()
   function description(object, name = object.name) {

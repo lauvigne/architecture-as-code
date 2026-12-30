@@ -6,15 +6,36 @@ sources:
   - id: previous-doc
     resource: "Git revision e7ab8c5565135ae3bbce118919dbc73990f4cf1b, file docs/specifications/archimate.md"
     title: "Repository Markdown before the OKF migration"
+  - id: model-validation
+    resource: "../../src/main/archimate/model.js"
+    title: ArchiMate model validation
+  - id: native-import
+    resource: "../../src/main/importers/index.js"
+    title: Native ArchiMate importer
+  - id: exchange-export
+    resource: "../../src/main/cli/open-exchange.js"
+    title: Open Exchange exporter
+  - id: archi-uuid
+    resource: "https://github.com/archimatetool/archi/blob/master/com.archimatetool.model/src/com/archimatetool/model/util/UUIDFactory.java"
+    title: Archi UUID factory
+generated:
+  by: "codex/gpt-6"
+  at: "2026-12-30T11:23:22Z"
 ---
 
 # ArchiMate models and views
 
 Start with the [policy enrollment model](../examples/archimate/services.json). The [JSON Schema](../../src/main/resources/archimate/model.schema.json) describes the recommended declarative format. The engine exposes its 61 types of elements, 11 relationships and 25 viewpoints in `ArchiMate.catalog`.[^previous-doc]
 
-Use stable IDs that are unique across concepts, relationships, and views. Describe items in `elements` with `id`, `type`, `name`, and optional `documentation`, `properties`, `tags`, `parent`, and `style`. Use `figureType: 1` for the alternative figure. A `Junction` accepts `and` or `or` as its `junctionType`.
+Describe items in `elements` with `id`, `type`, `name`, and optional `documentation`, `properties`, `tags`, `parent`, and `style`. Use `figureType: 1` for the alternative figure. A `Junction` accepts `and` or `or` as its `junctionType`.
 
 Each entry in `relationships` has an `id`, `type`, `from` source, and `to` target. Endpoints can reference other relationships. The `Relationship` suffix is optional. Declare the access mode in `accessType` (0 write, 1 read, 2 unspecified, 3 both), the influence strength in `strength`, and the association direction in `directed`.
+
+## Identifiers
+
+Use stable, non-empty strings for IDs. Elements, relationships, views, saved diagram nodes, and saved diagram connections share one ID namespace within a model. The comparison is case-sensitive, and duplicate labels are allowed. Archi generates IDs with an `id-` prefix followed by a random UUID with its hyphens removed. JSON IDs can also be readable strings such as `policy-enrollment`.[^model-validation][^archi-uuid]
+
+Run `architecture-cli.js validate model.json --json` to check JSON IDs or pass a native `.archimate` file to check its IDs. Duplicates are errors and cause validation to exit with status 1. Native import retains the first declaration and assigns collision-free temporary IDs to later declarations so diagrams remain available for inspection. References using the original duplicated ID still use that ID. Correct the IDs and any affected references in the source model before sharing it.[^model-validation][^native-import]
 
 ## Define a view
 
@@ -53,9 +74,13 @@ In a generated or imported view, nesting a direct child in its parent hides the 
 | Declarative tags | Omitted. Custom relationship labels in a view have no representation in the generated export. |
 | Native model folders | The folder hierarchy is omitted. Elements and relationships are exported to their respective collections. |
 | Presentation and native resources | Position and dimensions of occurrences, connections, waypoints and text of notes are exported. Styles, images and text settings are not included. Coordinates are rounded and can be translated. |
-| Identifiers and names | IDs are adjusted if they collide or violate XML identifier rules. An unnamed element is exported without a `name` tag. |
+| Identifiers and names | Duplicate source object IDs block export. The exporter reserves compatible element, relationship, and view IDs, generates unique IDs for the remaining XML objects, and emits references to the exported IDs. An unnamed element is exported without a `name` tag.[^exchange-export] |
 | Property definitions | Properties with a key are exported. Their definitions are declared as strings. |
 
 To re-integrate changes in Archi, import the XML into a working model and apply the accepted changes to the authoritative native model.
 
 [^previous-doc]: Previous Markdown at `e7ab8c5:docs/specifications/archimate.md`.
+[^model-validation]: [ArchiMate normalization and validation](../../src/main/archimate/model.js).
+[^native-import]: [Native ArchiMate importer](../../src/main/importers/index.js).
+[^exchange-export]: [Open Exchange exporter](../../src/main/cli/open-exchange.js).
+[^archi-uuid]: [Archi UUID factory](https://github.com/archimatetool/archi/blob/master/com.archimatetool.model/src/com/archimatetool/model/util/UUIDFactory.java).
