@@ -1,5 +1,33 @@
 # Versions Log
 
+## Unreleased
+
+## 0.4.0
+
+### Added
+
+- The standalone `architecture-archimate` skill now discovers C4 models and includes guidance for creating, validating, and rendering C4 system context views.
+- The skill includes a workflow for resolving Git conflicts in C4 and ArchiMate models while preserving stable identifiers and saved layouts.
+- Maintainers can run `npm run eval:skill` to check model edits and Git merges across agents. The routing suite checks that Codex, Claude Code, and OpenCode select the skill and read the appropriate guide for C4 and ArchiMate tasks.
+- The English and French READMEs include a complete C4 context example and link to the contribution and release guides.
+
+### Fixed
+
+- ArchiMate validation detects duplicate identifiers, native imports avoid collisions with existing identifiers, and ArchiMate Exchange exports use unique identifiers while preserving references.
+- Markdown readers match saved code fence delimiters literally when checking for a closing fence.
+
+### Security
+
+- The OpenCode test suite uses a local SDK type fixture, removing the vulnerable transitive dependency chain.
+- The release workflow separates package builds from publication, checks that the tag matches the package version and points to a commit on `main`, and verifies build attestations and checksums before publishing the archives and `SHA256SUMS`.
+
+## 0.3.0
+
+- Added an Obsidian Desktop plugin that renders C4 and ArchiMate diagrams as SVGs in Reading view. The Obsidian ZIP became the eighth release package.
+- Migrated project documentation, examples, and user-facing diagnostics to English, and organized the `docs/` bundle using Open Knowledge Format (OKF) v0.3.
+- Added a workflow for recording feature requests, acceptance criteria, and architecture decisions.
+- Added automated OKF validation and browser tests for the installed Markdown preview and PDF printing on macOS, Windows, and Ubuntu.
+
 ## 0.2.3
 
 - The `preview` command opens a browser to view a project’s Markdown documents and their C4 and ArchiMate diagrams. The preview updates when the files change and allows you to print the views in PDF.
