@@ -28,7 +28,7 @@ export function normalize(input) {
     profiles: input.profiles || {},
     issues: [...(input.issues || [])],
   }
-  const ids = new Set()
+  const ids = new Map()
   function table(key, list, defaults = {}) {
     const out = (state[key] = Object.create(null))
     if (list != null && typeof list !== 'object') {
@@ -37,11 +37,15 @@ export function normalize(input) {
     }
     for (const entry of rows(list)) {
       const id = entry?.id
-      if (typeof id !== 'string' || !id || ids.has(id)) {
-        error(state, id, 'Missing or duplicate identifier')
+      if (typeof id !== 'string' || !id) {
+        error(state, key, 'Expected a non-empty string identifier')
         continue
       }
-      ids.add(id)
+      if (ids.has(id)) {
+        error(state, id, 'Duplicate identifier in ' + key + ' (first declared in ' + ids.get(id) + ')')
+        continue
+      }
+      ids.set(id, key)
       out[id] = {
         name: entry.label || '',
         documentation: '',

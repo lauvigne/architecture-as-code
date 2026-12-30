@@ -1,5 +1,9 @@
 # Documentation update log
 
+## 2026-12-30
+
+- Documented [ArchiMate identifier validation](specifications/archimate.md#identifiers) and recorded the [identifier uniqueness plan](plans/plan-archimate-identifiers.md).
+
 ## 2026-12-24
 
 - Added the [release provenance and publishing plan](plans/plan-release-security.md).
