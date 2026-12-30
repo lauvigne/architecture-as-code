@@ -13,6 +13,7 @@
     "pretest": "npm run build",
     "test": "node --test src/test/*.test.js src/test/compat/c4/tests/*.test.js",
     "test:preview": "npm run package:cli && playwright test --config src/test/e2e/playwright.config.js",
+    "eval:skill": "node extensions/skills/architecture-archimate/evals/run.js",
     "verify": "npm test && node src/build/examples.js && node src/build/schema.js",
     "schema": "npm run build && node src/build/schema.js --write",
     "examples": "npm run build && node src/build/examples.js --write",

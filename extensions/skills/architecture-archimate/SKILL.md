@@ -21,6 +21,12 @@ metadata:
 
 Edit concepts, relationships, and layouts in their authoritative model. For a computed view, edit its declaration and preserve its inclusions. To change the text or the views shown, edit the document that displays them. If native editing is unavailable, describe the changes to make in Archi. For an Open Exchange transfer, import the XML into a separate working model before merging changes into the authoritative model so its layouts are preserved.
 
+## Resolve Git conflicts in a model
+
+Compare the common ancestor and both branches in the authoritative file. Reconcile independent changes by stable ID and retain both branches' intended effects, including relationship endpoints and saved view geometry. Validate the resolution and its consuming document before staging it.
+
+When both branches make incompatible changes to the same concept and the project sources cannot settle the intent, leave the affected file and its Git index entries unresolved. In a non-interactive run, describe both changes and ask for the decision in the final response. If an interactive question was cancelled, report the pending decision there as well and end the run with the conflict intact.
+
 ## Open the relevant references
 
 - To write or edit elements, relationships, or a JSON view, read the [ArchiMate specification](references/docs/specifications/archimate.md). It links to the JSON schema and an example model.

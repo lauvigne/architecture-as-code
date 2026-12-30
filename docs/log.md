@@ -2,7 +2,11 @@
 
 ## 2026-12-30
 
+- Documented how to defer ambiguous model merges in the [ArchiMate skill evaluations](plans/plan-archimate-skill-evaluations.md).
+- Added agent selection and a custom executable interface to the [ArchiMate skill evaluations](plans/plan-archimate-skill-evaluations.md).
+- Automated Codex launches and per-case reporting for the [ArchiMate skill evaluations](plans/plan-archimate-skill-evaluations.md).
 - Documented [ArchiMate identifier validation](specifications/archimate.md#identifiers) and recorded the [identifier uniqueness plan](plans/plan-archimate-identifiers.md).
+- Added the [ArchiMate skill evaluation plan](plans/plan-archimate-skill-evaluations.md).
 
 ## 2026-12-24
 
