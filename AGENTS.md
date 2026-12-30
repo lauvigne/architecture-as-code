@@ -7,6 +7,7 @@
 - Preserve the licenses and notices for imported resources.
 - Write project documentation, code comments, and user-facing messages in English. Preserve proper names, original titles, and standard technical terms.
 - Use commit messages that conform to Conventional Commits.
+- When asked to prepare a release, update `CHANGELOG.md` and follow the [release guide](docs/guides/releasing.md#prepare-the-version).
 
 ## Feature requests and architecture decisions
 

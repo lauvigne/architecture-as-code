@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+- Documented how to update the changelog in the [release guide](guides/releasing.md#prepare-the-version).
 - Extended the [implicit skill selection evaluation](plans/plan-archimate-skill-evaluations.md) to Claude Code and OpenCode and ran both scenarios on each.
 - Added an [implicit skill selection evaluation](plans/plan-archimate-skill-evaluations.md) for ArchiMate and C4 in Codex.
 - Documented the [standalone C4 context workflow](plans/plan-c4-skill-context.md) in the skill and both READMEs.

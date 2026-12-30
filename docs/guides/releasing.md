@@ -15,9 +15,12 @@ sources:
   - id: release-controls
     resource: /plans/plan-release-security.md
     title: Release provenance and publishing controls
+  - id: changelog
+    resource: https://github.com/lauvigne/architecture-as-code/blob/main/CHANGELOG.md
+    title: Project changelog
 generated:
   by: "codex/gpt-6"
-  at: "2026-12-30T14:01:42Z"
+  at: "2026-12-30T18:22:13Z"
 ---
 
 # Release Architecture as Code
@@ -26,9 +29,10 @@ This guide is for maintainers preparing a release. One version in the root [pack
 
 ## Prepare the version
 
+Review changes since the latest release tag and update `Unreleased` with features, fixes, and security updates. If the version is undecided, propose a number and keep the entries under `Unreleased`. Once the version is set, move the entries under that version number and leave a new empty `Unreleased` section at the top.[^changelog]
+
 1. From the repository root, run `npm version <version> --no-git-tag-version` with the intended version in place of `<version>`. This updates `package.json` and `package-lock.json`.[^previous-readme]
-2. Open a pull request with the version change and merge it into `main` after verification. Pull requests that change release inputs and manual workflow runs exercise the package build and preview tests.[^previous-readme][^release-workflow]
-3. Have the repository administrator create and push the matching `vX.Y.Z` tag on the release commit. The workflow checks that the tag matches `package.json` and that the tagged commit is an ancestor of `main`.[^previous-readme][^release-workflow]
+2. Open a pull request with the changelog and version changes and merge it into `main` after verification. Pull requests that change release inputs and manual workflow runs exercise the package build and preview tests.[^previous-readme][^release-workflow]
 
 ## Build the archives locally
 
@@ -43,6 +47,8 @@ Both commands write to `target/releases/vX.Y.Z/`.[^previous-readme]
 
 ## Publish through GitHub Actions
 
+Tagging and publishing require explicit authorization. Have the repository administrator create and push the matching `vX.Y.Z` tag on the release commit. The workflow checks that the tag matches `package.json` and that the tagged commit is an ancestor of `main`.[^previous-readme][^release-workflow]
+
 The [release workflow](../../.github/workflows/release-skill.yml) tests the installed preview on macOS, Windows, and Ubuntu, builds and inspects the eight archives, and attests the build artifacts. The publication job verifies the attestations and checksums, publishes the archives with `SHA256SUMS`, and updates the `skill-distribution` branch.[^release-workflow][^publish-script]
 
 If publication fails, rerun the failed job in the original tag run so it can reuse the attested build. The publication script checks any existing assets against that build and can resume an incomplete draft.[^release-controls][^publish-script]
@@ -55,3 +61,4 @@ The `skill-distribution` branch serves the released Codex and Claude Code market
 [^release-workflow]: [Release Architecture as Code workflow](../../.github/workflows/release-skill.yml).
 [^publish-script]: [Release publication script](../../src/build/publish-release.sh).
 [^release-controls]: [Release provenance and publishing controls](../plans/plan-release-security.md).
+[^changelog]: [Project changelog](../../CHANGELOG.md). The maintainer requested that release preparation include the changelog.
