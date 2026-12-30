@@ -146,21 +146,35 @@ export function load(input) {
     throw Error('XML is too large or contains a disallowed DTD')
   const doc = step('XML', () => readXml(xml))
   const ids = new Set(),
+    duplicates = [],
     issues = []
   const pending = [doc.documentElement]
   while (pending.length) {
     const el = pending.pop()
     for (let i = el.children.length - 1; i >= 0; i--) pending.push(el.children[i])
     const id = el.getAttribute('id')
-    if (!id) continue
+    if (id === null) continue
+    if (id === '') {
+      issues.push({ severity: 'error', id, message: 'Missing identifier on ' + el.localName })
+      continue
+    }
     if (Object.hasOwn(Object.prototype, id)) throw Error('Reserved identifier: ' + id)
     if (ids.has(id)) {
       issues.push({ severity: 'error', id, message: 'Duplicate identifier' })
-      el.setAttribute('id', id + '-duplicate-' + ids.size)
+      duplicates.push(el)
     }
-    ids.add(el.getAttribute('id'))
+    ids.add(id)
   }
-  const model = step('Model', () => parseArchimate(doc))
+  let suffix = 0
+  for (const el of duplicates) {
+    let replacement
+    do {
+      replacement = el.getAttribute('id') + '-duplicate-' + ++suffix
+    } while (ids.has(replacement))
+    ids.add(replacement)
+    el.setAttribute('id', replacement)
+  }
+  const model = step('Model', () => parseArchimate(doc, ids))
   for (const c of Object.values(model.connections)) {
     const target = model.nodes[c.targetId] || model.connections[c.targetId]
     if (target) (target.targetConnectionIds ??= []).push(c.id)

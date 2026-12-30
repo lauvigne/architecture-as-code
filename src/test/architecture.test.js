@@ -592,3 +592,67 @@ test('CLI Open Exchange preserves concepts and creates connected occurrences', (
   }
   assert.equal(find('connection').length, relationships.size)
 })
+
+test('native ArchiMate recovery reserves IDs declared later in the file', () => {
+  const native = I.load(`
+<archimate:model xmlns:archimate="http://www.archimatetool.com/archimate" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <folder id="folder">
+    <element xsi:type="archimate:Capability" id="capability" name="First"/>
+    <element xsi:type="archimate:Capability" id="capability" name="Duplicate"/>
+    <element xsi:type="archimate:Capability" id="capability-duplicate-1" name="Explicit"/>
+    <element xsi:type="archimate:Capability" id="_auto1" name="Explicit fallback-shaped ID"/>
+    <element xsi:type="archimate:Capability" name="Missing ID"/>
+  </folder>
+</archimate:model>`.trim())
+  assert.deepEqual(A.validate(native), [
+    { severity: 'error', id: 'capability', message: 'Duplicate identifier' },
+  ])
+  assert.deepEqual(Object.values(native.elements).map(({ name }) => name), [
+    'First', 'Duplicate', 'Explicit', 'Explicit fallback-shaped ID', 'Missing ID',
+  ])
+  assert.equal(native.elements.capability.name, 'First')
+  assert.equal(native.elements['capability-duplicate-1'].name, 'Explicit')
+  assert.equal(native.elements._auto1.name, 'Explicit fallback-shaped ID')
+  assert.equal(new Set([native.info.id, ...Object.keys(native.elements)]).size, 6)
+})
+
+test('CLI validates duplicate ArchiMate IDs and exports unique IDs for distinct JSON IDs', (t) => {
+  const directory = fs.mkdtempSync(join(tmpdir(), 'archimate-identifiers-'))
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
+  const file = join(directory, 'model.json')
+  const exportModel = () => spawnSync(process.execPath, [
+    'target/dist/architecture-cli.js', 'export-open-exchange', file,
+  ], { encoding: 'utf8' })
+  const elements = [
+    { id: 'Policy enrollment', type: 'ApplicationService' },
+    { id: 'id', type: 'ApplicationService' },
+    { id: 'id-2', type: 'ApplicationService' },
+  ]
+  const relationships = [{ id: 'link', type: 'Association', from: 'Policy enrollment', to: 'id' }]
+  fs.writeFileSync(file, JSON.stringify({ elements, relationships, views: { id: {} } }))
+  const invalid = validateFile(file)
+  assert.equal(invalid.status, 1, invalid.stdout)
+  assert.deepEqual(JSON.parse(invalid.stdout), [
+    { severity: 'error', id: 'id', message: 'Duplicate identifier in views (first declared in elements)' },
+  ])
+  const rejected = exportModel()
+  assert.equal(rejected.status, 1, rejected.stderr)
+  assert.equal(rejected.stdout, '')
+  assert.match(rejected.stderr, /Duplicate identifier in views/)
+
+  fs.writeFileSync(file, JSON.stringify({ elements, relationships, views: { overview: {} } }))
+  const valid = validateFile(file)
+  assert.equal(valid.status, 0, valid.stdout)
+  assert.deepEqual(JSON.parse(valid.stdout), [])
+  const exported = exportModel()
+  assert.equal(exported.status, 0, exported.stderr)
+  const doc = new DOMParser({ onError: (_, message) => assert.fail(message) })
+    .parseFromString(exported.stdout, 'application/xml')
+  const ids = Array.from(doc.getElementsByTagName('*'), (el) => el.getAttribute('identifier')).filter(Boolean)
+  assert.equal(new Set(ids).size, ids.length)
+  const elementIds = Array.from(doc.getElementsByTagName('element'), (el) => el.getAttribute('identifier'))
+  assert.deepEqual(elementIds, ['id-3', 'id', 'id-2'])
+  const relation = doc.getElementsByTagName('relationship')[0]
+  assert.equal(relation.getAttribute('source'), elementIds[0])
+  assert.equal(relation.getAttribute('target'), elementIds[1])
+})

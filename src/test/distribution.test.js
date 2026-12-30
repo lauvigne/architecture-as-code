@@ -32,6 +32,7 @@ test('Distribution builds four usable archives at the common version', (t) => {
   }
   assert.deepEqual(fs.readdirSync(release).filter((file) => file.endsWith('.zip')).sort(),
     Object.values(channels).map(({ asset }) => asset + '-' + tag + '.zip').sort())
+  const workflows = ['references/archimate.md', 'references/c4.md']
   for (const [channel, { asset, base }] of Object.entries(channels)) {
     const archive = join(release, asset + '-' + tag + '.zip')
     const files = unzipSync(fs.readFileSync(archive))
@@ -39,7 +40,7 @@ test('Distribution builds four usable archives at the common version', (t) => {
     assert.ok(descriptor.includes('  version: "' + version + '"'))
     for (const path of ['LICENSE', 'NOTICES.txt', 'scripts/architecture-cli.js', 'scripts/preview-server.js',
       'scripts/preview.js', 'scripts/preview-worker.js', 'scripts/index.html', 'scripts/preview.css', 'scripts/viewer.css',
-      'references/docs/specifications/preview.md'])
+      'references/docs/specifications/preview.md', ...workflows])
       assert.ok(files[base + '/' + path], channel + ' : ' + path)
     for (const file of Object.keys(files)) {
       const local = join(cwd, channel, file)
@@ -58,6 +59,7 @@ test('Distribution builds four usable archives at the common version', (t) => {
   const opencode = JSON.parse(fs.readFileSync(join(cwd, 'opencode/index.json')))
   assert.equal(opencode.skills[0].version, version)
   assert.ok(opencode.skills[0].files.includes('SKILL.md'))
+  for (const workflow of workflows) assert.ok(opencode.skills[0].files.includes(workflow), workflow)
   for (const [channel, manifest] of [['codex', '.codex-plugin'], ['claude-code', '.claude-plugin']])
     assert.equal(JSON.parse(fs.readFileSync(join(cwd, channel, manifest, 'plugin.json'))).version, version)
 })

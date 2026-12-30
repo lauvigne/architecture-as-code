@@ -13,7 +13,8 @@ function versioned(file, placeholder) {
   return result
 }
 const opencodeManifest = versioned('extensions/opencode/plugin.toml', 'version = "@version@"')
-const skillDescriptor = versioned('extensions/skills/architecture-archimate/SKILL.md', '  version: "@version@"')
+const skillSource = 'extensions/skills/architecture-archimate'
+const skillDescriptor = versioned(skillSource + '/SKILL.md', '  version: "@version@"')
 
 const dist = 'target/dist'
 fs.mkdirSync(dist, { recursive: true })
@@ -130,6 +131,7 @@ function copySkillFile(source, relative) {
 
 fs.mkdirSync(skill, { recursive: true })
 fs.writeFileSync(path.join(skill, 'SKILL.md'), skillDescriptor)
+for (const file of ['references/archimate.md', 'references/c4.md']) copySkillFile(path.join(skillSource, file), file)
 for (const file of preview.runtimeFiles) copySkillFile(path.join(preview.output, file), 'scripts/' + file)
 copySkillFile(path.join(preview.output, 'LICENSE'), 'LICENSE')
 copySkillFile(path.join(preview.output, 'NOTICES.txt'), 'NOTICES.txt')
