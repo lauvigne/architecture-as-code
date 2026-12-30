@@ -31,6 +31,18 @@ The printed artifacts directory holds each case's fixture, stderr in `agent.log`
 
 Use each agent's normal credential setup. The evaluator launches each process in a temporary project. Its working directory is separate from the source checkout. Tool permissions and sandboxing depend on the agent and its configuration. Run agents that can execute host commands in a disposable runner when using CI.
 
+## Test implicit skill selection
+
+```sh
+npm run eval:skill -- run --routing
+npm run eval:skill -- run --routing --agent claude
+npm run eval:skill -- run --routing --agent opencode
+```
+
+This mode runs the same ArchiMate and C4 prompts in two fresh sessions with the selected agent. Each project contains the built skill in the agent's discovery directory. Codex uses `.agents/skills/`, Claude Code uses `.claude/skills/`, and OpenCode uses `.opencode/skills/`. The prompts request a diagram in the relevant notation and leave skill selection to the agent.
+
+A case passes when the agent's JSON event stream shows the skill being invoked or its entry point being read, and a read of the matching guide. It fails if the trace shows access to the other guide. The checker also validates `architecture.md` and checks the rendered view and `architecture.svg` for the expected labels. Inspect `agent.stdout` for the original JSON event stream on failure. Claude Code and OpenCode provide native skill and file tool events. The checker also uses observable shell command output as evidence of file reads.
+
 ## Run a custom agent
 
 ```sh

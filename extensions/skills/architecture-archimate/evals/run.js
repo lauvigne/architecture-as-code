@@ -6,6 +6,7 @@ const path = require('node:path')
 const { parseArgs } = require('node:util')
 const { DOMParser } = require('@xmldom/xmldom')
 const cases = require('./cases')
+const routing = require('./routing')
 const { selectAgent } = require('./agents')
 
 const repository = path.resolve(__dirname, '../../../..')
@@ -141,7 +142,7 @@ function check(root, responseFile) {
 
 function launchAgent(root, fixture, agent) {
   const response = path.join(root, 'response.txt')
-  const prompt = [
+  const prompt = fixture.implicit ? fixture.prompt : [
     `Use the architecture-archimate skill at ${JSON.stringify(fixture.skill)}.`,
     'Work in the current fixture project. Read its AGENTS.md and use the skill files and bundled tools as needed.',
     '',
@@ -150,10 +151,11 @@ function launchAgent(root, fixture, agent) {
   const stdout = path.join(root, 'agent.stdout')
   const env = {
     ...gitEnv,
-    AAC_EVAL_SKILL: fixture.skill,
     AAC_EVAL_GIT_DIR: fixture.gitDirectory,
     AAC_EVAL_MODEL: agent.model ?? '',
   }
+  if (fixture.implicit) delete env.AAC_EVAL_SKILL
+  else env.AAC_EVAL_SKILL = fixture.skill
   const output = fs.openSync(stdout, 'w')
   const log = fs.openSync(path.join(root, 'agent.log'), 'w')
   let result
@@ -173,34 +175,64 @@ function launchAgent(root, fixture, agent) {
   if (result.error?.code === 'ETIMEDOUT') throw Error('The agent exceeded the five-minute limit.')
   if (result.error) throw result.error
   if (result.status !== 0) throw Error(`The agent exited with ${result.signal ?? `status ${result.status}`}.`)
+  const trace = fixture.implicit ? agent.routing.readTrace(fs.readFileSync(stdout, 'utf8')) : null
   const raw = agent.writesResponse
     ? (fs.existsSync(response) ? fs.readFileSync(response, 'utf8') : '')
-    : fs.readFileSync(stdout, 'utf8')
+    : (trace ? trace.response : fs.readFileSync(stdout, 'utf8'))
   const message = agent.decode ? agent.decode(raw) : raw
   assert.ok(typeof message === 'string' && message.trim(), 'The agent returned no final response.')
   if (!agent.writesResponse) fs.writeFileSync(response, message)
-  return response
+  return { response, trace }
 }
 
-function runSuite(agent) {
+function prepareRouting(id, root, agent) {
+  fs.mkdirSync(root)
+  root = fs.realpathSync(root)
+  const project = path.join(root, 'project')
+  const gitDirectory = path.join(root, 'git')
+  const skill = path.join(project, agent.routing.skillDirectory, 'architecture-archimate')
+  fs.cpSync(builtSkill, skill, { recursive: true })
+  git(project, ['init', '-q', '--separate-git-dir', gitDirectory])
+  return { project, gitDirectory, skill: path.join(skill, 'SKILL.md'), prompt: routing.cases[id].prompt, implicit: true }
+}
+
+function checkRouting(fixture, id, trace) {
+  routing.checkTrace(trace, id)
+  const file = 'architecture.md'
+  const markdown = fs.readFileSync(path.join(fixture.project, file), 'utf8')
+  assert.match(markdown, new RegExp('^(?:`{3,}|~{3,})' + id + '[ \\t]*$', 'm'))
+  const cli = path.join(path.dirname(fixture.skill), 'scripts/architecture-cli.js')
+  assert.deepEqual(JSON.parse(run(process.execPath, [cli, 'validate', file, '--json'], fixture.project)), [])
+  const rendered = run(process.execPath, [cli, 'render', file], fixture.project)
+  const saved = fs.readFileSync(path.join(fixture.project, 'architecture.svg'), 'utf8')
+  assert.equal(normalizeXml(saved).name, 'svg')
+  for (const label of routing.cases[id].labels) {
+    assert.ok(rendered.includes(label), `Missing rendered label: ${label}`)
+    assert.ok(saved.includes(label), `Missing saved SVG label: ${label}`)
+  }
+}
+
+function runSuite(agent, traceRouting) {
   console.log(`Building the ArchiMate skill for ${agent.command}${agent.model ? ` (${agent.model})` : ''}`)
   run(process.execPath, ['src/build/build.js'], repository)
   const suite = fs.mkdtempSync(path.join(os.tmpdir(), 'archimate-skill-suite-'))
   console.log(`Artifacts: ${suite}`)
-  const ids = Object.keys(cases)
+  const ids = Object.keys(traceRouting ? routing.cases : cases)
   let passed = 0
   for (const id of ids) {
     const root = path.join(suite, id)
     console.log(`RUN  ${id}`)
-    let response
+    let fixture, result
     try {
-      response = launchAgent(root, prepare(id, root), agent)
+      fixture = traceRouting ? prepareRouting(id, root, agent) : prepare(id, root)
+      result = launchAgent(root, fixture, agent)
     } catch (error) {
       console.error(`ERROR ${id} — ${error.message}\n      ${root}`)
       continue
     }
     try {
-      check(root, response)
+      if (traceRouting) checkRouting(fixture, id, result.trace)
+      else check(root, result.response)
       console.log(`PASS ${id}`)
       passed++
     } catch (error) {
@@ -218,9 +250,12 @@ function main([action = 'run', ...args]) {
       command: { type: 'string' },
       arg: { type: 'string', multiple: true },
       model: { type: 'string' },
+      routing: { type: 'boolean' },
     } })
     if (values.command?.includes(path.sep)) values.command = path.resolve(values.command)
-    runSuite(selectAgent(values))
+    const agent = selectAgent(values)
+    assert.ok(!values.routing || agent.routing, 'The routing evaluation supports Codex, Claude Code, and OpenCode.')
+    runSuite(agent, values.routing)
   } else if (action === 'list' && args.length === 0) {
     console.log(Object.keys(cases).join('\n'))
   } else if (action === 'prepare' && args.length === 1 && Object.hasOwn(cases, args[0])) {
@@ -230,7 +265,7 @@ function main([action = 'run', ...args]) {
   } else if (action === 'check' && args.length >= 1 && args.length <= 2) {
     console.log(`PASS ${check(path.resolve(args[0]), args[1])}`)
   } else {
-    throw Error('Usage: node run.js [run [--agent <name> | --command <executable> [--arg=<value> ...]] [--model <model>] | list | prepare <case> | check <run-directory> [agent-response-file]]')
+    throw Error('Usage: node run.js [run [--agent <name> | --command <executable> [--arg=<value> ...]] [--model <model>] [--routing] | list | prepare <case> | check <run-directory> [agent-response-file]]')
   }
 }
 

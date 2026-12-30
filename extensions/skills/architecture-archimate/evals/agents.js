@@ -1,4 +1,5 @@
 const path = require('node:path')
+const { codexTrace, claudeTrace, opencodeTrace } = require('./routing')
 
 function withModel(args, model) {
   return model ? [...args, '--model', model] : args
@@ -7,26 +8,33 @@ function withModel(args, model) {
 const agents = {
   codex: {
     args({ fixture, prompt, response, model }) {
+      const tracing = fixture.implicit ? ['--json', '--reasoning-summary', 'none', '--web-search', 'disabled'] : []
       return [...withModel([
         'exec', '-c', 'approval_policy="never"', '--ephemeral', '--ignore-user-config', '--no-read-memories',
         '--no-subagents', '--sandbox', 'workspace-write', '--add-dir', fixture.gitDirectory,
-        '--color', 'never', '--output-last-message', response,
+        '--color', 'never', '--output-last-message', response, ...tracing,
       ], model), prompt]
     },
     writesResponse: true,
+    routing: { skillDirectory: '.agents/skills', readTrace: codexTrace },
   },
   claude: {
     args({ fixture, prompt, model }) {
       const skill = path.dirname(fixture.skill)
       const cli = path.join(skill, 'scripts', 'architecture-cli.js')
+      const output = fixture.implicit ? ['--output-format', 'stream-json', '--verbose'] : ['--output-format', 'text']
+      const tools = fixture.implicit ? 'Bash,Edit,Read,Write,Glob,Grep,Skill' : 'Bash,Edit,Read,Write,Glob,Grep'
+      const localCli = path.relative(fixture.project, cli)
+      const allowed = fixture.implicit ? ` Bash(node "${localCli}" *) Bash(node ${localCli} *)` : ''
       return [...withModel([
-        '--print', '--output-format', 'text', '--no-session-persistence', '--restricted',
-        '--permission-mode', 'acceptEdits', '--tools', 'Bash,Edit,Read,Write,Glob,Grep',
+        '--print', ...output, '--no-session-persistence', '--restricted',
+        '--permission-mode', 'acceptEdits', '--tools', tools,
         '--add-dir', skill, '--strict-mcp-config',
         '--allowedTools',
-        `Bash(git status *) Bash(git diff *) Bash(git show *) Bash(git ls-files *) Bash(git add *) Bash(node "${cli}" *) Bash(node ${cli} *)`,
+        `Bash(git status *) Bash(git diff *) Bash(git show *) Bash(git ls-files *) Bash(git add *) Bash(node "${cli}" *) Bash(node ${cli} *)${allowed}`,
       ], model), '--', prompt]
     },
+    routing: { skillDirectory: '.claude/skills', readTrace: claudeTrace },
   },
   bob: {
     args({ prompt }) {
@@ -41,9 +49,11 @@ const agents = {
     },
   },
   opencode: {
-    args({ prompt, model }) {
-      return [...withModel(['run'], model), prompt]
+    args({ fixture, prompt, model }) {
+      const tracing = fixture.implicit ? ['--format', 'json'] : []
+      return [...withModel(['run', ...tracing], model), prompt]
     },
+    routing: { skillDirectory: '.opencode/skills', readTrace: opencodeTrace },
   },
 }
 
