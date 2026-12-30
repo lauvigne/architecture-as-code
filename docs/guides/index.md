@@ -1,6 +1,7 @@
 # Guides
 
 - [Feature requests and architecture decisions](feature-requests-and-adrs.md) - Record a feature request, carry it through delivery, and document significant architecture decisions.
+- [Release Architecture as Code](releasing.md) - Prepare a version, build the release archives, and publish them through GitHub Actions.
 - [Write living documentation](markdown.md) - Include models, resolve paths, and declare diagram views in Markdown.
 - [Integrate the web viewer](lecteur-web.md) - Embed interactive C4 and ArchiMate diagrams in an HTML page.
 - [OpenCode](../../extensions/opencode/README.md) — Install and control the drive.

@@ -2,6 +2,10 @@
 
 ## 2026-12-30
 
+- Extended the [implicit skill selection evaluation](plans/plan-archimate-skill-evaluations.md) to Claude Code and OpenCode and ran both scenarios on each.
+- Added an [implicit skill selection evaluation](plans/plan-archimate-skill-evaluations.md) for ArchiMate and C4 in Codex.
+- Documented the [standalone C4 context workflow](plans/plan-c4-skill-context.md) in the skill and both READMEs.
+- Moved development and verification instructions to the [contribution guide](../CONTRIBUTING.md) and publishing instructions to the [release guide](guides/releasing.md).
 - Documented how to defer ambiguous model merges in the [ArchiMate skill evaluations](plans/plan-archimate-skill-evaluations.md).
 - Added agent selection and a custom executable interface to the [ArchiMate skill evaluations](plans/plan-archimate-skill-evaluations.md).
 - Automated Codex launches and per-case reporting for the [ArchiMate skill evaluations](plans/plan-archimate-skill-evaluations.md).
